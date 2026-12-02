@@ -563,6 +563,35 @@ body:has(.acao-fixa) .ia-fab{bottom:92px}
 .codigo-convite{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:.18em;text-align:center;padding:14px;border:2px dashed var(--g);border-radius:14px;background:var(--gl);color:var(--gd)}
 
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+
+/* ---- Barra de baixo no celular: Início · Lançar · Assistente · Menu ---- */
+.barra-cel,.lancar-folha,.lancar-fundo{display:none}
+@media (max-width:900px){
+ .barra-cel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:55;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+ .barra-cel button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:none;background:none;border-radius:12px;font:inherit;font-size:12px;font-weight:600;color:var(--mut)}
+ .barra-cel button.on{color:var(--gd);background:var(--gl)}
+ .barra-cel button:nth-child(2) svg{color:#fff;background:var(--g);border-radius:50%;padding:4px;width:32px;height:32px}
+ .ia-fab{display:none !important}
+ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .acao-fixa{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+ .lancar-fundo:not([hidden]){display:block;position:fixed;inset:0;z-index:56;background:rgba(0,0,0,.35)}
+ .lancar-folha:not([hidden]){display:flex;flex-direction:column;gap:10px;position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:57;max-height:74vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px 12px 12px;box-shadow:0 -12px 30px rgba(0,0,0,.18)}
+ .lf-topo{display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:18px}
+ .lf-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .lf-grade button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:76px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#FAFAF6;font:inherit;text-align:left;color:var(--tx)}
+ .lf-grade button svg{color:var(--g)}
+ .lf-grade button b{font-size:15px}
+ .lf-grade button small{font-size:12px;color:var(--mut)}
+ .lf-grade button:active{background:var(--gl);border-color:var(--g)}
+ body.is-home .barra-cel{background:rgba(255,255,255,.96)}
+}
+
+/* Nada pode alargar a tela do celular */
+.stack>*,.card>*,.formgrid>*,.f>*{min-width:0}
+.chips>.fz-chips{flex-basis:100%;min-width:0;max-width:100%}
+@media (max-width:900px){.acao-fixa{margin:0 -14px -14px;padding:12px 14px}}
+
+.tbox,.tab,.chips,.modbar{position:relative}
 </style>
 </head>
 <body>
@@ -601,5 +630,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 <script src="pwa.js"></script>
 <script src="supabase-config.js"></script>
 <script src="sync.js"></script>
+<script src="celular.js"></script>
 </body>
 </html>

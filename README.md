@@ -20,6 +20,7 @@ meuiagro/
 │   ├── rh.js                      Cadastro de colaboradores e técnicos (WhatsApp para o assistente)
 │   ├── sync.js, supabase-config.js  Conta (pág. 00002) e sincronização com o Supabase
 │   ├── vendor/                    Biblioteca do Supabase (cópia local, funciona offline)
+│   ├── celular.js                 Barra de baixo no celular (Início · Lançar · Assistente · Menu)
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg

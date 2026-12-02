@@ -19,6 +19,7 @@ Leia o `README.md` primeiro: ele descreve o produto, a estrutura de pastas e a n
 - Meteorologia (`meteorologia.js`) grava no banco do artifact (coleções `pluviometros` e `precipitacoes`), não no `localStorage`: não mude os nomes das coleções nem apague campos antigos, porque há dados gravados.
 - Nunca coloque telefone, e-mail ou dado pessoal real no código: o app é público no Cloudflare. Cada pessoa cadastra o seu no próprio aparelho (pág. 61101) e o atalho da Siri leva o número no próprio iPhone.
 - Dados de exemplo sempre nas fazendas da base (`fazendas.js`), nunca em "fazenda de batata" genérica. Código de talhão não repete dentro da fazenda; variedade não repete dentro do talhão.
+- Apontamento de campo novo entra também na lista `LANCAR` de `prototipo/celular.js` (botão Lançar da barra do celular). Nenhuma tela pode ficar mais larga que o celular (393 px): tabela larga vai dentro de `.tbox`.
 - Telas de apontamento de campo: data com atalhos Hoje/Ontem, talhão escolhido por cartões (não por lista), números grandes, botão de salvar preso no rodapé no celular.
 - App instalável: arquivo novo do app entra na lista `ARQUIVOS` de `prototipo/sw.js`, e toda publicação que muda arquivos aumenta `VERSAO` ali. O PWA só liga fora do claude.ai (`pwa.js`).
 - Sincronização (`sync.js`): todo array de objetos com `id` em `S` vira registros no Supabase; o resto vai como `_meta`. Dado que deve ficar só no aparelho entra em `SO_LOCAL` ou `CAMPOS_LOCAIS`. Mudanças no banco vão em `supabase/schema.sql` de forma que possa rodar de novo.

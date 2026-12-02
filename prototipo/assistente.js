@@ -300,7 +300,7 @@ Object.assign(A, {
     }
     const destino = ui.ias.whatsUrl ? {nome:'você', num:ui.ias.whatsUrl} : destinoDoPedido(txt);
     ui.ias.whatsUrl = '';
-    if(destino && (msg.dash || msg.txt)){ msg.enviarPara = destino; if(window.PWA && PWA.ativo) setTimeout(() => { location.href = linkWhats(destino.num, msg); }, 700); }
+    if(destino && (msg.dash || msg.txt)){ msg.enviarPara = destino; if(typeof waAutoEnviar==='function' && waAutoEnviar(destino, msg)){} else if(window.PWA && PWA.ativo) setTimeout(() => { location.href = linkWhats(destino.num, msg); }, 700); }
     ui.ias.ocupado = false; ui.ias.ctl = null; render(); rolarFim();
   },
   iaParar(){ if(ui.ias.ctl) ui.ias.ctl.abort(); },

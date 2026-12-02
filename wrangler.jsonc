@@ -6,5 +6,7 @@
   "compatibility_date": "2025-09-01",
   // arquivos do app; o que não for arquivo (ex.: /api/cotacoes) vai para o worker
   "assets": { "directory": "./prototipo", "binding": "ASSETS" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // segredos do WhatsApp (WHATS_*) ficam só no painel da Cloudflare; não apagar na publicação
+  "keep_vars": true
 }

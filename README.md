@@ -22,6 +22,7 @@ meuiagro/
 │   ├── sync.js, supabase-config.js  Conta (pág. 00002) e sincronização com o Supabase
 │   ├── vendor/                    Biblioteca do Supabase (cópia local, funciona offline)
 │   ├── celular.js                 Barra de baixo no celular (Início · Lançar · Assistente · Menu)
+│   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
@@ -31,6 +32,7 @@ meuiagro/
 │   └── recomendacao-e-compras/    Canvas "MeuIAGRO – Recomendação e Onde Comprar" (29/11)
 │       └── project/               Apresentação, Sugestões, Financeiro, Compras e notas (celular + web)
 ├── worker/
+│   ├── whatsapp.js                WhatsApp oficial (Cloud API da Meta): envio, status e webhook de mensagens
 │   └── index.js                   Serviço do Cloudflare: entrega o app e responde /api/cotacoes (indicadores Cepea/Esalq, açúcar NY e dólar/euro de reserva) e /api/local (cidade aproximada pelo IP)
 ├── wrangler.jsonc                 Configuração do Cloudflare (nome meuiagro, pasta prototipo, worker/index.js)
 ├── supabase/
@@ -99,6 +101,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
 - **Assistente "Ok, MeuIAgro"** (pág. 00001 e botão flutuante em todas as telas) — pedido por voz ou texto vira um painel (movimentações financeiras, contas a pagar/receber, vendas, fluxo de caixa, chuva, clima, plantio, estoque, compras, análises, resumo do dia); os números vêm do sistema e a IA só entende o pedido e responde perguntas livres. Painel pode ser salvo, ouvido e enviado no WhatsApp.
 - **Hoje no agro** (letreiro girando no topo da tela inicial; tocar abre o painel com detalhes) — tempo de onde a pessoa está (Open-Meteo; a localização do celular é lida uma vez ao abrir o app e o GPS desliga em seguida; sem permissão, cidade aproximada pelo IP em `/api/local`; mostra o nome da fazenda se estiver a até 15 km de uma do cadastro), dólar e euro (AwesomeAPI, com reserva pelo Cloudflare) e as cotações acompanhadas (51101): boi, milho, soja, açúcar cristal, etanol e café vêm sozinhos dos indicadores Cepea/Esalq pelo serviço do app no Cloudflare (`/api/cotacoes`), açúcar de Nova York pela bolsa; o que não tem indicador (ATR, praça, cooperativa) é digitado. Guarda os últimos valores para quando estiver sem internet; só busca no app instalado/site, não dentro do claude.ai.
+- **WhatsApp automático** (pág. 61102) — com o WhatsApp oficial da Meta configurado nos segredos do Cloudflare, o relatório do assistente chega sozinho no WhatsApp da pessoa (ou de um técnico), inclusive quando o pedido diz "me manda no WhatsApp" ou vem da Siri. Quem escreve para o número do MeuIAgro recebe um link que monta o relatório no app e devolve no WhatsApp. Fora da janela de 24 h da Meta, vai o modelo aprovado `relatorio_meuiagro` com um resumo. A chave de envio fica só no aparelho. Sem configuração, continua o botão que abre o WhatsApp.
 - Perfis: **Técnico de campo**, **Agrônomo responsável** e **Gestor / proprietário** (aprova compras).
 
 ### Desenhado, mas ainda não no protótipo

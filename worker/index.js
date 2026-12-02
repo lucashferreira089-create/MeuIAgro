@@ -3,10 +3,13 @@
 // Entrega os arquivos do app (pasta prototipo) e responde /api/cotacoes:
 // lê os indicadores do CEPEA/Esalq (boi, milho, soja, açúcar, etanol, café)
 // e o açúcar em Nova York, e devolve tudo num JSON pequeno para o app.
+// /api/whatsapp/*: envio e recebimento pelo WhatsApp oficial (whatsapp.js).
 // Guarda o resultado por 1 hora para não pesar no site do CEPEA. Se a fonte
 // estiver fora do ar, devolve a última leitura boa.
 // Sem chave, sem senha, sem dado pessoal.
 // =====================================================================
+
+import { whatsapp } from './whatsapp.js';
 
 const UA = 'Mozilla/5.0 (compatible; MeuIAgro/1.0; cotacoes)';
 const UMA_HORA = 60 * 60 * 1000;
@@ -117,6 +120,7 @@ export default {
       if(request.method === 'OPTIONS') return new Response(null, {headers:CORS});
       return cotacoes(ctx);
     }
+    if(url.pathname.startsWith('/api/whatsapp/')) return whatsapp(request, env, ctx, url.pathname);
     if(url.pathname === '/api/local'){
       // cidade aproximada da conexão (pelo IP), informada pela própria Cloudflare. Não guarda nada.
       const cf = request.cf || {};

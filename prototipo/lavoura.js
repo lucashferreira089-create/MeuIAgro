@@ -2,10 +2,10 @@
 // MeuIAGRO — GESTÃO DE LAVOURA (módulo 11): apontamentos de campo
 // Carregado depois do app.js e do compras-financeiro.js.
 //
-//   Manutenções  11110 Equipes de plantio · 11111 Padrões de qualidade do plantio
+//   Manutenções  11107 Equipes de plantio · 11108 Padrões de qualidade do plantio
 //   Processos    11201 Plantio · 11202 Qualidade do plantio · 11204 Transporte do plantio
-//                (11203 Chuva e 11205 Análise de pragas ficam no app.js)
-//   Relatórios   11304 Plantio · 11305 Qualidade do plantio · 11306 Transporte do plantio
+//                (11203 Chuva e 14201 Análise de pragas ficam no app.js)
+//   Relatórios   11302 Plantio · 11303 Qualidade do plantio · 11304 Transporte do plantio
 //
 // Dados novos em S: equipes, qualParams, plantios, qualidades, transportes
 // =====================================================================
@@ -82,14 +82,14 @@ if(!S.plantios){ seedLav(S); save(); }
 // ================= Páginas =================
 page('11203').n = 'Apontamento de chuva (pluviômetro)';
 PAGES.push(
-  {pg:'11110', n:'Cadastro de equipes de plantio', crud:'equipes'},
-  {pg:'11111', n:'Padrões de qualidade do plantio', crud:'qualParams'},
+  {pg:'11107', n:'Cadastro de equipes de plantio', crud:'equipes'},
+  {pg:'11108', n:'Padrões de qualidade do plantio', crud:'qualParams'},
   {pg:'11201', n:'Apontamento de plantio', view:'vPlantio'},
   {pg:'11202', n:'Apontamento de qualidade do plantio', view:'vQualidade'},
   {pg:'11204', n:'Apontamento de transporte do plantio', view:'vTransporte'},
-  {pg:'11304', n:'Relatório de plantio', view:'rPlantio'},
-  {pg:'11305', n:'Relatório de qualidade do plantio', view:'rQualidade'},
-  {pg:'11306', n:'Relatório de transporte do plantio', view:'rTransporte'}
+  {pg:'11302', n:'Relatório de plantio', view:'rPlantio'},
+  {pg:'11303', n:'Relatório de qualidade do plantio', view:'rQualidade'},
+  {pg:'11304', n:'Relatório de transporte do plantio', view:'rTransporte'}
 );
 PAGES.forEach(p => { p.mod = p.pg.slice(0,2); p.tipo = p.pg[2]; });
 PAGES.sort((a,b) => a.pg < b.pg ? -1 : 1);
@@ -180,7 +180,7 @@ Object.assign(A, {
     const f = ui.ql, t = tal(f.talhao);
     if(!t){ f.err = 'Escolha o talhão.'; return render(); }
     const ps = paramsDe(t.cultura);
-    if(!ps.length){ f.err = 'Não há padrões de qualidade cadastrados para '+cult(t.cultura).nome+' (pág. 11111).'; return render(); }
+    if(!ps.length){ f.err = 'Não há padrões de qualidade cadastrados para '+cult(t.cultura).nome+' (pág. 11108).'; return render(); }
     const pontos = f.pontos.map(pt => { const o = {}; ps.forEach(p => { const v = pnum(pt[p.id]); if(!isNaN(v)) o[p.id] = v; }); return o; }).filter(o => Object.keys(o).length);
     if(!pontos.length){ f.err = 'Preencha as medidas de pelo menos um ponto.'; return render(); }
     const n = {id:S.seq.ql++, data:f.data||today(), talhao:t.id, cultura:t.cultura, plantioId:f.plantioId ? +f.plantioId : null, avaliador:String(f.avaliador).trim(), pontos, obs:String(f.obs).trim()};
@@ -266,7 +266,7 @@ function vPlantioNovo(P){
       '<label class="f"><span>Semente / muda do estoque <span class="h">Opcional · dá baixa no estoque</span></span><select class="i" onchange="A.plSet(\'insumo\',this.value,true)"><option value="">Não usar do estoque</option>'+sementes.map(p=>'<option value="'+p.id+'" '+(f.insumo===p.id?'selected':'')+'>'+esc(p.nome)+' · disp. '+fmt(disp(p),3)+' '+esc(p.un)+'</option>').join('')+'</select></label>'+
       (f.insumo?'<label class="f"><span>Quantidade usada ('+esc(prod(f.insumo).un)+')</span><input class="i" inputmode="decimal" value="'+esc(f.qtdInsumo)+'" oninput="A.plSet(\'qtdInsumo\',this.value)"></label>':'')+
       '<label class="f wide"><span>Observação <span class="h">Opcional</span></span><textarea class="i" rows="2" oninput="A.plSet(\'obs\',this.value)" placeholder="Ex.: solo úmido, parada por chuva à tarde">'+esc(f.obs)+'</textarea></label></div>';
-    if(t.cultura==='CAN') h += '<div class="note n-info" style="font-size:14px">Na cana, a muda que chega no talhão é apontada no <a href="#p11204" onclick="event.preventDefault();A.pg(\'11204\',{novo:true,destino:\''+t.id+'\'})">transporte do plantio (11204)</a>. O consumo de muda por hectare sai do relatório 11304.</div>';
+    if(t.cultura==='CAN') h += '<div class="note n-info" style="font-size:14px">Na cana, a muda que chega no talhão é apontada no <a href="#p11204" onclick="event.preventDefault();A.pg(\'11204\',{novo:true,destino:\''+t.id+'\'})">transporte do plantio (11204)</a>. O consumo de muda por hectare sai do relatório 11302.</div>';
   }
   h += acaoFixa('<button class="btn pri" onclick="A.plSalvar()" '+(t?'':'disabled')+'>Salvar plantio</button>') + '</div>';
   return h;
@@ -291,7 +291,7 @@ function vQualidade(P){
   const lista = S.qualidades.filter(q => !ui.lf.talhao || q.talhao===ui.lf.talhao).slice().sort((a,b)=>a.data<b.data?1:-1);
   const fora = S.qualidades.filter(q => resumoQual(q).fora).length;
   const semAval = S.plantios.filter(p => p.data >= isoPlus(today(),-15) && !S.qualidades.some(q=>q.plantioId===p.id));
-  let h = pageHead(P, 'Avalie o plantio no campo em alguns pontos do talhão. O sistema tira a média e compara com o padrão da cultura (pág. 11111).', '<button class="btn pri" onclick="A.pg(\'11202\',{novo:true})">+ Avaliar plantio</button>')+msgLav();
+  let h = pageHead(P, 'Avalie o plantio no campo em alguns pontos do talhão. O sistema tira a média e compara com o padrão da cultura (pág. 11108).', '<button class="btn pri" onclick="A.pg(\'11202\',{novo:true})">+ Avaliar plantio</button>')+msgLav();
   if(semAval.length) h += '<div class="note n-warn" style="margin-bottom:14px"><b>'+semAval.length+' plantio(s) dos últimos 15 dias sem avaliação:</b> '+semAval.map(p=>'<a href="#p11202" onclick="event.preventDefault();A.pg(\'11202\',{novo:true,talhao:\''+p.talhao+'\',plantioId:'+p.id+'})">'+esc(tal(p.talhao).nome)+' ('+dCurta(p.data)+')</a>').join(', ')+'</div>';
   h += '<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:10px"><h2 class="sec" style="margin:0">Avaliações'+(fora?' · <span class="badge b-red">'+fora+' com item fora do padrão</span>':'')+'</h2>'+filtroTalhao(S.talhoes.filter(t=>!t.viveiro))+'</div>';
   h += lista.length ? '<div class="lista">'+lista.map(q => { const r = resumoQual(q); return '<button class="linha" onclick="A.pg(\'11202\',{id:'+q.id+'})"><span class="l1"><span class="mut">'+code('QL',q.id)+' · '+dbr(q.data)+'</span>'+(r.fora?'<span class="badge b-red">'+r.fora+' fora do padrão</span>':'<span class="badge b-ok">No padrão</span>')+'</span><span class="l2"><b>'+esc(tal(q.talhao).nome)+' · '+esc(cult(q.cultura).nome)+'</b><b>'+(r.nota==null?'—':r.nota+'%')+'</b></span><span class="l3"><span>'+q.pontos.length+' ponto(s) · '+esc(q.avaliador||'')+'</span><span>'+(q.plantioId?'Plantio '+code('PL',q.plantioId):'')+'</span></span></button>'; }).join('')+'</div>'
@@ -308,7 +308,7 @@ function vQualNova(P){
     const pls = S.plantios.filter(p=>p.talhao===t.id).slice().reverse();
     h += '<div class="formgrid"><label class="f"><span>Plantio avaliado</span><select class="i" onchange="A.qlSet(\'plantioId\',this.value)"><option value="">Talhão em geral</option>'+pls.map(p=>'<option value="'+p.id+'" '+(+f.plantioId===p.id?'selected':'')+'>'+code('PL',p.id)+' · '+dbr(p.data)+' · '+fmt(p.area,2)+' ha</option>').join('')+'</select></label>'+
       '<label class="f"><span>Avaliador</span><input class="i" value="'+esc(f.avaliador)+'" oninput="A.qlSet(\'avaliador\',this.value)"></label></div>';
-    if(!ps.length) h += '<div class="note n-warn">Não há padrões de qualidade para '+esc(cult(t.cultura).nome)+'. Cadastre na <a href="#p11111" onclick="event.preventDefault();A.pg(\'11111\')">pág. 11111</a>.</div>';
+    if(!ps.length) h += '<div class="note n-warn">Não há padrões de qualidade para '+esc(cult(t.cultura).nome)+'. Cadastre na <a href="#p11108" onclick="event.preventDefault();A.pg(\'11108\')">pág. 11108</a>.</div>';
     else {
       h += '<div class="note n-info" style="font-size:14px">Meça em pontos diferentes do talhão (início, meio e fim da linha). Deixe em branco o que não mediu.</div>';
       h += '<div class="pontos">'+f.pontos.map((pt,i) => '<fieldset class="ponto"><legend>Ponto '+(i+1)+'</legend>'+ps.map(p => '<label class="f"><span>'+esc(p.nome)+' <span class="h">'+esc(p.unidade)+'</span></span><input class="i big-in" inputmode="decimal" value="'+esc(pt[p.id]==null?'':pt[p.id])+'" oninput="A.qlPt('+i+',\''+p.id+'\',this.value)"></label>').join('')+
@@ -437,7 +437,7 @@ function rTransporte(P){
       btn('11202','Qualidade do plantio','medir em pontos do talhão','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>')+
       '<button class="atalho" onclick="A.pg(\'11203\')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16a4 4 0 0 1-.9-7.9A6 6 0 0 1 17.7 7 4.5 4.5 0 0 1 17.5 16"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg><b>Chuva</b><small>leitura do pluviômetro</small></button>'+
       btn('11204','Transporte do plantio','viagem de muda/semente','<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>')+'</div>'+
-      '<div class="grid3" style="margin-top:12px"><a class="card mini" href="#p11304" onclick="event.preventDefault();A.pg(\'11304\')"><span>Plantio da safra</span><b>'+fmt(tot?pl/tot*100:0,0)+'%</b><small>'+fmt(pl,2)+' de '+fmt(tot,2)+' ha</small></a>'+
+      '<div class="grid3" style="margin-top:12px"><a class="card mini" href="#p11302" onclick="event.preventDefault();A.pg(\'11302\')"><span>Plantio da safra</span><b>'+fmt(tot?pl/tot*100:0,0)+'%</b><small>'+fmt(pl,2)+' de '+fmt(tot,2)+' ha</small></a>'+
       '<a class="card mini'+(fora?' alerta-red':'')+'" href="#p11202" onclick="event.preventDefault();A.pg(\'11202\')"><span>Qualidade · 30 dias</span><b>'+fora+'</b><small>avaliação(ões) com item fora do padrão</small></a>'+
       '<a class="card mini" href="#p11204" onclick="event.preventDefault();A.pg(\'11204\')"><span>Transporte hoje</span><b>'+trHoje.length+' viagem(ns)</b><small>'+fmt(trHoje.reduce((s,t)=>s+t.qtd,0),2)+' t</small></a></div></div>';
     return base.replace('<div class="idx">', top+'<div class="idx">');

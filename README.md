@@ -17,6 +17,7 @@ meuiagro/
 │   ├── fazendas.js                Cadastros de fazendas e talhões e a base de 10 fazendas de exemplo
 │   ├── pwa.js, sw.js, manifest.webmanifest, icones/   App instalável (PWA) e funcionamento sem internet
 │   ├── _headers                   Cabeçalhos para o Cloudflare Pages
+│   ├── rh.js                      Cadastro de colaboradores e técnicos (WhatsApp para o assistente)
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg

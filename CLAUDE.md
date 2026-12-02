@@ -17,6 +17,7 @@ Leia o `README.md` primeiro: ele descreve o produto, a estrutura de pastas e a n
 - Módulos novos vão em arquivo próprio carregado depois do `app.js` (exemplos: `compras-financeiro.js`, `lavoura.js`): registram páginas em `GESTOES`/`PAGES`/`CRUD`, completam a demo envolvendo `seedDemo()`, acrescentam ações em `A` e põem as telas em `window`. Contadores do menu lateral ficam em `MODCOUNT`.
 - Teste no navegador (Playwright) antes de dar como pronto: percorrer o fluxo e conferir que não há erro no console.
 - Meteorologia (`meteorologia.js`) grava no banco do artifact (coleções `pluviometros` e `precipitacoes`), não no `localStorage`: não mude os nomes das coleções nem apague campos antigos, porque há dados gravados.
+- Nunca coloque telefone, e-mail ou dado pessoal real no código: o app é público no Cloudflare. Cada pessoa cadastra o seu no próprio aparelho (pág. 61101) e o atalho da Siri leva o número no próprio iPhone.
 - Dados de exemplo sempre nas fazendas da base (`fazendas.js`), nunca em "fazenda de batata" genérica. Código de talhão não repete dentro da fazenda; variedade não repete dentro do talhão.
 - Telas de apontamento de campo: data com atalhos Hoje/Ontem, talhão escolhido por cartões (não por lista), números grandes, botão de salvar preso no rodapé no celular.
 - App instalável: arquivo novo do app entra na lista `ARQUIVOS` de `prototipo/sw.js`, e toda publicação que muda arquivos aumenta `VERSAO` ali. O PWA só liga fora do claude.ai (`pwa.js`).

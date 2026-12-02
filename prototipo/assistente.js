@@ -298,6 +298,9 @@ Object.assign(A, {
       msg.estado = e && e.code==='cancelled' ? 'livre' : 'erro'; msg.txt = (e && e.text) || msg.txt || '';
       msg.erro = e && e.code==='rate_limited' ? 'Muitos pedidos seguidos. Espere um pouco e tente de novo.' : 'Não consegui responder agora. Tente de novo.';
     }
+    const destino = ui.ias.whatsUrl ? {nome:'você', num:ui.ias.whatsUrl} : destinoDoPedido(txt);
+    ui.ias.whatsUrl = '';
+    if(destino && (msg.dash || msg.txt)){ msg.enviarPara = destino; if(window.PWA && PWA.ativo) setTimeout(() => { location.href = linkWhats(destino.num, msg); }, 700); }
     ui.ias.ocupado = false; ui.ias.ctl = null; render(); rolarFim();
   },
   iaParar(){ if(ui.ias.ctl) ui.ias.ctl.abort(); },
@@ -335,6 +338,30 @@ function textoWhats(m){
 
 // ================= Tela =================
 const SUGESTOES = ['Movimentações financeiras de ontem', 'O que tenho a pagar esta semana?', 'Relatório de vendas do mês', 'Chuva dos últimos 7 dias', 'Como está o plantio?', 'Resumo da fazenda hoje', 'Tem algum item acabando no estoque?', 'Clima da estação nos últimos 7 dias'];
+const ICO_WHATS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.6-1-2-2l1-1-1-2z"/></svg>';
+const linkWhats = (num, m) => 'https://wa.me/'+(num||'')+'?text='+encodeURIComponent(textoWhats(m));
+function botoesWhats(m){
+  const meu = (typeof eu==='function' ? eu() : null), meuNum = meu && whatsNum(meu.whatsapp), outros = typeof comWhats==='function' ? comWhats().filter(c => !meu || c.id!==meu.id) : [];
+  let h = meuNum ? '<a class="btn sm whats" href="'+linkWhats(meuNum, m)+'" target="_blank" rel="noopener">'+ICO_WHATS+'Enviar no meu WhatsApp</a>'
+                 : '<a class="btn sm whats" href="'+linkWhats('', m)+'" target="_blank" rel="noopener">'+ICO_WHATS+'Enviar no WhatsApp</a>';
+  h += '<details class="whats-para"><summary class="btn sm">Enviar para…</summary><div class="wp-lista">'+
+    outros.map(c => '<a href="'+linkWhats(whatsNum(c.whatsapp), m)+'" target="_blank" rel="noopener"><b>'+esc(c.nome)+'</b><span>'+esc((FUNCOES.find(f=>f[0]===c.funcao)||['',''])[1])+' · '+esc(whatsFmt(c.whatsapp))+'</span></a>').join('')+
+    (meuNum ? '' : '<a href="#p61101" onclick="event.preventDefault();A.pg(\'61101\',{})"><b>Cadastrar o meu WhatsApp</b><span>Pág. 61101 · marque "Este sou eu"</span></a>')+
+    (outros.length ? '' : '<a href="#p61101" onclick="event.preventDefault();A.pg(\'61101\',{})"><b>Cadastrar WhatsApp dos técnicos</b><span>Pág. 61101</span></a>')+
+    '<a href="'+linkWhats('', m)+'" target="_blank" rel="noopener"><b>Escolher contato no WhatsApp</b><span>abre a lista do seu WhatsApp</span></a></div></details>';
+  if(m.enviarPara) h = '<a class="btn sm whats destaque" href="'+linkWhats(m.enviarPara.num, m)+'" target="_blank" rel="noopener">'+ICO_WHATS+'Abrir WhatsApp de '+esc(m.enviarPara.nome)+'</a>' + h;
+  return h;
+}
+// "me manda no WhatsApp", "manda pro Carlos": para quem enviar
+function destinoDoPedido(txt){
+  const t = semAcento(txt);
+  if(!/whats|zap|\bmand[ae]|\benvi[ae]/.test(t)) return null;
+  const meu = (typeof eu==='function' ? eu() : null);
+  const nomeado = (typeof comWhats==='function' ? comWhats() : []).find(c => { const p = semAcento(c.nome).split(/\s+/)[0]; return p.length > 2 && new RegExp('\\b'+p+'\\b').test(t); });
+  if(nomeado) return {nome:nomeado.nome.split(' ')[0], num:whatsNum(nomeado.whatsapp)};
+  if(meu && whatsNum(meu.whatsapp) && /\b(me|mim|meu|pra mim|para mim)\b|whats|zap/.test(t)) return {nome:'você', num:whatsNum(meu.whatsapp)};
+  return {nome:'um contato', num:''};
+}
 function dashHTML(d, i, m){
   let h = '<div class="dash"><div class="dash-h"><div><span class="mut" style="font-size:13px">'+esc(d.periodo||'')+'</span><h3>'+esc(d.titulo)+'</h3></div></div>';
   h += '<p class="dash-res">'+esc(d.resumo)+'</p>';
@@ -343,7 +370,7 @@ function dashHTML(d, i, m){
   if(d.tabela && d.tabela.linhas.length) h += '<div class="tbox"><table class="dash-t"><thead><tr>'+d.tabela.cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+d.tabela.linhas.slice(0,10).map(l=>'<tr>'+l.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(d.tabela.linhas.length>10?'<p class="mut" style="font-size:13px;margin:4px 0 0">Mostrando 10 de '+d.tabela.linhas.length+'. Veja tudo na tela completa.</p>':'');
   if(d.nota) h += '<p class="mut" style="font-size:13px;margin:0">'+esc(d.nota)+'</p>';
   h += '<div class="dash-a">'+
-    '<a class="btn sm whats" href="https://wa.me/?text='+encodeURIComponent(textoWhats(m))+'" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.6-1-2-2l1-1-1-2z"/></svg>Enviar no WhatsApp</a>'+
+    botoesWhats(m)+
     (navigator.share?'<button class="btn sm" onclick="A.iaCompartilhar('+i+')">Compartilhar</button>':'<button class="btn sm" onclick="A.iaCopiar('+i+')">'+(m.copiado?'Copiado':'Copiar texto')+'</button>')+
     (IA.tts||window.speechSynthesis?'<button class="btn sm" onclick="A.iaOuvir('+i+')">Ouvir</button>':'')+
     '<button class="btn sm" '+(m.salvo?'disabled':'')+' onclick="A.iaSalvar('+i+')">'+(m.salvo?'Salvo':'Salvar relatório')+'</button>'+
@@ -363,7 +390,7 @@ function vAssistente(){
     if(m.de==='eu') return '<div class="ia-eu">'+esc(m.txt)+'</div>';
     if(m.estado==='pensando') return '<div class="ia-ela"><span class="spin d"></span>Entendendo o pedido…</div>';
     if(m.estado==='ok') return '<div class="ia-ela ia-dash">'+dashHTML(m.dash, i, m)+'</div>';
-    if(m.estado==='escrevendo' || m.estado==='livre') return '<div class="ia-ela"><p id="iaLivre'+i+'" style="margin:0;white-space:pre-wrap">'+esc(m.txt || '')+'</p>'+(m.estado==='escrevendo'?'<button class="btn sm" style="margin-top:8px" onclick="A.iaParar()">Parar</button>':'<div class="dash-a"><a class="btn sm whats" href="https://wa.me/?text='+encodeURIComponent(textoWhats(m))+'" target="_blank" rel="noopener">Enviar no WhatsApp</a>'+(IA.tts?'<button class="btn sm" onclick="A.iaOuvir('+i+')">Ouvir</button>':'')+'</div>')+(m.estado==='escrevendo'&&!m.txt?'<span class="mut"><span class="spin d"></span>Pensando…</span>':'')+'</div>';
+    if(m.estado==='escrevendo' || m.estado==='livre') return '<div class="ia-ela"><p id="iaLivre'+i+'" style="margin:0;white-space:pre-wrap">'+esc(m.txt || '')+'</p>'+(m.estado==='escrevendo'?'<button class="btn sm" style="margin-top:8px" onclick="A.iaParar()">Parar</button>':'<div class="dash-a">'+botoesWhats(m)+(IA.tts?'<button class="btn sm" onclick="A.iaOuvir('+i+')">Ouvir</button>':'')+'</div>')+(m.estado==='escrevendo'&&!m.txt?'<span class="mut"><span class="spin d"></span>Pensando…</span>':'')+'</div>';
     if(m.estado==='erro') return '<div class="ia-ela"><div class="note n-red">'+esc(m.erro)+'</div>'+(m.txt?'<p style="white-space:pre-wrap">'+esc(m.txt)+'</p>':'')+'</div>';
     return '<div class="ia-ela"><p style="margin:0 0 8px">Ainda não sei montar esse relatório. Posso trazer:</p><div class="chips">'+Object.keys(RELS).map(k=>'<button type="button" class="chip" onclick="A.iaAbrir(\''+esc(RELS[k].n)+'\')">'+esc(RELS[k].n)+'</button>').join('')+'</div></div>';
   }).join('')+'<div class="ia-fim"></div></div>';
@@ -378,8 +405,10 @@ function vAssistente(){
 // ================= Rota, menu e botão flutuante =================
 { const _parse = parseRoute; parseRoute = function(h){ return /^#?assistente(\?|$)/.test(String(h||'')) ? 'assistente' : _parse(h); }; }
 function pedidoDoEndereco(){
-  const q = new URLSearchParams(location.search).get('pedido') || new URLSearchParams((location.hash.split('?')[1]||'')).get('pedido');
+  const qs = new URLSearchParams(location.search), qh = new URLSearchParams((location.hash.split('?')[1]||''));
+  const q = qs.get('pedido') || qh.get('pedido'), w = whatsNum(qs.get('whats') || qh.get('whats') || '');
   if(!q) return;
+  if(w) ui.ias.whatsUrl = w;
   history.replaceState(null, '', location.pathname + '#assistente');
   ui.route = 'assistente';
   setTimeout(() => A.iaAbrir(q), 300);

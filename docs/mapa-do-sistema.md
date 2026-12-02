@@ -59,7 +59,7 @@ Código G M T SS: gestão, módulo, tipo (1 manutenção, 2 processo, 3 relatór
 - **41 Financeiro** — 41101 Contas · 41102 Categorias · 41103 Clientes · 41201 A pagar · 41202 A receber · 41301 Fluxo de caixa · 41302 Por categoria
 - **61 Colaboradores e técnicos** — 61101 Cadastro (WhatsApp)
 - **Fora dos módulos** — 00001 Assistente "Ok, MeuIAgro" · 00002 Conta e sincronização
-- **Ainda não começados** — 13 Colheita · 21 Frota e máquinas · 51 Vendas e contratos · 71 Custo por talhão e safra
+- **Ainda não começados** — 13 Colheita · 21 Frota e máquinas · 51 Vendas e contratos (só a 51101 Cotações acompanhadas, que alimenta o "Hoje no agro" da tela inicial) · 71 Custo por talhão e safra
 
 ## Base de demonstração
 

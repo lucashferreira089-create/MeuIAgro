@@ -18,6 +18,7 @@ meuiagro/
 │   ├── pwa.js, sw.js, manifest.webmanifest, icones/   App instalável (PWA) e funcionamento sem internet
 │   ├── _headers                   Cabeçalhos para o Cloudflare Pages
 │   ├── rh.js                      Cadastro de colaboradores e técnicos (WhatsApp para o assistente)
+│   ├── mercado.js                 "Hoje no agro" na tela inicial: dólar, euro, tempo da fazenda e cotações (pág. 51101)
 │   ├── sync.js, supabase-config.js  Conta (pág. 00002) e sincronização com o Supabase
 │   ├── vendor/                    Biblioteca do Supabase (cópia local, funciona offline)
 │   ├── celular.js                 Barra de baixo no celular (Início · Lançar · Assistente · Menu)
@@ -93,6 +94,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.
 - **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
 - **Assistente "Ok, MeuIAgro"** (pág. 00001 e botão flutuante em todas as telas) — pedido por voz ou texto vira um painel (movimentações financeiras, contas a pagar/receber, vendas, fluxo de caixa, chuva, clima, plantio, estoque, compras, análises, resumo do dia); os números vêm do sistema e a IA só entende o pedido e responde perguntas livres. Painel pode ser salvo, ouvido e enviado no WhatsApp.
+- **Hoje no agro** (embaixo da tela inicial) — dólar e euro (AwesomeAPI), tempo agora e próximos 3 dias da fazenda escolhida (Open-Meteo, pela latitude e longitude do cadastro) e as cotações que a empresa acompanha (51101: ATR, boi, milho, soja…; valor do dia digitado pelo gestor, porque não há fonte grátis de cotação agro que o app possa chamar direto). Guarda os últimos valores para quando estiver sem internet; só busca no app instalado/site, não dentro do claude.ai.
 - Perfis: **Técnico de campo**, **Agrônomo responsável** e **Gestor / proprietário** (aprova compras).
 
 ### Desenhado, mas ainda não no protótipo

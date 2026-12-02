@@ -10,7 +10,8 @@
 meuiagro/
 ├── prototipo/                     Protótipo navegável (HTML + JS puro, sem build)
 │   ├── index.html                 Casca: topo, menu lateral, estilos
-│   ├── app.js                     Toda a lógica: dados demo, menu, telas, CRUDs, relatórios
+│   ├── app.js                     Núcleo: dados demo, menu, rotas, cadastros, Lavoura, Tratos, Estoque, Chuva
+│   ├── compras-financeiro.js      Módulos 32 (Compras) e 41 (Financeiro)
 │   └── logo.jpg, bg.jpg, fields.jpg
 ├── design/
 │   ├── proposta-de-telas/         Canvas "MeuIAGRO — Proposta de telas" (23/11)
@@ -49,12 +50,12 @@ Exemplos: `11201` Lançamento de análise de lavoura · `12202` Aprovação de O
 - **11 Lavoura** — cadastros (safras, culturas, variedades, propriedades, talhões, pragas, recomendações praga × defensivo, responsáveis técnicos, postos pluviométricos), análise de lavoura, atualização Agrofit, precipitação e relatórios.
 - **12 Tratos e Serviços** — tipos de serviço, ordens de serviço, aprovação pelo agrônomo, relatório de OS.
 - **31 Estoque** — famílias, grupos e PDM, materiais, entrada, consulta, posição e movimentações.
-- Perfis: **Técnico de campo** e **Agrônomo responsável**.
+- **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.
+- **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
+- Perfis: **Técnico de campo**, **Agrônomo responsável** e **Gestor / proprietário** (aprova compras).
 
 ### Desenhado, mas ainda não no protótipo
 
-- Compras: ordem de compra (normal/imediata), aprovação acima de R$ 2.000, entrada de NF por XML ou digitada com conferência.
-- Financeiro: contas a pagar/receber, parcelas, fluxo de caixa.
 - Sugestões (estoque baixo, manutenção) e "Onde comprar" (lojas da região + ofertas online).
 - Assistente MeuIAGRO e lançamento rápido offline no celular.
 

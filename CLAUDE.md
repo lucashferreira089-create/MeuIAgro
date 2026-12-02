@@ -14,6 +14,8 @@ Leia o `README.md` primeiro: ele descreve o produto, a estrutura de pastas e a n
 
 - HTML + JS puro, sem build e sem dependências. Rodar: `cd prototipo && python3 -m http.server 8000`.
 - Estado em `localStorage` (funções `seedDemo()`, `save()` em `app.js`).
+- Módulos novos vão em arquivo próprio carregado depois do `app.js` (exemplo: `compras-financeiro.js`): registram páginas em `GESTOES`/`PAGES`/`CRUD`, completam a demo envolvendo `seedDemo()`, acrescentam ações em `A` e põem as telas em `window`. Contadores do menu lateral ficam em `MODCOUNT`.
+- Teste no navegador (Playwright) antes de dar como pronto: percorrer o fluxo e conferir que não há erro no console.
 - Estilos ficam todos em `index.html`; reaproveite as classes existentes (`.card`, `.btn`, `.btn.pri`, `.grid2`, `.badge`, `.note`, `.formgrid`…).
 - O protótipo também é publicado como artifact no claude.ai (link em `docs/origem.md`); ao atualizar lá, publicar a partir destes arquivos.
 

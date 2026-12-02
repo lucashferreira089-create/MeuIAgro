@@ -269,10 +269,12 @@ const CRUD = {
 };
 const REFS_EXTRA = { talhoes:[['analises','talhoes']], pragas:[['analises','pragaId'],['recs','praga']], agronomos:[['os','agronomo']], grupos:[['produtos','grupo']], produtos:[['os','produtoId'],['recs','material']], tiposServico:[['os','tipo']] };
 const FIELD_LABEL = {id:'Código'};
+const REF_NOME = {analises:'Análise de lavoura', os:'Ordem de serviço', produtos:'Material', recs:'Recomendação técnica'};
+const MODCOUNT = {'12': () => pend()};
 function refLabel(ent, id){ const o = byId(ent,id); if(!o) return id ? '—' : ''; if(ent==='produtos') return o.codigo+' · '+o.nome; return CRUD[ent] ? CRUD[ent].label(o) : (o.nome||o.id); }
 function isUsed(ent, id){
   for(const k in CRUD){ for(const f of CRUD[k].fields){ if(f.ref===ent && S[k].some(r => f.t==='refs' ? (r[f.k]||[]).includes(id) : r[f.k]===id)) return CRUD[k].title; } }
-  for(const [e,k] of (REFS_EXTRA[ent]||[])){ if(S[e].some(r => Array.isArray(r[k]) ? r[k].includes(id) : r[k]===id)) return e==='analises'?'Análise de lavoura':e==='os'?'Ordem de serviço':e==='produtos'?'Material':'Recomendação técnica'; }
+  for(const [e,k] of (REFS_EXTRA[ent]||[])){ if((S[e]||[]).some(r => Array.isArray(r[k]) ? r[k].includes(id) : r[k]===id)) return REF_NOME[e] || e; }
   return null;
 }
 function showVal(f, v){
@@ -545,13 +547,14 @@ function renderSide(){
     if(aberto){
       h += '<div class="sub">' + g.mods.map(m => {
         const tem = PAGES.some(p=>p.mod===m.id);
-        const extra = m.id==='12' && pend() ? '<span class="cnt" aria-label="'+pend()+' OS aguardando aprovação">'+pend()+'</span>' : (tem?'':'<small>em breve</small>');
+        const n = MODCOUNT[m.id] ? MODCOUNT[m.id]() : 0;
+        const extra = n ? '<span class="cnt" aria-label="'+n+' pendência(s)">'+n+'</span>' : (tem?'':'<small>em breve</small>');
         return '<a href="#m'+m.id+'" class="item'+(m.id===cm?' on':'')+'" onclick="event.preventDefault();A.go(\'m'+m.id+'\')"><span>'+pfx(m.n)+'</span>'+extra+'</a>';
       }).join('') + '</div>';
     }
   });
   h += '<div class="sidetools"><form class="goto2" onsubmit="event.preventDefault();A.irPagina(document.getElementById(\'gotoIn2\').value)"><label for="gotoIn2">Ir para pág.</label><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="gotoIn2" inputmode="numeric" maxlength="5" placeholder="11201"><button type="submit" class="btn sm">Ir</button></div><span class="gotomsg2" aria-live="polite">'+esc(ui.gotoMsg)+'</span></form>'+
-    '<label for="perfil2">Perfil</label><select id="perfil2" onchange="A.perfil(this.value)"><option value="tecnico">Técnico</option><option value="agronomo">Agrônomo</option></select></div>';
+    '<label for="perfil2">Perfil</label><select id="perfil2" onchange="A.perfil(this.value)"><option value="tecnico">Técnico</option><option value="agronomo">Agrônomo</option><option value="gestor">Gestor</option></select></div>';
   h += '<div style="margin:18px 10px 0"><button class="btn sm" onclick="A.reset()">Restaurar dados de demonstração</button></div>';
   $('side').innerHTML = h;
 }
@@ -646,7 +649,7 @@ function vCrudForm(P){
       h += '<div class="f'+cls+'" style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600"><span id="'+id+'">'+lbl+'</span><div class="chips" role="group" aria-labelledby="'+id+'">'+S[f.ref].map(o=>'<button type="button" class="chip'+((v||[]).includes(o.id)?' on':'')+'" aria-pressed="'+(v||[]).includes(o.id)+'" onclick="A.cTog(\''+f.k+'\',\''+o.id+'\')">'+esc(refLabel(f.ref,o.id))+'</button>').join('')+'</div></div>';
       return;
     }
-    h += '<label class="f'+cls+'" for="'+id+'">'+lbl+inp+'</label>';
+    h += '<label class="f'+cls+'" for="'+id+'"><span>'+lbl+'</span>'+inp+'</label>';
   });
   h += '</div>';
   if(C.fields.some(f=>f.agro) && !ag) h += '<span class="mut" style="font-size:13px">A situação técnica só pode ser alterada no perfil Agrônomo responsável.</span>';
@@ -806,7 +809,7 @@ function vAprovacao(P){
   if(ui.osId) return vOS(P, ui.osId);
   const lista = S.os.filter(o=>o.status==='Aguardando aprovação');
   return pageHead(P, 'OS aguardando a decisão do responsável técnico.')+
-    (ui.perfil==='agronomo' ? '' : '<div class="note n-warn" style="margin-bottom:14px">Você está no perfil Técnico de campo. Para aprovar, troque o perfil no topo para <b>Agrônomo responsável</b>.</div>')+osTable(lista);
+    (ui.perfil==='agronomo' ? '' : '<div class="note n-warn" style="margin-bottom:14px">Você não está no perfil de agrônomo. Para aprovar, troque o perfil no topo para <b>Agrônomo responsável</b>.</div>')+osTable(lista);
 }
 function vOS(P, id){
   const os = S.os.find(o=>o.id===id); if(!os) return '<div class="empty">OS não encontrada.</div>';

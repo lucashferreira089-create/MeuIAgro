@@ -262,6 +262,76 @@ main.home .hero::after{content:"";position:absolute;inset:12px;background:url("b
  .hm-feat svg{flex:none;filter:drop-shadow(0 0 6px rgba(155,225,93,.45))}
  .hm-fields{margin-top:auto;align-self:stretch;margin-left:-10px;margin-right:-10px;height:26vh;background:url("fields.jpg") 25% 100%/cover no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
 }
+
+/* ---- Compras e Financeiro ---- */
+.lista{display:flex;flex-direction:column;gap:10px}
+.linha{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--tx);font:inherit}
+button.linha:hover{border-color:var(--line2);background:#FCFCF9}
+.linha .l1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.linha .l2{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:15px}
+.linha .l2 b:last-child{white-space:nowrap}
+.linha .l3{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.linha .ok{color:#23452B;font-weight:600}
+.linha-w{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px}
+.linha-w>.linha{border:none;background:transparent}
+.linha-w.venc{border-color:#E8B4AF;box-shadow:inset 4px 0 0 var(--red)}
+.linha-w.atual{border:2px solid var(--g)}
+.linha-w .pagar{align-self:flex-end;margin:0 14px 12px}
+.baixa{border-top:1px solid #EFEDE5;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#FAFAF6;border-radius:0 0 14px 14px}
+.grp-h{display:flex;justify-content:space-between;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:4px 2px 8px}
+.alerta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin-bottom:14px;border-radius:14px;background:#EDE7F6;color:#3E2470;text-decoration:none;font-size:14px}
+.alerta.red{background:var(--redl);color:var(--red);margin-top:14px;margin-bottom:0}
+.alerta span[aria-hidden]{font-size:22px}
+.fs{border:none;margin:0;padding:0}
+.fs legend{font-size:14px;font-weight:600;margin-bottom:8px}
+.seg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opcao{min-height:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--line2);background:#fff;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;color:var(--tx)}
+.opcao small{color:var(--mut);font-size:13px}
+.opcao.on{border:2px solid var(--g);background:var(--gl)}
+.opcao.on.warn{border-color:#A35F00;background:#FBF0DF}
+.item-oc{border:1px solid var(--line);border-radius:14px;padding:14px;background:#FAFAF6}
+.totbox{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:var(--gd);color:#fff}
+.totbox b{font-family:'Space Grotesk',sans-serif;font-size:26px}
+.btn.btn-warn{background:#A35F00;border-color:#A35F00;color:#fff}
+.btn.btn-warn:hover{background:#874E00}
+.hist{font-size:14px;padding:6px 0;border-bottom:1px solid #EFEDE5}
+h2.sec{font-size:18px;margin:18px 0 10px}
+.apr .big{white-space:nowrap}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 16px;border:2px dashed var(--line2);border-radius:16px;background:#FAFAF6;color:var(--gd);cursor:pointer;text-align:center}
+.drop:hover{border-color:var(--g);background:var(--gl)}
+.parcs{display:flex;flex-direction:column;gap:6px}
+.parc{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#FAFAF6;border:1px solid #EFEDE5;font-size:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card.mini{display:flex;flex-direction:column;gap:4px;padding:16px;text-decoration:none;color:var(--tx)}
+.card.mini span{font-size:13px;color:var(--mut)}
+.card.mini b{font-family:'Space Grotesk',sans-serif;font-size:24px}
+.card.mini small{font-size:12px;color:var(--mut)}
+a.card.mini:hover{border-color:var(--g)}
+.card.mini.destaque{background:var(--gd);border-color:var(--gd);color:#fff}
+.card.mini.destaque span{color:#CFE0CC}
+.card.mini.alerta-red{border-color:#E8B4AF;background:#FFF8F7}
+.card.mini.alerta-red b{color:var(--red)}
+.card.mini.alerta-warn{border-color:var(--warnb);background:var(--warn)}
+.painel{margin-bottom:18px}
+.neg{color:#A3470A}
+.pos{color:#1F6B3A}
+.bars{display:flex;align-items:flex-end;gap:10px;min-height:150px;padding-top:8px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bpair{display:flex;align-items:flex-end;gap:4px;height:120px}
+.bpair span{width:16px;border-radius:4px 4px 0 0;min-height:2px}
+.bin{background:#3E8E50}
+.bout{background:#D27A2C}
+.bcol small{font-size:11px;color:var(--mut);text-align:center;line-height:1.2}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hbar{height:6px;background:#EEECE3;border-radius:999px;margin-top:6px;max-width:260px}
+.hbar span{display:block;height:6px;border-radius:999px;background:var(--g)}
+.venc-l{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px 0;border:none;border-top:1px solid #EFEDE5;background:none;text-align:left;font:inherit;font-size:14px;color:var(--tx)}
+.venc-l:first-of-type{border-top:none}
+.venc-l .n{text-align:right;white-space:nowrap}
+table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabular-nums}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.bpair span{width:10px}.bars{gap:4px}}
+@media (max-width:520px){.card.mini b{font-size:20px}.totbox b{font-size:22px}.bcol small{font-size:10px}}
 </style>
 </head>
 <body>
@@ -279,6 +349,7 @@ main.home .hero::after{content:"";position:absolute;inset:12px;background:url("b
     <select id="perfil" onchange="A.perfil(this.value)">
       <option value="tecnico">Técnico de campo</option>
       <option value="agronomo">Agrônomo responsável</option>
+      <option value="gestor">Gestor / proprietário</option>
     </select>
     <span class="demo">Protótipo · dados fictícios</span>
   </div>
@@ -289,5 +360,6 @@ main.home .hero::after{content:"";position:absolute;inset:12px;background:url("b
   <main id="main"></main>
 </div>
 <script src="app.js"></script>
+<script src="compras-financeiro.js"></script>
 </body>
 </html>

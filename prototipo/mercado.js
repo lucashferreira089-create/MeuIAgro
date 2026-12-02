@@ -23,7 +23,31 @@ const ICO_CLIMA = {
 };
 const svgClima = (k, t) => '<svg width="'+(t||26)+'" height="'+(t||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO_CLIMA[k]||ICO_CLIMA.nuvem)+'</svg>';
 const fazendasComGPS = () => (S.propriedades||[]).filter(f => f.tipo!=='sede' && f.lat!=='' && f.lat!=null && f.lng!=='' && f.lng!=null && !isNaN(+f.lat) && !isNaN(+f.lng));
-function fazTempo(){ const fs = fazendasComGPS(); return fs.find(f => f.id===MC.fazTempo) || fs[0] || null; }
+function fazTempo(){
+  if(MC.fazTempo==='aqui') return MC.aqui ? {id:'aqui', nome:MC.aqui.nome, lat:MC.aqui.lat, lng:MC.aqui.lng} : {id:'aqui', nome:'Onde estou agora', lat:'', lng:''};
+  const fs = fazendasComGPS(); return fs.find(f => f.id===MC.fazTempo) || fs[0] || null;
+}
+// "Onde estou agora": GPS do celular (preciso, pede permissão) e, se não der, a cidade aproximada pela internet (IP, via Cloudflare)
+let localizando = false;
+function gps(){
+  return new Promise((ok, falha) => {
+    if(!navigator.geolocation) return falha(new Error('sem GPS'));
+    navigator.geolocation.getCurrentPosition(p => ok({lat:+p.coords.latitude.toFixed(4), lng:+p.coords.longitude.toFixed(4), nome:'Onde estou (GPS)', origem:'gps', em:Date.now()}),
+      falha, {enableHighAccuracy:false, timeout:12000, maximumAge:30*60*1000});
+  });
+}
+async function porIP(){
+  const r = await fetch('/api/local', {cache:'no-store'}); const j = await r.json();
+  if(!r.ok || j.erro) throw new Error(j.erro || r.status);
+  return {lat:j.lat, lng:j.lng, nome:(j.cidade || 'Onde estou')+' (aproximado)', origem:'ip', em:Date.now()};
+}
+async function localizar(){
+  if(localizando) return; localizando = true; MC.aquiErro = ''; atualizarFaixa();
+  try{ MC.aqui = await gps(); }
+  catch(e){ try{ MC.aqui = await porIP(); }catch(e2){ MC.aquiErro = 'Não deu para achar onde você está. Libere a localização para o MeuIAgro nos Ajustes do celular.'; } }
+  localizando = false; salvarMC();
+  if(MC.aqui) buscarTempo(true); else atualizarFaixa();
+}
 
 // ================= Busca (com guarda de tempo e cópia guardada) =================
 let buscando = {};
@@ -37,11 +61,18 @@ async function buscarDolar(forcar){
     const j = await r.json();
     const p = k => j[k] ? {v:+j[k].bid, var:+j[k].pctChange, quando:(+j[k].timestamp||0)*1000} : null;
     MC.dolar = {usd:p('USDBRL'), eur:p('EURBRL'), em:Date.now(), erro:''};
-  }catch(e){ MC.dolar = Object.assign(MC.dolar||{}, {erro:'sem conexão'}); }
+  }catch(e){
+    // reserva: dólar e euro do serviço do app no Cloudflare
+    const it = id => MC.agro && (MC.agro.itens||[]).find(x => x.id===id);
+    if(!(MC.agro && MC.agro.em) || Date.now() - MC.agro.em > 5*60*1000) await buscarAgro(true);
+    const u = it('usd'), e2 = it('eur');
+    if(u) MC.dolar = {usd:{v:u.valor, var:u.variacao}, eur:e2 ? {v:e2.valor, var:e2.variacao} : null, em:MC.agro.em, erro:''};
+    else MC.dolar = Object.assign(MC.dolar||{}, {erro:'sem conexão'});
+  }
   buscando.d = false; salvarMC(); atualizarFaixa();
 }
 async function buscarTempo(forcar){
-  const f = fazTempo(); if(!podeBuscar() || !f || buscando.t) return;
+  const f = fazTempo(); if(!podeBuscar() || !f || f.lat==='' || buscando.t) return;
   const c = MC.tempo && MC.tempo[f.id];
   if(!forcar && c && Date.now() - c.em < 30*60*1000) return;
   buscando.t = true;
@@ -132,8 +163,8 @@ REFS_EXTRA.cotacoes = [];
 
 // ================= Faixa na tela inicial =================
 Object.assign(A, {
-  mcFaz(id){ MC.fazTempo = id; salvarMC(); atualizarFaixa(); buscarTempo(); },
-  mcAtualizar(){ buscarDolar(true); buscarTempo(true); buscarAgro(true); }
+  mcFaz(id){ MC.fazTempo = id; salvarMC(); atualizarFaixa(); if(id==='aqui' && (!MC.aqui || Date.now() - MC.aqui.em > 3*60*60*1000)) localizar(); else buscarTempo(); },
+  mcAtualizar(){ buscarDolar(true); if(MC.fazTempo==='aqui') localizar(); else buscarTempo(true); buscarAgro(true); }
 });
 const fmtCot = (v, un) => /^R\$/.test(un||'R$') ? 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:Math.abs(v)<10?4:2}) : Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const brlC = v => 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -145,11 +176,17 @@ function htmlFaixa(){
   let h = '<div class="mc-faixa" id="mcFaixa"><div class="mc-topo"><b>Hoje no agro</b><button type="button" class="mc-atual" onclick="A.mcAtualizar()" aria-label="Atualizar cotações e tempo">↻</button></div><div class="mc-cards">';
   // Tempo
   h += '<div class="mc-card mc-tempo">';
+  const nomeCurto = x => esc(String(x.nome).replace(/^Fazenda\s+/i,''));
+  const seletor = '<label class="mc-r mc-faz"><span class="sr">Lugar do tempo</span><select onchange="A.mcFaz(this.value)">'+
+    (podeBuscar() ? '<option value="aqui" '+(MC.fazTempo==='aqui'?'selected':'')+'>📍 Onde estou agora</option>' : '')+
+    fs.map(x=>'<option value="'+x.id+'" '+(f && x.id===f.id?'selected':'')+'>'+nomeCurto(x)+'</option>').join('')+'</select></label>';
+  const ondeTxt = f && f.id==='aqui' && MC.aqui ? '<small class="mc-hora">'+(MC.aqui.origem==='gps' ? 'Pela localização do celular' : 'Aproximado pela internet: '+esc(MC.aqui.nome.replace(' (aproximado)',''))+'. Libere a localização para ficar exato.')+'</small>' : '';
   if(!f) h += '<span class="mc-r">Tempo</span><p class="mc-p">Cadastre latitude e longitude da fazenda (pág. 11104).</p>';
-  else if(!t || !t.atual) h += '<span class="mc-r">Tempo · '+esc(f.nome.replace(/^Fazenda\s+/i,''))+'</span><p class="mc-p">'+(podeBuscar()?(t&&t.erro?'Sem conexão agora.':'<span class="spin"></span>Buscando…'):'Aparece no app instalado.')+'</p>';
+  else if(f.id==='aqui' && (localizando || !MC.aqui)) h += seletor+'<p class="mc-p">'+(localizando ? '<span class="spin"></span>Procurando onde você está…' : esc(MC.aquiErro || 'Toque em ↻ para localizar.'))+'</p>';
+  else if(!t || !t.atual) h += seletor+'<p class="mc-p">'+(podeBuscar()?(t&&t.erro?'Sem conexão agora.':'<span class="spin"></span>Buscando…'):'Aparece no app instalado.')+'</p>';
   else {
     const [desc, ic] = CLIMA(t.atual.cod), hoje = t.dias[0];
-    h += '<label class="mc-r mc-faz"><span class="sr">Fazenda do tempo</span><select onchange="A.mcFaz(this.value)">'+fs.map(x=>'<option value="'+x.id+'" '+(x.id===f.id?'selected':'')+'>'+esc(x.nome.replace(/^Fazenda\s+/i,''))+'</option>').join('')+'</select></label>'+
+    h += seletor+ondeTxt+
       '<div class="mc-agora">'+svgClima(ic, 34)+'<b>'+Math.round(t.atual.t)+'°</b><span>'+desc+'<br>'+Math.round(hoje.min)+'° / '+Math.round(hoje.max)+'° · chuva '+(hoje.chuva||0).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mm ('+(hoje.prob||0)+'%)</span></div>'+
       '<div class="mc-dias">'+t.dias.slice(1).map(x => '<span>'+DIAS[new Date(x.d+'T12:00:00').getDay()]+svgClima(CLIMA(x.cod)[1], 18)+Math.round(x.max)+'°<small>'+(x.prob||0)+'%</small></span>').join('')+'</div>'+
       '<small class="mc-hora">Umidade '+Math.round(t.atual.ur)+'% · vento '+Math.round(t.atual.vento)+' km/h · '+horaCurta(t.em)+(t.erro?' (sem conexão)':'')+'</small>';
@@ -176,5 +213,5 @@ function htmlFaixa(){
   return h + '</div></div>';
 }
 function atualizarFaixa(){ const e = document.getElementById('mcFaixa'); if(e) e.outerHTML = htmlFaixa(); }
-{ const _ini = vInicio; vInicio = function(){ const h = _ini(); setTimeout(() => { buscarDolar(); buscarTempo(); buscarAgro(); }, 50); return h.replace('<p class="homehint">', htmlFaixa()+'<p class="homehint">'); }; }
+{ const _ini = vInicio; vInicio = function(){ const h = _ini(); setTimeout(() => { buscarDolar(); if(MC.fazTempo==='aqui' && (!MC.aqui || Date.now() - MC.aqui.em > 3*60*60*1000)) localizar(); else buscarTempo(); buscarAgro(); }, 50); return h.replace('<p class="homehint">', htmlFaixa()+'<p class="homehint">'); }; }
 if(ui.route==='inicio') render();

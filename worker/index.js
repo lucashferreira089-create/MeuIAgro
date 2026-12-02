@@ -23,7 +23,10 @@ const CEPEA = {
   'cafe':      [{id:'cafe-arabica', nome:'Café arábica', praca:'Cepea/Esalq', unidade:'R$/saca 60 kg'},
                 {id:'cafe-robusta', nome:'Café robusta', praca:'Cepea/Esalq', unidade:'R$/saca 60 kg'}]
 };
-const YAHOO = [{id:'acucar-ny', simbolo:'SB=F', nome:'Açúcar NY', praca:'Bolsa de Nova York (ICE)', unidade:'centavos de US$/lb'}];
+const YAHOO = [{id:'acucar-ny', simbolo:'SB=F', nome:'Açúcar NY', praca:'Bolsa de Nova York (ICE)', unidade:'centavos de US$/lb'},
+  // reserva do dólar e do euro (o app usa a AwesomeAPI primeiro)
+  {id:'usd', simbolo:'BRL=X', nome:'Dólar', praca:'Câmbio', unidade:'R$'},
+  {id:'eur', simbolo:'EURBRL=X', nome:'Euro', praca:'Câmbio', unidade:'R$'}];
 
 const numBR = s => { const n = parseFloat(String(s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; };
 const limpa = s => String(s).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
@@ -113,6 +116,13 @@ export default {
     if(url.pathname === '/api/cotacoes'){
       if(request.method === 'OPTIONS') return new Response(null, {headers:CORS});
       return cotacoes(ctx);
+    }
+    if(url.pathname === '/api/local'){
+      // cidade aproximada da conexão (pelo IP), informada pela própria Cloudflare. Não guarda nada.
+      const cf = request.cf || {};
+      const lat = parseFloat(cf.latitude), lng = parseFloat(cf.longitude);
+      if(isNaN(lat) || isNaN(lng)) return json({erro:'local não disponível'}, {'cache-control':'no-store'});
+      return json({cidade:cf.city || '', regiao:cf.region || '', lat, lng}, {'cache-control':'private, no-store'});
     }
     return env.ASSETS.fetch(request);
   }

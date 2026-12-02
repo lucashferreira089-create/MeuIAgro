@@ -13,7 +13,7 @@ meuiagro/
 │   ├── app.js                     Núcleo: dados demo, menu, rotas, cadastros, Lavoura, Tratos, Estoque, Chuva
 │   ├── compras-financeiro.js      Módulos 32 (Compras) e 41 (Financeiro)
 │   ├── lavoura.js                 Módulo 11: apontamentos de plantio, qualidade e transporte
-│   ├── analises.js                Módulo 14: painel do Controle de Análises
+│   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
 ├── design/
 │   ├── proposta-de-telas/         Canvas "MeuIAGRO — Proposta de telas" (23/11)
@@ -54,9 +54,10 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
   - Processos (apontamentos de campo): 11201 plantio · 11202 qualidade do plantio · 11203 chuva (pluviômetro) · 11204 transporte do plantio
   - Relatórios: 11301 precipitação · 11302 plantio (andamento, muda/ha, rendimento das equipes) · 11303 qualidade do plantio · 11304 transporte do plantio
 - **14 Controle de Análises**
-  - Manutenções: 14101 espécies de pragas · 14102 recomendações praga × defensivo · 14103 responsáveis técnicos · 14104 atualização pelo Agrofit
-  - Processos: 14201 análise de pragas (com foto, recomendação e geração de OS)
-  - Relatórios: 14301 análises de pragas · 14302 espécies de pragas por cultura
+  - Manutenções: 14101 espécies de pragas · 14102 recomendações praga × defensivo · 14103 responsáveis técnicos · 14104 atualização pelo Agrofit · 14105 laboratórios · 14106 faixas de interpretação do solo · 14107 faixas adequadas na folha · 14108 calagem e adubação por cultura
+  - Processos: 14201 análise de pragas (com foto, recomendação e geração de OS) · 14202 análise de solo (coleta → laudo → V%/CTC, classes, calagem, gessagem, NPK e OS de calagem/gessagem) · 14203 análise foliar (coleta → laudo → deficiência/excesso e o que fazer)
+  - Relatórios: 14301 análises de pragas · 14302 espécies de pragas por cultura · 14303 fertilidade do solo (corretivo por talhão) · 14304 análises foliares
+  - Valores de referência de demonstração baseados no Boletim 100 do IAC; ficam editáveis nas manutenções
 - **12 Tratos e Serviços** — tipos de serviço, ordens de serviço, aprovação pelo agrônomo, relatório de OS.
 - **31 Estoque** — famílias, grupos e PDM, materiais, entrada, consulta, posição e movimentações.
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.

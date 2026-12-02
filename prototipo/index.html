@@ -361,6 +361,19 @@ table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabul
  .acao-fixa{position:sticky;bottom:0;z-index:5;background:#fff;margin:0 -20px -20px;padding:12px 20px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
  .acao-fixa .btn{flex:1}}
 @media (max-width:520px){.andamento{grid-template-columns:1fr}.tcards{grid-template-columns:repeat(2,minmax(0,1fr))}.atalho{min-height:84px;padding:12px}}
+
+/* ---- Análises de solo e foliar ---- */
+.niv{display:inline-flex;gap:2px;vertical-align:middle;margin-right:4px}
+.niv i{width:10px;height:10px;border-radius:2px;background:#E7E5DC}
+.niv i.on.c0{background:#B3261E}.niv i.on.c1{background:#C98A1B}.niv i.on.c2{background:#2F6FA3}.niv i.on.c3{background:#2F6B3A}.niv i.on.c4{background:#6B6F66}
+.rec-bloco{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:#FCFCF9}
+.rec-bloco h3{font-size:16px;margin:0}
+.resgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.fbar{position:relative;display:block;height:10px;background:#EEECE3;border-radius:999px}
+.fbar .fok{position:absolute;top:0;bottom:0;background:#BFD8C0;border-radius:999px}
+.fbar .fpt{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.fpt.ok{background:#2F6B3A}.fpt.def{background:#B3261E}.fpt.exc{background:#C98A1B}
+@media (max-width:520px){.resgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>

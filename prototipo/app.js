@@ -794,7 +794,7 @@ function vTecnico(P){
 
 // ================= 12201 / 12202 · Ordens de serviço =================
 function osTable(lista){
-  const rows = lista.map(os => { const pr = prod(os.produtoId); return '<tr class="click" onclick="A.pg(\''+(curPg()||'12201')+'\',{id:'+os.id+'})"><td><b>'+code('OS',os.id)+'</b><br><span class="mut">'+dbr(os.criadaEm)+'</span></td><td>'+esc(tipoServ(os.tipo).nome)+'<br><span class="mut">Origem: '+code('AN',os.analiseId)+'</span></td><td>'+esc(os.talhoes.map(t=>tal(t.id).nome).join(', '))+'</td><td>'+esc(pr.nome)+'<br><span class="mut">'+fmt(os.total,3)+' '+pr.un+'</span></td><td>'+statusBadge(os.status)+'<br><span class="mut" style="font-size:13px">'+esc(agr(os.agronomo).nome)+'</span></td></tr>'; }).join('');
+  const rows = lista.map(os => { const pr = prod(os.produtoId); return '<tr class="click" onclick="A.pg(\''+(curPg()||'12201')+'\',{id:'+os.id+'})"><td><b>'+code('OS',os.id)+'</b><br><span class="mut">'+dbr(os.criadaEm)+'</span></td><td>'+esc(tipoServ(os.tipo).nome)+'<br><span class="mut">Origem: '+esc(os.origemTxt||code('AN',os.analiseId))+'</span></td><td>'+esc(os.talhoes.map(t=>tal(t.id).nome).join(', '))+'</td><td>'+esc(pr.nome)+'<br><span class="mut">'+fmt(os.total,3)+' '+pr.un+'</span></td><td>'+statusBadge(os.status)+'<br><span class="mut" style="font-size:13px">'+esc(agr(os.agronomo).nome)+'</span></td></tr>'; }).join('');
   return '<div class="card">'+(rows?'<div class="tbox"><table><thead><tr><th>OS</th><th>Serviço</th><th>Talhões</th><th>Insumo</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Nenhuma OS aqui.</div>')+'</div>';
 }
 function vTratos(P){
@@ -832,6 +832,7 @@ function vOS(P, id){
   if(os.status==='Reprovada') h += '<div class="note n-red" style="margin-bottom:16px"><b>Reprovada por '+esc(ag.nome)+'.</b> '+esc(os.motivo)+'</div>';
   h += '<div class="card stack">';
   if(a) h += '<div class="note n-info">Origem: <a href="#p14201" onclick="event.preventDefault();A.pg(\'14201\',{view:\'analise\',id:'+a.id+'})"><b>Análise '+code('AN',a.id)+'</b></a> (pág. 14201) · '+esc(p.nome)+' · resultado '+fmt(a.indice,1)+(p.tipo==='pct'?'%':' '+esc(p.unidade))+'</div>';
+  if(!a && os.origemTxt) h += '<div class="note n-info">Origem: <b>'+esc(os.origemTxt)+'</b>'+(os.soloId?' · <a href="#p14202" onclick="event.preventDefault();A.pg(\'14202\',{id:'+os.soloId+'})">ver laudo e recomendação</a>':'')+'</div>';
   h += '<div class="kv"><div><span>Produto</span><b>'+esc(pr.nome)+'</b></div><div><span>Dose</span><b>'+fmt(os.dose,3)+' '+pr.un+'/ha</b></div><div><span>Área total</span><b>'+fmt(os.area)+' ha</b></div><div><span>Quantidade total</span><b>'+fmt(os.total,3)+' '+pr.un+'</b></div></div>';
   h += '<div class="tbox"><table><thead><tr><th>Talhão</th><th>Cultura / variedade</th><th class="n">Área (ha)</th><th class="n">Quantidade ('+pr.un+')</th></tr></thead><tbody>'+
     os.talhoes.map(t=>'<tr><td>'+esc(tal(t.id).nome)+'</td><td>'+esc(cult(tal(t.id).cultura).nome)+' · '+esc(refLabel('variedades',tal(t.id).variedade))+'</td><td class="n">'+fmt(t.area)+'</td><td class="n">'+fmt(t.qtd,3)+'</td></tr>').join('')+'</tbody></table></div>';

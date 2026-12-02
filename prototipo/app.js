@@ -184,8 +184,8 @@ const PAGES = [
   {pg:'11107', n:'Recomendações técnicas (praga × defensivo)', crud:'recs'},
   {pg:'11108', n:'Cadastro de responsáveis técnicos', crud:'agronomos'},
   {pg:'11109', n:'Cadastro de postos pluviométricos', view:'vPostos'},
-  {pg:'11201', n:'Lançamento de análise de lavoura', view:'vLavoura'},
-  {pg:'11202', n:'Atualização do cadastro técnico (Agrofit)', view:'vTecnico'},
+  {pg:'11205', n:'Apontamento de análise de pragas', view:'vLavoura'},
+  {pg:'11112', n:'Atualização do cadastro técnico (Agrofit)', view:'vTecnico'},
   {pg:'11203', n:'Lançamento de precipitação', view:'vChuva'},
   {pg:'11301', n:'Relatório de análises de pragas', view:'rAnalises'},
   {pg:'11302', n:'Relatório de espécies de pragas por cultura', view:'rPragas'},
@@ -319,7 +319,7 @@ const A = {
     if(pg){
       const P = page(pg);
       if(P.crud && !(ui.crud && ui.crud.ent===P.crud && opts.keep)) ui.crud = {ent:P.crud, edit:null, draft:null, q:'', err:''};
-      if(pg==='11201') ui.lav = {view: opts.view||'list', id: opts.id||null};
+      if(pg==='11205') ui.lav = {view: opts.view||'list', id: opts.id||null};
       if(pg==='12201' || pg==='12202'){ ui.osId = opts.id||null; ui.apr = {rec:'',obs:'',motivo:'',modo:''}; if(opts.filtro) ui.osFiltro = opts.filtro; }
       if(pg==='11109') ui.po = null;
       if(pg==='11203' && RAIN.ready) ui.ch = chLoad(today());
@@ -368,7 +368,7 @@ const A = {
   cQ(v){ ui.crud.q = v; const t = $('crudTable'); if(t) t.innerHTML = crudRows(); },
 
   // --- Nova análise ---
-  novaAnalise(){ ui.wiz = {step:1, talhoes:[], foto:null, blob:null, ia:null, iaState:'', iaErr:'', pragaId:'', amostras:'', encontrado:'', data:today(), obs:''}; A.pg('11201',{view:'nova'}); },
+  novaAnalise(){ ui.wiz = {step:1, talhoes:[], foto:null, blob:null, ia:null, iaState:'', iaErr:'', pragaId:'', amostras:'', encontrado:'', data:today(), obs:''}; A.pg('11205',{view:'nova'}); },
   togTal(id){ const w = ui.wiz; const i = w.talhoes.indexOf(id); if(i>=0) w.talhoes.splice(i,1); else w.talhoes.push(id); if(!w.talhoes.length){ w.pragaId=''; w.ia=null; } render(); },
   async foto(input){
     const f = input.files && input.files[0]; if(!f) return;
@@ -421,7 +421,7 @@ const A = {
   },
 
   // --- Recomendação + OS ---
-  abrirRec(id){ ui.rec = {id, pedida:false, loading:false, sel:null, agr:''}; A.pg('11201',{view:'rec', id}); },
+  abrirRec(id){ ui.rec = {id, pedida:false, loading:false, sel:null, agr:''}; A.pg('11205',{view:'rec', id}); },
   pedirRec(){
     const r = ui.rec; r.loading = true; render();
     setTimeout(() => {
@@ -450,7 +450,7 @@ const A = {
     a.osId = os.id; a.status = 'OS aguardando aprovação';
     save(); ui.rec.gerada = os.id; render(); window.scrollTo(0,0);
   },
-  semAplicacao(){ const a = S.analises.find(x=>x.id===ui.rec.id); a.status = 'Monitorar'; save(); A.pg('11201',{view:'analise', id:a.id}); },
+  semAplicacao(){ const a = S.analises.find(x=>x.id===ui.rec.id); a.status = 'Monitorar'; save(); A.pg('11205',{view:'analise', id:a.id}); },
 
   // --- Aprovação e execução da OS ---
   setApr(k,v){ ui.apr[k] = v; const b1=$('btnAprovar'), b2=$('btnReprovar'); if(b1) b1.disabled = !ui.apr.rec.trim(); if(b2) b2.disabled = !ui.apr.motivo.trim(); },
@@ -574,7 +574,7 @@ function render(){
   }
   M.innerHTML = h;
   const pg = curPg();
-  if(pg==='11201' && ui.lav.view==='nova' && ui.wiz && ui.wiz.step===2) A.calc();
+  if(pg==='11205' && ui.lav.view==='nova' && ui.wiz && ui.wiz.step===2) A.calc();
   if(pg==='31103' && ui.mat && ui.mat.grp) A.prevM();
 }
 function modBar(mod){
@@ -618,7 +618,7 @@ function vCrud(P){
   const st = ui.crud, C = CRUD[st.ent];
   if(st.edit) return vCrudForm(P);
   const msg = st.msg ? '<div class="note n-ok" style="margin-bottom:14px">'+esc(st.msg)+'</div>' : ''; st.msg = '';
-  const extra = st.ent==='recs' || st.ent==='pragas' ? '<div class="note n-info" style="margin-bottom:14px;font-size:14px">Registros novos entram como <b>Pendente</b>. Só o agrônomo aprova, e só os aprovados valem na análise de lavoura. Também podem chegar pela página <a href="#p11202" onclick="event.preventDefault();A.pg(\'11202\')">11202</a> (Agrofit).</div>' :
+  const extra = st.ent==='recs' || st.ent==='pragas' ? '<div class="note n-info" style="margin-bottom:14px;font-size:14px">Registros novos entram como <b>Pendente</b>. Só o agrônomo aprova, e só os aprovados valem na análise de lavoura. Também podem chegar pela página <a href="#p11112" onclick="event.preventDefault();A.pg(\'11112\')">11112</a> (Agrofit).</div>' :
     st.ent==='grupos' || st.ent==='familias' ? pdmNote() : '';
   return pageHead(P, '', '<button class="btn pri" onclick="A.cNovo()">+ Novo</button>') + msg + extra +
     '<div class="card"><div class="row" style="margin-bottom:12px"><label class="sr" for="cq">Pesquisar</label><input id="cq" class="i" style="max-width:360px" placeholder="Pesquisar…" value="'+esc(st.q)+'" oninput="A.cQ(this.value)"><span class="mut" style="font-size:13px">'+S[st.ent].length+' registro(s)</span></div>'+
@@ -658,14 +658,14 @@ function vCrudForm(P){
 }
 function pdmNote(){ return '<div class="note n-info" style="margin-bottom:14px;font-size:14px">Padrão baseado na metodologia do <b>CATMAT</b> (Catálogo de Materiais do Governo Federal: Grupo › Classe › PDM › item). Aqui: <b>Família › Grupo › PDM › Material</b>. O PDM define o nome básico e as características obrigatórias, e a descrição do material é montada sempre no mesmo formato.</div>'; }
 
-// ================= 11201 · Lançamento de análise =================
+// ================= 11205 · Lançamento de análise =================
 function vLavoura(P){
   if(ui.lav.view==='nova' && ui.wiz) return vWizard(P);
   if(ui.lav.view==='rec' && ui.rec) return vRec(P);
   if(ui.lav.view==='analise') return vAnalise(P, ui.lav.id);
   const rows = S.analises.slice().reverse().map(a => {
     const p = praga(a.pragaId);
-    return '<tr class="click" onclick="A.pg(\'11201\',{view:\'analise\',id:'+a.id+'})"><td><b>'+code('AN',a.id)+'</b><br><span class="mut">'+dbr(a.data)+'</span></td><td>'+esc(a.talhoes.map(id=>tal(id).nome).join(', '))+'<br><span class="mut">'+esc(cult(a.cultura).nome)+' · '+fmt(areaOf(a.talhoes))+' ha</span></td><td>'+esc(p?p.nome:'-')+'</td><td class="n">'+fmt(a.indice,1)+(p&&p.tipo==='pct'?'%':'')+'<br>'+nivel(a)+'</td><td>'+statusBadge(a.status)+(a.osId?'<br><span class="mut" style="font-size:13px">'+code('OS',a.osId)+'</span>':'')+'</td></tr>';
+    return '<tr class="click" onclick="A.pg(\'11205\',{view:\'analise\',id:'+a.id+'})"><td><b>'+code('AN',a.id)+'</b><br><span class="mut">'+dbr(a.data)+'</span></td><td>'+esc(a.talhoes.map(id=>tal(id).nome).join(', '))+'<br><span class="mut">'+esc(cult(a.cultura).nome)+' · '+fmt(areaOf(a.talhoes))+' ha</span></td><td>'+esc(p?p.nome:'-')+'</td><td class="n">'+fmt(a.indice,1)+(p&&p.tipo==='pct'?'%':'')+'<br>'+nivel(a)+'</td><td>'+statusBadge(a.status)+(a.osId?'<br><span class="mut" style="font-size:13px">'+code('OS',a.osId)+'</span>':'')+'</td></tr>';
   }).join('');
   return pageHead(P, 'Monitoramento de pragas por talhão, com recomendação e geração de OS.', '<button class="btn pri" onclick="A.novaAnalise()">+ Nova análise</button>')+
     '<div class="card">'+(rows?'<div class="tbox"><table><thead><tr><th>Análise</th><th>Talhões</th><th>Praga</th><th class="n">Resultado</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Nenhuma análise ainda.</div>')+'</div>';
@@ -676,7 +676,7 @@ function stepsBar(n){
 }
 function vWizard(P){
   const w = ui.wiz;
-  const head = subCrumb(P,'Nova análise')+'<div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>Nova análise</h1></div><button class="btn" onclick="A.pg(\'11201\')">Cancelar</button></div>';
+  const head = subCrumb(P,'Nova análise')+'<div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>Nova análise</h1></div><button class="btn" onclick="A.pg(\'11205\')">Cancelar</button></div>';
   if(w.step===1){
     const c = w.talhoes.length ? tal(w.talhoes[0]).cultura : null;
     const chips = S.talhoes.map(t => '<button type="button" class="chip'+(w.talhoes.includes(t.id)?' on':'')+'" '+(c && t.cultura!==c?'disabled':'')+' onclick="A.togTal(\''+t.id+'\')" aria-pressed="'+w.talhoes.includes(t.id)+'">'+esc(t.nome)+'<small>'+esc(cult(t.cultura).nome)+' · '+esc(refLabel('variedades',t.variedade))+' · '+fmt(t.area)+' ha</small></button>').join('');
@@ -722,7 +722,7 @@ function vRec(P){
   if(r.gerada){
     const os = S.os.find(o=>o.id===r.gerada), pr = prod(os.produtoId);
     return head + stepsBar(4) + '<div class="card stack"><div class="note n-warn" style="font-size:15px"><b>'+code('OS',os.id)+' criada (pág. 12201) e aguardando aprovação de '+esc(agr(os.agronomo).nome)+'.</b><br>'+fmt(os.total,3)+' '+pr.un+' de '+esc(pr.nome)+' ficam reservados no estoque até a decisão do agrônomo.</div>'+
-      '<div class="row"><button class="btn pri" onclick="A.pg(\'12201\',{id:'+os.id+'})">Abrir '+code('OS',os.id)+'</button><button class="btn" onclick="A.pg(\'11201\',{view:\'analise\',id:'+a.id+'})">Ver análise</button><button class="btn" onclick="A.pg(\'11201\')">Voltar para análises</button></div></div>';
+      '<div class="row"><button class="btn pri" onclick="A.pg(\'12201\',{id:'+os.id+'})">Abrir '+code('OS',os.id)+'</button><button class="btn" onclick="A.pg(\'11205\',{view:\'analise\',id:'+a.id+'})">Ver análise</button><button class="btn" onclick="A.pg(\'11205\')">Voltar para análises</button></div></div>';
   }
   let h = head + stepsBar(3) + '<div class="card stack">';
   h += '<div class="kv"><div><span>Praga</span><b>'+esc(p.nome)+'</b></div><div><span>Resultado</span><b>'+fmt(a.indice,1)+(p.tipo==='pct'?'%':' '+esc(p.unidade))+'</b></div><div><span>Nível de controle</span><b>'+fmt(p.nc)+(p.tipo==='pct'?'%':'')+'</b></div><div><span>Área</span><b>'+fmt(area)+' ha</b></div></div>';
@@ -768,7 +768,7 @@ function vAnalise(P, id){
   return h + '</div>';
 }
 
-// ================= 11202 · Cadastro técnico (Agrofit) =================
+// ================= 11112 · Cadastro técnico (Agrofit) =================
 function vTecnico(P){
   const ag = ui.perfil==='agronomo';
   const pendP = S.pragas.filter(p=>p.st==='pendente');
@@ -802,7 +802,7 @@ function vTratos(P){
   const f = ui.osFiltro;
   const lista = S.os.slice().reverse().filter(o => f==='todas' || (f==='aprovacao' ? o.status==='Aguardando aprovação' : ['Aprovada','Em execução'].includes(o.status)));
   const chip = (id, t) => '<button class="chip'+(f===id?' on':'')+'" aria-pressed="'+(f===id)+'" onclick="ui.osFiltro=\''+id+'\';render()">'+t+'</button>';
-  return pageHead(P, 'As OS de defensivo nascem das análises de lavoura (pág. 11201) e só são executadas depois da aprovação do agrônomo.')+
+  return pageHead(P, 'As OS de defensivo nascem das análises de lavoura (pág. 11205) e só são executadas depois da aprovação do agrônomo.')+
     '<div class="filt">'+chip('todas','Todas')+chip('aprovacao','Aguardando aprovação ('+pend()+')')+chip('liberadas','Liberadas para execução')+'</div>'+osTable(lista);
 }
 function vAprovacao(P){
@@ -831,7 +831,7 @@ function vOS(P, id){
   }
   if(os.status==='Reprovada') h += '<div class="note n-red" style="margin-bottom:16px"><b>Reprovada por '+esc(ag.nome)+'.</b> '+esc(os.motivo)+'</div>';
   h += '<div class="card stack">';
-  if(a) h += '<div class="note n-info">Origem: <a href="#p11201" onclick="event.preventDefault();A.pg(\'11201\',{view:\'analise\',id:'+a.id+'})"><b>Análise '+code('AN',a.id)+'</b></a> (pág. 11201) · '+esc(p.nome)+' · resultado '+fmt(a.indice,1)+(p.tipo==='pct'?'%':' '+esc(p.unidade))+'</div>';
+  if(a) h += '<div class="note n-info">Origem: <a href="#p11205" onclick="event.preventDefault();A.pg(\'11205\',{view:\'analise\',id:'+a.id+'})"><b>Análise '+code('AN',a.id)+'</b></a> (pág. 11205) · '+esc(p.nome)+' · resultado '+fmt(a.indice,1)+(p.tipo==='pct'?'%':' '+esc(p.unidade))+'</div>';
   h += '<div class="kv"><div><span>Produto</span><b>'+esc(pr.nome)+'</b></div><div><span>Dose</span><b>'+fmt(os.dose,3)+' '+pr.un+'/ha</b></div><div><span>Área total</span><b>'+fmt(os.area)+' ha</b></div><div><span>Quantidade total</span><b>'+fmt(os.total,3)+' '+pr.un+'</b></div></div>';
   h += '<div class="tbox"><table><thead><tr><th>Talhão</th><th>Cultura / variedade</th><th class="n">Área (ha)</th><th class="n">Quantidade ('+pr.un+')</th></tr></thead><tbody>'+
     os.talhoes.map(t=>'<tr><td>'+esc(tal(t.id).nome)+'</td><td>'+esc(cult(tal(t.id).cultura).nome)+' · '+esc(refLabel('variedades',tal(t.id).variedade))+'</td><td class="n">'+fmt(t.area)+'</td><td class="n">'+fmt(t.qtd,3)+'</td></tr>').join('')+'</tbody></table></div>';

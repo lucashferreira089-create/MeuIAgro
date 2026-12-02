@@ -332,6 +332,35 @@ a.card.mini:hover{border-color:var(--g)}
 table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabular-nums}
 @media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.bpair span{width:10px}.bars{gap:4px}}
 @media (max-width:520px){.card.mini b{font-size:20px}.totbox b{font-size:22px}.bcol small{font-size:10px}}
+
+/* ---- Lavoura: apontamentos de campo ---- */
+.prog{height:8px;background:#EEECE3;border-radius:999px;overflow:hidden;margin:4px 0}
+.prog span{display:block;height:100%;background:var(--g);border-radius:999px}
+.prog.over span{background:var(--red)}
+.andamento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.and-l{display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#FAFAF6;font:inherit;font-size:14px;color:var(--tx)}
+.and-l:hover:not(:disabled){border-color:var(--g)}
+.and-l:disabled{cursor:default;opacity:.85}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tcard{display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;min-height:64px;padding:12px;border:1px solid var(--line2);border-radius:14px;background:#fff;font:inherit;color:var(--tx)}
+.tcard b{font-size:16px}
+.tcard small{font-size:12px;color:var(--mut)}
+.tcard.on{border:2px solid var(--g);background:var(--gl)}
+.form-campo .f>span{font-size:15px}
+.big-in{font-size:20px !important;font-weight:600;min-height:54px}
+.acao-fixa{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.acao-fixa .btn{min-height:52px;font-size:16px}
+.pontos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ponto{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;background:#FAFAF6;margin:0}
+.ponto legend{font-weight:700;font-family:'Space Grotesk',sans-serif;padding:0 6px}
+.atalho{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px;padding:16px;border-radius:16px;border:1px solid var(--line);background:#fff;text-align:left;font:inherit;color:var(--gd)}
+.atalho:hover{border-color:var(--g);background:var(--gl)}
+.atalho b{font-size:16px;color:var(--tx)}
+.atalho small{font-size:13px;color:var(--mut)}
+@media (max-width:900px){.andamento{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .acao-fixa{position:sticky;bottom:0;z-index:5;background:#fff;margin:0 -20px -20px;padding:12px 20px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+ .acao-fixa .btn{flex:1}}
+@media (max-width:520px){.andamento{grid-template-columns:1fr}.tcards{grid-template-columns:repeat(2,minmax(0,1fr))}.atalho{min-height:84px;padding:12px}}
 </style>
 </head>
 <body>
@@ -361,5 +390,6 @@ table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabul
 </div>
 <script src="app.js"></script>
 <script src="compras-financeiro.js"></script>
+<script src="lavoura.js"></script>
 </body>
 </html>

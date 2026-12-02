@@ -12,6 +12,7 @@ meuiagro/
 │   ├── index.html                 Casca: topo, menu lateral, estilos
 │   ├── app.js                     Núcleo: dados demo, menu, rotas, cadastros, Lavoura, Tratos, Estoque, Chuva
 │   ├── compras-financeiro.js      Módulos 32 (Compras) e 41 (Financeiro)
+│   ├── lavoura.js                 Módulo 11: apontamentos de plantio, qualidade e transporte
 │   └── logo.jpg, bg.jpg, fields.jpg
 ├── design/
 │   ├── proposta-de-telas/         Canvas "MeuIAGRO — Proposta de telas" (23/11)
@@ -43,11 +44,14 @@ Cada tela tem um código de 5 dígitos **G M T SS** — dá pra pular direto pel
 | **T** | Tipo: 1 Manutenção/cadastro · 2 Processo · 3 Relatório |
 | **SS** | Sequência |
 
-Exemplos: `11201` Lançamento de análise de lavoura · `12202` Aprovação de OS (agrônomo) · `31201` Entrada de materiais.
+Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo) · `31201` Entrada de materiais.
 
 ### O que já existe no protótipo
 
-- **11 Lavoura** — cadastros (safras, culturas, variedades, propriedades, talhões, pragas, recomendações praga × defensivo, responsáveis técnicos, postos pluviométricos), análise de lavoura, atualização Agrofit, precipitação e relatórios.
+- **11 Lavoura**
+  - Manutenções (cadastros e parâmetros): 11101 safras · 11102 culturas · 11103 variedades · 11104 propriedades · 11105 talhões (com marcação de viveiro) · 11106 pragas · 11107 recomendações praga × defensivo · 11108 responsáveis técnicos · 11109 postos pluviométricos · 11110 equipes de plantio · 11111 padrões de qualidade do plantio · 11112 atualização pelo Agrofit
+  - Processos (apontamentos de campo): 11201 plantio · 11202 qualidade do plantio · 11203 chuva (pluviômetro) · 11204 transporte do plantio · 11205 análise de pragas
+  - Relatórios: 11301 análises de pragas · 11302 pragas por cultura · 11303 precipitação · 11304 plantio (andamento, muda/ha, rendimento das equipes) · 11305 qualidade do plantio · 11306 transporte do plantio
 - **12 Tratos e Serviços** — tipos de serviço, ordens de serviço, aprovação pelo agrônomo, relatório de OS.
 - **31 Estoque** — famílias, grupos e PDM, materiais, entrada, consulta, posição e movimentações.
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.

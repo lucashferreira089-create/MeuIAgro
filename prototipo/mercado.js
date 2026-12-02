@@ -1,8 +1,10 @@
 // =====================================================================
 // MeuIAgro — "HOJE NO AGRO" na tela inicial
-// Dólar e euro (AwesomeAPI), tempo da fazenda (Open-Meteo, pela latitude e
-// longitude do cadastro) e as cotações que a empresa acompanha (cadastro
-// 51101, valor digitado pelo gestor; automático quando houver servidor).
+// Faixa girando no topo (tipo letreiro): tempo de onde a pessoa está, dólar,
+// euro e as cotações acompanhadas (51101). Tocar abre o painel com detalhes.
+// Tempo: a localização do celular é pedida uma vez ao abrir o app (leitura
+// única, o GPS desliga em seguida; reaproveita a posição por 15 min). Sem
+// permissão, usa a cidade aproximada pela internet (/api/local).
 // Fontes grátis e sem cadastro. Os últimos valores ficam guardados no
 // aparelho: sem internet, mostra o que tinha com o horário.
 // Dentro do claude.ai a rede é bloqueada: a faixa só busca no app próprio.
@@ -23,17 +25,24 @@ const ICO_CLIMA = {
 };
 const svgClima = (k, t) => '<svg width="'+(t||26)+'" height="'+(t||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO_CLIMA[k]||ICO_CLIMA.nuvem)+'</svg>';
 const fazendasComGPS = () => (S.propriedades||[]).filter(f => f.tipo!=='sede' && f.lat!=='' && f.lat!=null && f.lng!=='' && f.lng!=null && !isNaN(+f.lat) && !isNaN(+f.lng));
-function fazTempo(){
-  if(MC.fazTempo==='aqui') return MC.aqui ? {id:'aqui', nome:MC.aqui.nome, lat:MC.aqui.lat, lng:MC.aqui.lng} : {id:'aqui', nome:'Onde estou agora', lat:'', lng:''};
-  const fs = fazendasComGPS(); return fs.find(f => f.id===MC.fazTempo) || fs[0] || null;
+function fazTempo(){ return MC.aqui ? {id:'aqui', nome:MC.aqui.nome, lat:MC.aqui.lat, lng:MC.aqui.lng} : null; }
+// nome curto do lugar: a fazenda do cadastro se estiver a até 15 km, senão a cidade (pelo IP) ou "Aqui"
+function nomeLugar(){
+  const a = MC.aqui; if(!a) return '';
+  const km = f => { const R = 6371, r = x => x*Math.PI/180, dLa = r(f.lat - a.lat), dLo = r(f.lng - a.lng);
+    return 2*R*Math.asin(Math.sqrt(Math.sin(dLa/2)**2 + Math.cos(r(a.lat))*Math.cos(r(+f.lat))*Math.sin(dLo/2)**2)); };
+  const perto = fazendasComGPS().map(f => [f, km(f)]).sort((x, y) => x[1] - y[1])[0];
+  if(perto && perto[1] <= 15) return perto[0].nome.replace(/^Fazenda\s+/i, '');
+  return a.origem==='ip' ? a.nome.replace(' (aproximado)', '') : 'Aqui';
 }
+let localizadoNestaAbertura = false;
 // "Onde estou agora": GPS do celular (preciso, pede permissão) e, se não der, a cidade aproximada pela internet (IP, via Cloudflare)
 let localizando = false;
 function gps(){
   return new Promise((ok, falha) => {
     if(!navigator.geolocation) return falha(new Error('sem GPS'));
     navigator.geolocation.getCurrentPosition(p => ok({lat:+p.coords.latitude.toFixed(4), lng:+p.coords.longitude.toFixed(4), nome:'Onde estou (GPS)', origem:'gps', em:Date.now()}),
-      falha, {enableHighAccuracy:false, timeout:12000, maximumAge:30*60*1000});
+      falha, {enableHighAccuracy:false, timeout:12000, maximumAge:15*60*1000});
   });
 }
 async function porIP(){
@@ -42,10 +51,10 @@ async function porIP(){
   return {lat:j.lat, lng:j.lng, nome:(j.cidade || 'Onde estou')+' (aproximado)', origem:'ip', em:Date.now()};
 }
 async function localizar(){
-  if(localizando) return; localizando = true; MC.aquiErro = ''; atualizarFaixa();
+  if(localizando || !podeBuscar()) return; localizando = true; MC.aquiErro = ''; atualizarFaixa();
   try{ MC.aqui = await gps(); }
   catch(e){ try{ MC.aqui = await porIP(); }catch(e2){ MC.aquiErro = 'Não deu para achar onde você está. Libere a localização para o MeuIAgro nos Ajustes do celular.'; } }
-  localizando = false; salvarMC();
+  localizando = false; localizadoNestaAbertura = true; salvarMC();
   if(MC.aqui) buscarTempo(true); else atualizarFaixa();
 }
 
@@ -162,31 +171,31 @@ before:d => {
 REFS_EXTRA.cotacoes = [];
 
 // ================= Faixa na tela inicial =================
+Object.assign(ui, {mcAberto:false});
 Object.assign(A, {
-  mcFaz(id){ MC.fazTempo = id; salvarMC(); atualizarFaixa(); if(id==='aqui' && (!MC.aqui || Date.now() - MC.aqui.em > 3*60*60*1000)) localizar(); else buscarTempo(); },
-  mcAtualizar(){ buscarDolar(true); if(MC.fazTempo==='aqui') localizar(); else buscarTempo(true); buscarAgro(true); }
+  mcAtualizar(){ buscarDolar(true); localizar(); buscarAgro(true); },
+  mcAbrir(){ ui.mcAberto = true; atualizarFaixa(); const f = document.querySelector('#mcPainel .mc-fechar'); if(f) f.focus(); },
+  mcFechar(){ ui.mcAberto = false; atualizarFaixa(); const b = document.querySelector('#mcTicker .tk-tab'); if(b) b.focus(); }
 });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && ui.mcAberto) A.mcFechar(); });
 const fmtCot = (v, un) => /^R\$/.test(un||'R$') ? 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:Math.abs(v)<10?4:2}) : Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const brlC = v => 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const varTxt = v => v==null || v==='' || isNaN(v) ? '' : '<span class="'+(+v>=0?'mc-sobe':'mc-desce')+'">'+(+v>=0?'▲ ':'▼ ')+Math.abs(+v).toLocaleString('pt-BR', {maximumFractionDigits:2})+'%</span>';
 function htmlFaixa(){
-  const d = MC.dolar, f = fazTempo(), t = f && MC.tempo && MC.tempo[f.id], fs = fazendasComGPS();
+  const d = MC.dolar, f = fazTempo(), t = f && MC.tempo && MC.tempo[f.id];
   const cots = (S.cotacoes||[]).filter(c => c.mostrar!==false);
   const DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
-  let h = '<div class="mc-faixa" id="mcFaixa"><div class="mc-topo"><b>Hoje no agro</b><button type="button" class="mc-atual" onclick="A.mcAtualizar()" aria-label="Atualizar cotações e tempo">↻</button></div><div class="mc-cards">';
+  let h = '<div class="mc-faixa" id="mcFaixa"><div class="mc-topo"><b id="mcTit">Hoje no agro</b><span class="row" style="gap:8px"><button type="button" class="mc-atual" onclick="A.mcAtualizar()" aria-label="Atualizar cotações e tempo">↻</button><button type="button" class="mc-atual mc-fechar" onclick="A.mcFechar()">Fechar</button></span></div><div class="mc-cards">';
   // Tempo
   h += '<div class="mc-card mc-tempo">';
-  const nomeCurto = x => esc(String(x.nome).replace(/^Fazenda\s+/i,''));
-  const seletor = '<label class="mc-r mc-faz"><span class="sr">Lugar do tempo</span><select onchange="A.mcFaz(this.value)">'+
-    (podeBuscar() ? '<option value="aqui" '+(MC.fazTempo==='aqui'?'selected':'')+'>📍 Onde estou agora</option>' : '')+
-    fs.map(x=>'<option value="'+x.id+'" '+(f && x.id===f.id?'selected':'')+'>'+nomeCurto(x)+'</option>').join('')+'</select></label>';
-  const ondeTxt = f && f.id==='aqui' && MC.aqui ? '<small class="mc-hora">'+(MC.aqui.origem==='gps' ? 'Pela localização do celular' : 'Aproximado pela internet: '+esc(MC.aqui.nome.replace(' (aproximado)',''))+'. Libere a localização para ficar exato.')+'</small>' : '';
-  if(!f) h += '<span class="mc-r">Tempo</span><p class="mc-p">Cadastre latitude e longitude da fazenda (pág. 11104).</p>';
-  else if(f.id==='aqui' && (localizando || !MC.aqui)) h += seletor+'<p class="mc-p">'+(localizando ? '<span class="spin"></span>Procurando onde você está…' : esc(MC.aquiErro || 'Toque em ↻ para localizar.'))+'</p>';
-  else if(!t || !t.atual) h += seletor+'<p class="mc-p">'+(podeBuscar()?(t&&t.erro?'Sem conexão agora.':'<span class="spin"></span>Buscando…'):'Aparece no app instalado.')+'</p>';
+  const lugar = '<span class="mc-r">Tempo · '+esc(nomeLugar() || 'onde você está')+'</span>';
+  const ondeTxt = MC.aqui ? '<small class="mc-hora">'+(MC.aqui.origem==='gps' ? 'Pela localização do celular' : 'Aproximado pela internet. Libere a localização para ficar exato.')+'</small>' : '';
+  if(!podeBuscar() && !f) h += '<span class="mc-r">Tempo</span><p class="mc-p">Aparece no app instalado.</p>';
+  else if(localizando || !f) h += '<span class="mc-r">Tempo</span><p class="mc-p">'+(localizando || !MC.aquiErro ? '<span class="spin"></span>Procurando onde você está…' : esc(MC.aquiErro))+'</p>';
+  else if(!t || !t.atual) h += lugar+'<p class="mc-p">'+(podeBuscar()?(t&&t.erro?'Sem conexão agora.':'<span class="spin"></span>Buscando…'):'Aparece no app instalado.')+'</p>';
   else {
     const [desc, ic] = CLIMA(t.atual.cod), hoje = t.dias[0];
-    h += seletor+ondeTxt+
+    h += lugar+ondeTxt+
       '<div class="mc-agora">'+svgClima(ic, 34)+'<b>'+Math.round(t.atual.t)+'°</b><span>'+desc+'<br>'+Math.round(hoje.min)+'° / '+Math.round(hoje.max)+'° · chuva '+(hoje.chuva||0).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mm ('+(hoje.prob||0)+'%)</span></div>'+
       '<div class="mc-dias">'+t.dias.slice(1).map(x => '<span>'+DIAS[new Date(x.d+'T12:00:00').getDay()]+svgClima(CLIMA(x.cod)[1], 18)+Math.round(x.max)+'°<small>'+(x.prob||0)+'%</small></span>').join('')+'</div>'+
       '<small class="mc-hora">Umidade '+Math.round(t.atual.ur)+'% · vento '+Math.round(t.atual.vento)+' km/h · '+horaCurta(t.em)+(t.erro?' (sem conexão)':'')+'</small>';
@@ -212,6 +221,51 @@ function htmlFaixa(){
   if(cots.some(c => c.auto)) h += '<small class="mc-fonte">Indicadores Cepea/Esalq: valor de referência, não é preço garantido de venda.'+(MC.agro&&MC.agro.em?' Buscado às '+horaCurta(MC.agro.em)+'.':'')+'</small>';
   return h + '</div></div>';
 }
-function atualizarFaixa(){ const e = document.getElementById('mcFaixa'); if(e) e.outerHTML = htmlFaixa(); }
-{ const _ini = vInicio; vInicio = function(){ const h = _ini(); setTimeout(() => { buscarDolar(); if(MC.fazTempo==='aqui' && (!MC.aqui || Date.now() - MC.aqui.em > 3*60*60*1000)) localizar(); else buscarTempo(); buscarAgro(); }, 50); return h.replace('<p class="homehint">', htmlFaixa()+'<p class="homehint">'); }; }
+// itens curtos do letreiro
+function itensTicker(){
+  const its = [], d = MC.dolar, f = fazTempo(), t = f && MC.tempo && MC.tempo[f.id];
+  if(t && t.atual){ const hoje = t.dias[0]; its.push(svgClima(CLIMA(t.atual.cod)[1], 18)+'<b>'+Math.round(t.atual.t)+'°</b> '+esc(nomeLugar())+' · chuva '+(hoje.prob||0)+'%'); }
+  else if(localizando) its.push('Procurando onde você está…');
+  if(d && d.usd) its.push('Dólar <b>'+brlC(d.usd.v)+'</b> '+varTxt(d.usd.var));
+  if(d && d.eur) its.push('Euro <b>'+brlC(d.eur.v)+'</b> '+varTxt(d.eur.var));
+  (S.cotacoes||[]).filter(c => c.mostrar!==false).forEach(c => {
+    let v = null, vr = null, un = c.unidade;
+    if(c.auto){ const it = MC.agro && (MC.agro.itens||[]).find(x => x.id===c.auto); if(it){ v = it.valor; vr = it.variacao; un = it.unidade; } }
+    else if(c.valor!=='' && c.valor!=null && !isNaN(c.valor)){ v = c.valor; vr = c.variacao; }
+    if(v!=null) its.push(esc(c.nome.replace(/\s*\(.*\)$/, ''))+' <b>'+fmtCot(v, un)+'</b> '+varTxt(vr));
+  });
+  if(!its.length) its.push(podeBuscar() ? 'Buscando tempo e cotações…' : 'Tempo, dólar e cotações aparecem no app instalado');
+  return its;
+}
+function htmlTicker(){
+  const its = itensTicker(), linha = its.map(x => '<span class="tk-it">'+x+'</span>').join('');
+  const resumo = its.map(x => x.replace(/<[^>]*>/g, '').replace(/[▲▼]/g, m => m==='▲' ? 'subiu ' : 'caiu ')).join('; ');
+  return '<div class="tk" id="mcTicker"><button type="button" class="tk-tab" onclick="A.mcAbrir()" aria-haspopup="dialog">Hoje no agro</button>'+
+    '<button type="button" class="tk-janela" onclick="A.mcAbrir()" aria-label="'+esc(resumo)+'. Tocar para ver detalhes"><span class="tk-trilho" aria-hidden="true">'+linha+'<span class="tk-copia">'+linha+'</span></span></button></div>';
+}
+// velocidade constante (~35 px por segundo), qualquer que seja a quantidade de itens
+function ajustarTicker(){
+  const tr = document.querySelector('#mcTicker .tk-trilho'); if(!tr) return;
+  tr.style.setProperty('--dur', Math.max(12, Math.round(tr.scrollWidth / 2 / 35))+'s');
+}
+function htmlPainel(){
+  return ui.mcAberto ? '<div class="mc-painel" id="mcPainel" onclick="if(event.target===this)A.mcFechar()"><div class="mc-folha" role="dialog" aria-modal="true" aria-labelledby="mcTit">'+htmlFaixa()+'</div></div>' : '<div id="mcPainel" hidden></div>';
+}
+let ultimoTicker = '';
+function atualizarFaixa(){
+  const tk = document.getElementById('mcTicker');
+  if(tk){ const novo = htmlTicker(); if(novo !== ultimoTicker){ tk.outerHTML = novo; ultimoTicker = novo; ajustarTicker(); } }
+  const p = document.getElementById('mcPainel'); if(p) p.outerHTML = htmlPainel();
+}
+function buscarTudo(){
+  buscarDolar(); buscarAgro();
+  // localização: uma leitura por abertura do app (ou se a última tiver mais de 15 min)
+  if(!localizadoNestaAbertura || !MC.aqui || Date.now() - MC.aqui.em > 15*60*1000) localizar(); else buscarTempo();
+}
+{ const _ini = vInicio; vInicio = function(){
+  const h = _ini(); ultimoTicker = htmlTicker();
+  setTimeout(() => { ajustarTicker(); buscarTudo(); }, 50);
+  return ultimoTicker + htmlPainel() + h;
+}; }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && ui.route==='inicio') buscarTudo(); });
 if(ui.route==='inicio') render();

@@ -566,7 +566,29 @@ body:has(.acao-fixa) .ia-fab{bottom:92px}
 .mc-dias small{color:#A9D6F5;font-size:12px}
 .mc-fonte{grid-column:1/-1;font-size:12px;color:#93B886;line-height:1.4}
 .mc-cot:hover,.mc-cot:focus-visible{border-color:#9BE15D}
-@media (max-width:900px){ body.is-home .mc-faixa{padding:12px 8px 90px} body.is-home .mc-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} body.is-home .mc-card{padding:10px} body.is-home .mc-v{font-size:18px} body.is-home .mc-dias{gap:4px} }
+@media (max-width:900px){ body.is-home .mc-faixa{padding:12px 10px 16px} body.is-home .mc-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} body.is-home .mc-card{padding:10px} body.is-home .mc-v{font-size:18px} body.is-home .mc-dias{gap:4px} }
+
+
+/* Letreiro "Hoje no agro" preso no topo da tela inicial */
+main.home{position:relative}
+.tk{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:stretch;height:44px;background:rgba(2,26,12,.88);border-bottom:1px solid #1E4A2A;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tk-tab{flex:none;min-height:44px;padding:0 12px;border:none;background:#9BE15D;color:#0B2410;font:700 13px/1 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.tk-janela{flex:1;min-width:0;overflow:hidden;border:none;background:transparent;padding:0;cursor:pointer;text-align:left;color:#E3F1DD;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.tk-trilho{display:inline-flex;align-items:center;height:100%;white-space:nowrap;animation:tk-gira var(--dur,40s) linear infinite}
+.tk-copia{display:inline-flex;align-items:center}
+.tk-it{display:inline-flex;align-items:center;gap:5px;padding:0 14px;font-size:14px;border-right:1px solid #2E5A36;color:#E3F1DD}
+.tk-it b{color:#fff;font-weight:700}
+.tk-it svg{color:#FFD34D}
+.tk-it .mc-sobe,.tk-it .mc-desce{font-size:12px}
+.tk:hover .tk-trilho,.tk:focus-within .tk-trilho{animation-play-state:paused}
+.tk-tab:focus-visible,.tk-janela:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@keyframes tk-gira{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tk-trilho{animation:none}.tk-copia{display:none}.tk-janela{overflow-x:auto}}
+@media (display-mode: standalone){ .tk{top:env(safe-area-inset-top);} body.is-home main.home::before{content:"";position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#021A0C;z-index:6} }
+/* Painel de detalhes ao tocar no letreiro */
+.mc-painel{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:max(10px, env(safe-area-inset-top)) 10px 10px}
+.mc-folha{width:100%;max-width:620px;max-height:calc(100dvh - 20px);overflow-y:auto;border-radius:18px;border:1px solid #1E4A2A;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.mc-fechar{font-size:14px;font-weight:600;padding:0 12px}
 
 /* ---- WhatsApp no assistente ---- */
 .whats-para{position:relative}

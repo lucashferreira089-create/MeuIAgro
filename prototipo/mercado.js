@@ -75,9 +75,27 @@ async function porIP(){
   if(!r.ok || j.erro) throw new Error(j.erro || r.status);
   return {lat:j.lat, lng:j.lng, nome:(j.cidade || 'Onde estou')+' (aproximado)', origem:'ip', em:Date.now()};
 }
-async function localizar(){
-  if(localizando || !podeBuscar()) return; localizando = true; MC.aquiErro = ''; atualizarFaixa();
+// situação da permissão de localização: 'granted', 'denied' ou 'prompt' (ainda não perguntou)
+async function estadoLocal(){
+  try{ const r = await navigator.permissions.query({name:'geolocation'}); return r.state; }catch(e){ return 'prompt'; }
+}
+// antes do aviso do sistema, o MeuIAgro explica para que quer a localização
+let pedirLocal = false;
+function htmlPedido(){
+  if(!pedirLocal) return '<div id="mcPedido" hidden></div>';
+  return '<div class="mc-pedido" id="mcPedido" role="dialog" aria-labelledby="mcPedTit"><div class="mc-pedido-c">'+svgClima('solnuvem', 30)+
+    '<div><b id="mcPedTit">Usar sua localização?</b><p>O MeuIAgro mostra o tempo da cidade onde você está agora. A localização é lida uma vez ao abrir o app e usada só para buscar o tempo e o nome da cidade.</p></div></div>'+
+    '<div class="mc-pedido-b"><button type="button" class="btn" onclick="A.mcAgoraNao()">Agora não</button><button type="button" class="btn pri" onclick="A.mcPermitir()">Permitir</button></div></div>';
+}
+function mostrarPedido(v){ pedirLocal = v; const el = document.getElementById('mcPedido'); if(el) el.outerHTML = htmlPedido(); }
+async function localizar(pedido){
+  if(localizando || !podeBuscar()) return;
+  const est = pedido ? 'granted' : await estadoLocal();
+  MC.localNegado = est === 'denied';
+  if(est === 'prompt' && !MC.agoraNao){ mostrarPedido(true); if(!MC.aqui) return porIPso(); return buscarTempo(); }
+  localizando = true; MC.aquiErro = ''; atualizarFaixa();
   try{
+    if(est === 'denied' || (est === 'prompt' && MC.agoraNao)) throw new Error('sem permissão');
     const p = await gps();
     const c = await nomeCidade(p.lat, p.lng);
     if(c){ p.cidade = c.cidade; p.uf = c.uf; p.nome = c.cidade; }
@@ -86,6 +104,10 @@ async function localizar(){
   catch(e){ try{ MC.aqui = await porIP(); }catch(e2){ MC.aquiErro = 'Não deu para achar onde você está. Libere a localização para o MeuIAgro nos Ajustes do celular.'; } }
   localizando = false; localizadoNestaAbertura = true; salvarMC();
   if(MC.aqui) buscarTempo(true); else atualizarFaixa();
+}
+// enquanto a pessoa não responde o pedido, usa a cidade aproximada pela internet
+async function porIPso(){
+  try{ MC.aqui = await porIP(); salvarMC(); buscarTempo(true); }catch(e){ atualizarFaixa(); }
 }
 
 // ================= Busca (com guarda de tempo e cópia guardada) =================
@@ -204,6 +226,9 @@ REFS_EXTRA.cotacoes = [];
 Object.assign(ui, {mcAberto:false});
 Object.assign(A, {
   mcAtualizar(){ buscarDolar(true); localizar(); buscarAgro(true); },
+  mcPermitir(){ MC.agoraNao = false; salvarMC(); mostrarPedido(false); localizar(true); },
+  mcAgoraNao(){ MC.agoraNao = true; salvarMC(); mostrarPedido(false); localizar(); },
+  mcUsarLocal(){ MC.agoraNao = false; salvarMC(); localizar(true); },
   mcAbrir(){ ui.mcAberto = true; atualizarFaixa(); const f = document.querySelector('#mcPainel .mc-fechar'); if(f) f.focus(); },
   mcFechar(){ ui.mcAberto = false; atualizarFaixa(); const b = document.querySelector('#mcTicker .tk-tab'); if(b) b.focus(); }
 });
@@ -220,7 +245,9 @@ function htmlFaixa(){
   h += '<div class="mc-card mc-tempo">';
   const perto = nomeLugar(), cid = cidadeAqui();
   const lugar = '<span class="mc-r">Tempo · '+esc(cid || perto || 'onde você está')+(cid && perto && perto!==cid && perto!=='Aqui' ? ' · perto de '+esc(perto) : '')+'</span>';
-  const ondeTxt = MC.aqui ? '<small class="mc-hora">'+(MC.aqui.origem==='gps' ? 'Pela localização do celular' : 'Aproximado pela internet. Libere a localização para ficar exato.')+'</small>' : '';
+  const ondeTxt = !MC.aqui ? '' : MC.aqui.origem==='gps' ? '<small class="mc-hora">Pela localização do celular</small>' :
+    MC.localNegado ? '<small class="mc-hora">Cidade aproximada pela internet. A localização está bloqueada: libere em Ajustes › Privacidade › Serviços de Localização.</small>' :
+    '<small class="mc-hora">Cidade aproximada pela internet.</small><button type="button" class="mc-usar" onclick="A.mcUsarLocal()">Usar minha localização</button>';
   if(!podeBuscar() && !f) h += '<span class="mc-r">Tempo</span><p class="mc-p">Aparece no app instalado.</p>';
   else if(localizando || !f) h += '<span class="mc-r">Tempo</span><p class="mc-p">'+(localizando || !MC.aquiErro ? '<span class="spin"></span>Procurando onde você está…' : esc(MC.aquiErro))+'</p>';
   else if(!t || !t.atual) h += lugar+'<p class="mc-p">'+(podeBuscar()?(t&&t.erro?'Sem conexão agora.':'<span class="spin"></span>Buscando…'):'Aparece no app instalado.')+'</p>';
@@ -296,7 +323,7 @@ function buscarTudo(){
 { const _ini = vInicio; vInicio = function(){
   const h = _ini(); ultimoTicker = htmlTicker();
   setTimeout(() => { ajustarTicker(); buscarTudo(); }, 50);
-  return ultimoTicker + htmlPainel() + h;
+  return ultimoTicker + htmlPainel() + htmlPedido() + h;
 }; }
 document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && ui.route==='inicio') buscarTudo(); });
 if(ui.route==='inicio') render();

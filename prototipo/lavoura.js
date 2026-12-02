@@ -4,7 +4,7 @@
 //
 //   Manutenções  11107 Equipes de plantio · 11108 Padrões de qualidade do plantio
 //   Processos    11201 Plantio · 11202 Qualidade do plantio · 11204 Transporte do plantio
-//                (11203 Chuva e 14201 Análise de pragas ficam no app.js)
+//                (11203 Lançamento meteorológico fica no meteorologia.js)
 //   Relatórios   11302 Plantio · 11303 Qualidade do plantio · 11304 Transporte do plantio
 //
 // Dados novos em S: equipes, qualParams, plantios, qualidades, transportes
@@ -80,7 +80,6 @@ function seedLav(d){
 if(!S.plantios){ seedLav(S); save(); }
 
 // ================= Páginas =================
-page('11203').n = 'Apontamento de chuva (pluviômetro)';
 PAGES.push(
   {pg:'11107', n:'Cadastro de equipes de plantio', crud:'equipes'},
   {pg:'11108', n:'Padrões de qualidade do plantio', crud:'qualParams'},
@@ -435,7 +434,7 @@ function rTransporte(P){
     const top = '<div class="painel"><h2 class="sec" style="margin-top:0">Apontar no campo</h2><div class="grid4 atalhos">'+
       btn('11201','Plantio','área plantada do dia','<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-3-6-8-6 0 3 3 6 8 6z"/>')+
       btn('11202','Qualidade do plantio','medir em pontos do talhão','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>')+
-      '<button class="atalho" onclick="A.pg(\'11203\')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16a4 4 0 0 1-.9-7.9A6 6 0 0 1 17.7 7 4.5 4.5 0 0 1 17.5 16"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg><b>Chuva</b><small>leitura do pluviômetro</small></button>'+
+      '<button class="atalho" onclick="A.pg(\'11203\')"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16a4 4 0 0 1-.9-7.9A6 6 0 0 1 17.7 7 4.5 4.5 0 0 1 17.5 16"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/></svg><b>Meteorologia</b><small>chuva e estação</small></button>'+
       btn('11204','Transporte do plantio','viagem de muda/semente','<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>')+'</div>'+
       '<div class="grid3" style="margin-top:12px"><a class="card mini" href="#p11302" onclick="event.preventDefault();A.pg(\'11302\')"><span>Plantio da safra</span><b>'+fmt(tot?pl/tot*100:0,0)+'%</b><small>'+fmt(pl,2)+' de '+fmt(tot,2)+' ha</small></a>'+
       '<a class="card mini'+(fora?' alerta-red':'')+'" href="#p11202" onclick="event.preventDefault();A.pg(\'11202\')"><span>Qualidade · 30 dias</span><b>'+fora+'</b><small>avaliação(ões) com item fora do padrão</small></a>'+

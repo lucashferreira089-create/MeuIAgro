@@ -13,6 +13,7 @@ meuiagro/
 │   ├── app.js                     Núcleo: dados demo, menu, rotas, cadastros, Lavoura, Tratos, Estoque, Chuva
 │   ├── compras-financeiro.js      Módulos 32 (Compras) e 41 (Financeiro)
 │   ├── lavoura.js                 Módulo 11: apontamentos de plantio, qualidade e transporte
+│   ├── meteorologia.js            Pontos meteorológicos, lançamento e relatórios (dados no banco do artifact)
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
 ├── design/
@@ -50,9 +51,9 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 ### O que já existe no protótipo
 
 - **11 Lavoura**
-  - Manutenções: 11101 safras · 11102 culturas · 11103 variedades · 11104 propriedades · 11105 talhões (com marcação de viveiro) · 11106 postos pluviométricos · 11107 equipes de plantio · 11108 padrões de qualidade do plantio
-  - Processos (apontamentos de campo): 11201 plantio · 11202 qualidade do plantio · 11203 chuva (pluviômetro) · 11204 transporte do plantio
-  - Relatórios: 11301 precipitação · 11302 plantio (andamento, muda/ha, rendimento das equipes) · 11303 qualidade do plantio · 11304 transporte do plantio
+  - Manutenções: 11101 safras · 11102 culturas · 11103 variedades · 11104 propriedades · 11105 talhões (com marcação de viveiro) · 11106 pontos meteorológicos (pluviômetro ou estação, sempre ligados a uma fazenda) · 11107 equipes de plantio · 11108 padrões de qualidade do plantio
+  - Processos (apontamentos de campo): 11201 plantio · 11202 qualidade do plantio · 11203 lançamento meteorológico (só chuva no pluviômetro; todas as medidas na estação) · 11204 transporte do plantio
+  - Relatórios: 11301 precipitação · 11302 plantio (andamento, muda/ha, rendimento das equipes) · 11303 qualidade do plantio · 11304 transporte do plantio · 11305 meteorológico das estações (resumo, balanço de água, alertas de geada, calor, molhamento e vento)
 - **14 Controle de Análises**
   - Manutenções: 14101 espécies de pragas · 14102 recomendações praga × defensivo · 14103 responsáveis técnicos · 14104 atualização pelo Agrofit · 14105 laboratórios · 14106 faixas de interpretação do solo · 14107 faixas adequadas na folha · 14108 calagem e adubação por cultura
   - Processos: 14201 análise de pragas (com foto, recomendação e geração de OS) · 14202 análise de solo (coleta → laudo → V%/CTC, classes, calagem, gessagem, NPK e OS de calagem/gessagem) · 14203 análise foliar (coleta → laudo → deficiência/excesso e o que fazer)

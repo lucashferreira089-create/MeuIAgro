@@ -321,8 +321,6 @@ const A = {
       if(P.crud && !(ui.crud && ui.crud.ent===P.crud && opts.keep)) ui.crud = {ent:P.crud, edit:null, draft:null, q:'', err:''};
       if(pg==='14201') ui.lav = {view: opts.view||'list', id: opts.id||null};
       if(pg==='12201' || pg==='12202'){ ui.osId = opts.id||null; ui.apr = {rec:'',obs:'',motivo:'',modo:''}; if(opts.filtro) ui.osFiltro = opts.filtro; }
-      if(pg==='11106') ui.po = null;
-      if(pg==='11203' && RAIN.ready) ui.ch = chLoad(today());
       if(pg==='31103') ui.mat = opts.novo ? {fam:'', grp:'', attrs:{}, un:'', saldo:'', nome:''} : null;
     }
     if(location.hash !== '#'+r) location.hash = r;
@@ -570,7 +568,7 @@ function render(){
   else if(r[0]==='m') h = modBar(r.slice(1)) + vModHome(r.slice(1));
   else {
     const P = page(r.slice(1));
-    h = modBar(P.mod) + (P.crud ? vCrud(P) : window[P.view](P));
+    h = modBar(P.mod) + (P.crud ? vCrud(P) : window[P.view] ? window[P.view](P) : '');
   }
   M.innerHTML = h;
   const pg = curPg();
@@ -940,177 +938,8 @@ function rMovs(P){
 
 Object.assign(window, {vLavoura, vTecnico, vTratos, vAprovacao, vMateriais, vEntrada, vEstoque, rAnalises, rPragas, rOS, rPosicao, rMovs});
 
-// =====================================================================
-// PLUVIOMETRIA — postos pluviométricos e lançamentos de precipitação
-// Guardados no banco do artifact (db), para que o Claude consiga ler e
-// montar o relatório de chuvas quando o usuário pedir.
-//   pluviometros/<PVxx>          {codigo,nome,prop,talhoes[],tipo,lat,lng,ativo,obs}
-//   precipitacoes/<data>_<PVxx>  {data,posto,mm,hora,obs,lancadoEm,perfil}
-// =====================================================================
-let DB = null;
-const RAIN = {postos:[], chuvas:[], p:false, c:false, ready:false, err:'', local:false};
-const RAIN_PAGES = ['11106','11203','11301'];
-function rainRender(){ const a = document.activeElement; if(RAIN_PAGES.includes(curPg()) && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName||''))) render(); }
-async function initDB(){
-  try{ if(window.claude && claude.use) DB = await claude.use('db'); }catch(e){ DB = null; }
-  if(!DB){ RAIN.local = true; S.postos = S.postos||[]; S.chuvas = S.chuvas||[]; RAIN.postos = S.postos; RAIN.chuvas = S.chuvas; RAIN.ready = true; rainRender(); return; }
-  const timer = setTimeout(() => { if(!RAIN.ready){ RAIN.err = 'Os dados de chuva ainda não carregaram. Verifique a conexão.'; rainRender(); } }, 10000);
-  const done = () => { if(RAIN.p && RAIN.c){ RAIN.ready = true; RAIN.err=''; clearTimeout(timer); } rainRender(); };
-  const fail = e => { clearTimeout(timer); RAIN.err = 'Não foi possível ler os dados de chuva ('+(e&&e.code||'erro')+').'; RAIN.ready = true; rainRender(); };
-  DB.collection('pluviometros').onSnapshot(s => { RAIN.postos = s.docs.map(d => Object.assign({id:d.id}, d.data())); RAIN.p = true; done(); }, fail);
-  DB.collection('precipitacoes').onSnapshot(s => { RAIN.chuvas = s.docs.map(d => Object.assign({id:d.id}, d.data())); RAIN.c = true; done(); }, fail);
-}
-const posto = id => RAIN.postos.find(p=>p.id===id);
-const ontem = () => { const d = new Date(); d.setDate(d.getDate()-1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-const addDias = (iso, n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
-const mmFmt = v => fmt(v,1)+' mm';
-function rainStatus(){
-  if(!RAIN.ready) return '<div class="note n-info" style="margin-bottom:14px"><span class="spin d"></span>Carregando dados de chuva…</div>';
-  if(RAIN.err) return '<div class="note n-red" style="margin-bottom:14px">'+esc(RAIN.err)+'</div>';
-  if(RAIN.local) return '<div class="note n-warn" style="margin-bottom:14px;font-size:14px">Nesta visualização os dados de chuva ficam só neste aparelho e o Claude não consegue lê-los. Abra pelo app do Claude, conectado à sua conta.</div>';
-  return '';
-}
-async function rainSet(col, id, body){ if(DB){ await DB.doc(col+'/'+id).set(body); return; } const arr = col==='pluviometros' ? S.postos : S.chuvas; const i = arr.findIndex(x=>x.id===id); const o = Object.assign({id}, body); if(i>=0) arr[i] = o; else arr.push(o); save(); }
-async function rainDel(col, id){ if(DB){ await DB.doc(col+'/'+id).delete(); return; } const k = col==='pluviometros' ? 'postos' : 'chuvas'; S[k] = S[k].filter(x=>x.id!==id); RAIN.postos = S.postos; RAIN.chuvas = S.chuvas; save(); }
+// Meteorologia (pontos, lançamento e relatórios): ver meteorologia.js
 
-ui.po = null; ui.ch = null; ui.rc = null;
-Object.assign(A, {
-  // --- 11106 Postos ---
-  poNovo(){ ui.po = {edit:'novo', d:{nome:'', prop:(S.propriedades[0]||{}).id||'', talhoes:[], tipo:'manual', lat:'', lng:'', ativo:true, obs:''}, err:'', confirm:false}; render(); },
-  poEdit(id){ const p = posto(id); ui.po = {edit:id, d:JSON.parse(JSON.stringify(p)), err:'', confirm:false}; render(); },
-  poBack(){ ui.po = null; render(); },
-  poSet(k,v,re){ ui.po.d[k] = v; if(re) render(); },
-  poTog(id){ const a = ui.po.d.talhoes = ui.po.d.talhoes||[]; const i = a.indexOf(id); if(i>=0) a.splice(i,1); else a.push(id); render(); },
-  async poSave(){
-    const st = ui.po, d = st.d;
-    if(!String(d.nome||'').trim()){ st.err = 'Preencha: Nome do posto'; render(); return; }
-    if(!d.prop){ st.err = 'Preencha: Propriedade'; render(); return; }
-    for(const k of ['lat','lng']) if(d[k]!=='' && d[k]!=null && isNaN(numIn(d[k]))){ st.err = 'Coordenada inválida em '+(k==='lat'?'Latitude':'Longitude'); render(); return; }
-    let id = st.edit;
-    if(id==='novo'){ const n = RAIN.postos.map(p=>+String(p.id).replace(/\D/g,'')||0); id = 'PV'+String(Math.max(0,...n)+1).padStart(2,'0'); }
-    const body = {codigo:id, nome:String(d.nome).trim(), prop:d.prop, talhoes:d.talhoes||[], tipo:d.tipo||'manual', lat:d.lat===''||d.lat==null?null:numIn(d.lat), lng:d.lng===''||d.lng==null?null:numIn(d.lng), ativo:!!d.ativo, obs:String(d.obs||'')};
-    try{ st.saving = true; render(); await rainSet('pluviometros', id, body); ui.po = null; ui.poMsg = 'Posto '+id+' salvo.'; }
-    catch(e){ st.saving = false; st.err = e && e.code==='invalid_argument' ? 'Você não tem permissão para gravar aqui.' : 'Não foi possível salvar agora. Tente de novo.'; }
-    render();
-  },
-  async poDel(){
-    const st = ui.po, id = st.edit;
-    if(RAIN.chuvas.some(c=>c.posto===id)){ st.err = 'Não é possível excluir: este posto já tem lançamentos de precipitação. Marque como inativo.'; render(); return; }
-    if(!st.confirm){ st.confirm = true; render(); return; }
-    try{ await rainDel('pluviometros', id); ui.po = null; ui.poMsg = 'Posto excluído.'; }catch(e){ st.err = 'Não foi possível excluir agora.'; }
-    render();
-  },
-  // --- 11203 Lançamento ---
-  chData(v){ ui.ch = chLoad(v || today()); render(); },
-  chSet(pid,k,v){ ui.ch.rows[pid][k] = v; ui.ch.msg=''; },
-  async chSave(){
-    const st = ui.ch; st.err=''; st.msg='';
-    const ops = [];
-    for(const p of RAIN.postos.filter(x=>x.ativo!==false)){
-      const r = st.rows[p.id]; if(!r) continue;
-      const id = st.data+'_'+p.id, atual = RAIN.chuvas.find(c=>c.id===id), mmS = String(r.mm||'').trim();
-      if(mmS===''){ if(atual) ops.push(['del', id]); continue; }
-      const mm = numIn(mmS);
-      if(isNaN(mm) || mm<0){ st.err = 'Valor inválido para '+p.nome+'. Use números (ex.: 12,5) ou 0 se não choveu.'; render(); return; }
-      if(mm>300){ st.err = p.nome+': '+fmt(mm,1)+' mm em um dia parece alto demais. Confira a leitura.'; render(); return; }
-      const body = {data:st.data, posto:p.id, mm:+mm.toFixed(1), hora:r.hora||'07:00', obs:String(r.obs||''), lancadoEm:new Date().toISOString(), perfil:ui.perfil};
-      if(!atual || atual.mm!==body.mm || (atual.hora||'')!==body.hora || (atual.obs||'')!==body.obs) ops.push(['set', id, body]);
-    }
-    if(!ops.length){ st.msg = 'Nada mudou para salvar.'; render(); return; }
-    st.saving = true; render();
-    try{ for(const o of ops){ if(o[0]==='set') await rainSet('precipitacoes', o[1], o[2]); else await rainDel('precipitacoes', o[1]); } st.msg = ops.length+' lançamento(s) salvo(s) para '+dbr(st.data)+'.'; }
-    catch(e){ st.err = e && e.code==='invalid_argument' ? 'Você não tem permissão para gravar aqui.' : 'Não foi possível salvar tudo. Confira e tente de novo.'; }
-    st.saving = false; render();
-  },
-  // --- 11301 Relatório ---
-  rcSet(k,v){ ui.rc[k] = v; render(); },
-  rcPer(t){ const h = today(); if(t==='ontem'){ ui.rc.de = ontem(); ui.rc.ate = ontem(); } if(t==='7'){ ui.rc.de = addDias(h,-6); ui.rc.ate = h; } if(t==='mes'){ ui.rc.de = h.slice(0,8)+'01'; ui.rc.ate = h; } if(t==='safra'){ const s = S.safras.find(x=>x.ativa); if(s){ ui.rc.de = s.inicio; ui.rc.ate = h; } } render(); }
-});
-function chLoad(data){
-  const rows = {};
-  RAIN.postos.filter(p=>p.ativo!==false).forEach(p => { const c = RAIN.chuvas.find(x=>x.id===data+'_'+p.id); rows[p.id] = {mm: c ? String(c.mm).replace('.',',') : '', hora: c ? c.hora : '07:00', obs: c ? (c.obs||'') : ''}; });
-  return {data, rows, msg:'', err:'', saving:false};
-}
-
-function vPostos(P){
-  if(ui.po) return vPostoForm(P);
-  const msg = ui.poMsg ? '<div class="note n-ok" style="margin-bottom:14px">'+esc(ui.poMsg)+'</div>' : ''; ui.poMsg = '';
-  const rows = RAIN.postos.slice().sort((a,b)=>a.id<b.id?-1:1).map(p => '<tr class="click" tabindex="0" onclick="A.poEdit(\''+esc(p.id)+'\')" onkeydown="if(event.key===\'Enter\')A.poEdit(\''+esc(p.id)+'\')"><td><span class="code">'+esc(p.id)+'</span></td><td><b>'+esc(p.nome)+'</b></td><td>'+esc(refLabel('propriedades',p.prop))+'</td><td>'+esc((p.talhoes||[]).map(t=>tal(t)?tal(t).nome:t).join(', ')||'—')+'</td><td>'+(p.tipo==='automatico'?'Automático':'Manual')+'</td><td>'+(p.ativo===false?'<span class="badge b-grey">Inativo</span>':'<span class="badge b-ok">Ativo</span>')+'</td></tr>').join('');
-  return pageHead(P, 'Locais da propriedade onde há pluviômetro instalado. Cada posto cobre um ou mais talhões.', '<button class="btn pri" onclick="A.poNovo()" '+(RAIN.ready?'':'disabled')+'>+ Novo posto</button>')+rainStatus()+msg+
-    '<div class="card"><div class="tbox"><table><thead><tr><th>Código</th><th>Posto</th><th>Propriedade</th><th>Talhões cobertos</th><th>Equipamento</th><th>Situação</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="mut" style="text-align:center;padding:24px">Nenhum posto cadastrado ainda.</td></tr>')+'</tbody></table></div></div>';
-}
-function vPostoForm(P){
-  const st = ui.po, d = st.d, novo = st.edit==='novo';
-  let h = subCrumb(P, novo ? 'Novo posto' : 'Editar')+'<div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>'+(novo?'Novo posto pluviométrico':'Posto '+esc(st.edit)+' · '+esc(d.nome))+'</h1></div><button class="btn" onclick="A.poBack()">Voltar para a lista</button></div>';
-  h += '<div class="card stack">'+(st.err?'<div class="note n-red" role="alert">'+esc(st.err)+'</div>':'')+'<div class="formgrid">'+
-    '<label class="f">Código<input class="i" value="'+esc(novo?'(gerado ao salvar)':st.edit)+'" disabled></label>'+
-    '<label class="f" for="po_nome">Nome do posto <span class="req" aria-hidden="true">*</span><input id="po_nome" class="i" value="'+esc(d.nome)+'" placeholder="Ex.: Pluviômetro da sede" oninput="A.poSet(\'nome\',this.value)"></label>'+
-    '<label class="f" for="po_prop">Propriedade <span class="req" aria-hidden="true">*</span><select id="po_prop" class="i" onchange="A.poSet(\'prop\',this.value,true)"><option value="">Selecione…</option>'+S.propriedades.map(p=>'<option value="'+esc(p.id)+'" '+(d.prop===p.id?'selected':'')+'>'+esc(p.nome)+'</option>').join('')+'</select></label>'+
-    '<label class="f" for="po_tipo">Equipamento<select id="po_tipo" class="i" onchange="A.poSet(\'tipo\',this.value)"><option value="manual" '+(d.tipo!=='automatico'?'selected':'')+'>Manual (leitura no pluviômetro)</option><option value="automatico" '+(d.tipo==='automatico'?'selected':'')+'>Automático (estação)</option></select></label>'+
-    '<div class="f wide" style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600"><span id="po_tal">Talhões cobertos pelo posto <span class="h" style="font-weight:400;color:var(--mut);font-size:13px">A chuva lida aqui vale para estes talhões</span></span><div class="chips" role="group" aria-labelledby="po_tal">'+
-      S.talhoes.filter(t=>!d.prop || t.prop===d.prop).map(t=>'<button type="button" class="chip'+((d.talhoes||[]).includes(t.id)?' on':'')+'" aria-pressed="'+(d.talhoes||[]).includes(t.id)+'" onclick="A.poTog(\''+t.id+'\')">'+esc(t.nome)+'<small>'+esc(cult(t.cultura).nome)+'</small></button>').join('')+'</div></div>'+
-    '<label class="f" for="po_lat">Latitude <span class="h">Opcional, ex.: -22,7341</span><input id="po_lat" class="i" inputmode="decimal" value="'+esc(d.lat==null?'':String(d.lat).replace('.',','))+'" oninput="A.poSet(\'lat\',this.value)"></label>'+
-    '<label class="f" for="po_lng">Longitude <span class="h">Opcional, ex.: -47,6481</span><input id="po_lng" class="i" inputmode="decimal" value="'+esc(d.lng==null?'':String(d.lng).replace('.',','))+'" oninput="A.poSet(\'lng\',this.value)"></label>'+
-    '<label class="f" style="flex-direction:row;align-items:center;gap:10px;padding-top:22px"><input type="checkbox" '+(d.ativo?'checked':'')+' onchange="A.poSet(\'ativo\',this.checked)" style="width:22px;height:22px;accent-color:var(--g)">Posto ativo <span class="h">Só postos ativos aparecem no lançamento</span></label>'+
-    '<label class="f wide" for="po_obs">Observações<textarea id="po_obs" class="i" rows="2" oninput="A.poSet(\'obs\',this.value)">'+esc(d.obs||'')+'</textarea></label></div>'+
-    '<div class="row" style="justify-content:space-between"><div>'+(novo?'':'<button class="btn danger" onclick="A.poDel()">'+(st.confirm?'Confirmar exclusão':'Excluir')+'</button>')+'</div><div class="row"><button class="btn" onclick="A.poBack()">Cancelar</button><button class="btn pri" '+(st.saving?'disabled':'')+' onclick="A.poSave()">'+(st.saving?'<span class="spin"></span>Salvando…':'Salvar')+'</button></div></div></div>';
-  return h;
-}
-function vChuva(P){
-  if(RAIN.ready && (!ui.ch)) ui.ch = chLoad(today());
-  let h = pageHead(P, 'Leitura diária dos pluviômetros, em milímetros (1 mm = 1 litro por m²).')+rainStatus();
-  if(!RAIN.ready) return h;
-  const st = ui.ch, ativos = RAIN.postos.filter(p=>p.ativo!==false);
-  if(!ativos.length) return h+'<div class="card empty">Nenhum posto ativo. Cadastre na página <a href="#p11106" onclick="event.preventDefault();A.pg(\'11106\')">11106</a>.</div>';
-  h += '<div class="card stack">'+(st.err?'<div class="note n-red" role="alert">'+esc(st.err)+'</div>':'')+(st.msg?'<div class="note n-ok">'+esc(st.msg)+'</div>':'')+
-    '<div class="row"><label class="f" style="max-width:220px">Data da chuva<input type="date" class="i" value="'+esc(st.data)+'" max="'+today()+'" onchange="A.chData(this.value)"></label>'+
-    '<div class="row" style="gap:6px;padding-top:22px"><button class="btn sm" onclick="A.chData(\''+today()+'\')">Hoje</button><button class="btn sm" onclick="A.chData(\''+ontem()+'\')">Ontem</button></div></div>'+
-    '<p class="mut" style="margin:0;font-size:13px">Digite <b>0</b> quando não choveu. Deixe <b>em branco</b> se não houve leitura. A leitura das 7h normalmente registra a chuva das últimas 24 horas [a validar a convenção].</p>'+
-    '<div class="tbox"><table><thead><tr><th>Posto</th><th style="width:130px">Chuva (mm)</th><th style="width:120px">Hora da leitura</th><th>Observação</th></tr></thead><tbody>'+
-    ativos.sort((a,b)=>a.id<b.id?-1:1).map(p => { const r = st.rows[p.id] || (st.rows[p.id] = {mm:'', hora:'07:00', obs:''}); return '<tr><td><b>'+esc(p.nome)+'</b><br><span class="mut" style="font-size:13px">'+esc(p.id)+' · '+esc((p.talhoes||[]).map(t=>tal(t)?tal(t).nome:t).join(', ')||'sem talhões')+'</span></td>'+
-      '<td><label class="sr" for="mm_'+esc(p.id)+'">Chuva em mm, '+esc(p.nome)+'</label><input id="mm_'+esc(p.id)+'" class="i" inputmode="decimal" value="'+esc(r.mm)+'" placeholder="mm" oninput="A.chSet(\''+esc(p.id)+'\',\'mm\',this.value)"></td>'+
-      '<td><label class="sr" for="hr_'+esc(p.id)+'">Hora da leitura, '+esc(p.nome)+'</label><input id="hr_'+esc(p.id)+'" type="time" class="i" value="'+esc(r.hora)+'" onchange="A.chSet(\''+esc(p.id)+'\',\'hora\',this.value)"></td>'+
-      '<td><label class="sr" for="ob_'+esc(p.id)+'">Observação, '+esc(p.nome)+'</label><input id="ob_'+esc(p.id)+'" class="i" value="'+esc(r.obs)+'" placeholder="Ex.: granizo, pluviômetro transbordou" oninput="A.chSet(\''+esc(p.id)+'\',\'obs\',this.value)"></td></tr>'; }).join('')+
-    '</tbody></table></div><div class="row" style="justify-content:flex-end"><button class="btn pri" '+(st.saving?'disabled':'')+' onclick="A.chSave()">'+(st.saving?'<span class="spin"></span>Salvando…':'Salvar lançamentos do dia')+'</button></div></div>';
-  const ult = RAIN.chuvas.slice().sort((a,b)=> a.data===b.data ? (a.posto<b.posto?-1:1) : (a.data<b.data?1:-1)).slice(0,20);
-  h += '<div class="card" style="margin-top:16px"><h2 style="font-size:19px;margin-bottom:10px">Últimos lançamentos</h2>'+(ult.length?'<div class="tbox"><table><thead><tr><th>Data</th><th>Posto</th><th class="n">Chuva</th><th>Hora</th><th>Observação</th></tr></thead><tbody>'+
-    ult.map(c=>'<tr class="click" onclick="A.chData(\''+esc(c.data)+'\')"><td>'+dbr(c.data)+'</td><td>'+esc(posto(c.posto)?posto(c.posto).nome:c.posto)+'</td><td class="n">'+mmFmt(c.mm)+'</td><td>'+esc(c.hora||'')+'</td><td>'+esc(c.obs||'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="mut" style="margin:0">Nenhum lançamento ainda.</p>')+'</div>';
-  return h;
-}
-function rChuva(P){
-  if(!ui.rc) ui.rc = {de:addDias(today(),-6), ate:today(), posto:''};
-  const f = ui.rc;
-  let h = pageHead(P, 'Chuva por posto pluviométrico no período, com acumulado e dias de chuva.')+rainStatus();
-  if(!RAIN.ready) return h;
-  const ps = RAIN.postos.filter(p => !f.posto || p.id===f.posto).sort((a,b)=>a.id<b.id?-1:1);
-  const ch = RAIN.chuvas.filter(c => c.data>=f.de && c.data<=f.ate && ps.some(p=>p.id===c.posto));
-  h += '<div class="card" style="margin-bottom:14px"><div class="filters">'+
-    '<label class="f">De<input type="date" class="i" value="'+esc(f.de)+'" onchange="A.rcSet(\'de\',this.value)"></label>'+
-    '<label class="f">Até<input type="date" class="i" value="'+esc(f.ate)+'" onchange="A.rcSet(\'ate\',this.value)"></label>'+
-    '<label class="f">Posto<select class="i" onchange="A.rcSet(\'posto\',this.value)"><option value="">Todos</option>'+RAIN.postos.map(p=>'<option value="'+esc(p.id)+'" '+(f.posto===p.id?'selected':'')+'>'+esc(p.id+' · '+p.nome)+'</option>').join('')+'</select></label>'+
-    '<div class="row" style="gap:6px;align-self:end"><button class="btn sm" onclick="A.rcPer(\'ontem\')">Ontem</button><button class="btn sm" onclick="A.rcPer(\'7\')">7 dias</button><button class="btn sm" onclick="A.rcPer(\'mes\')">Mês</button><button class="btn sm" onclick="A.rcPer(\'safra\')">Safra</button></div></div></div>';
-  // Resumo por posto
-  let t = '<table><thead><tr><th>Posto</th><th>Talhões</th><th class="n">Acumulado</th><th class="n">Dias com chuva</th><th class="n">Maior chuva no dia</th><th class="n">Leituras</th></tr></thead><tbody>';
-  let somaMed = 0, nMed = 0;
-  ps.forEach(p => {
-    const cs = ch.filter(c=>c.posto===p.id), tot = cs.reduce((s,c)=>s+(+c.mm||0),0), dias = cs.filter(c=>c.mm>0).length, mx = cs.reduce((m,c)=> c.mm>(m?m.mm:-1) ? c : m, null);
-    if(cs.length){ somaMed += tot; nMed++; }
-    t += '<tr><td><b>'+esc(p.nome)+'</b><br><span class="code">'+esc(p.id)+'</span></td><td>'+esc((p.talhoes||[]).map(x=>tal(x)?tal(x).nome:x).join(', ')||'—')+'</td><td class="n"><b>'+mmFmt(tot)+'</b></td><td class="n">'+dias+'</td><td class="n">'+(mx&&mx.mm>0?mmFmt(mx.mm)+'<br><span class="mut" style="font-size:12px">'+dbr(mx.data)+'</span>':'—')+'</td><td class="n">'+cs.length+'</td></tr>';
-  });
-  t += '<tr class="tot"><td colspan="2">Média dos postos com leitura</td><td class="n">'+(nMed?mmFmt(somaMed/nMed):'—')+'</td><td colspan="3"></td></tr></tbody></table>';
-  // Detalhe diário
-  const datas = []; for(let d = f.de; d <= f.ate && datas.length < 62; d = addDias(d,1)) datas.push(d);
-  let t2 = '<table><thead><tr><th>Data</th>'+ps.map(p=>'<th class="n">'+esc(p.id)+'</th>').join('')+'<th class="n">Média</th></tr></thead><tbody>';
-  datas.slice().reverse().forEach(d => {
-    const vals = ps.map(p => { const c = ch.find(x=>x.data===d && x.posto===p.id); return c ? +c.mm : null; });
-    const lidos = vals.filter(v=>v!==null);
-    t2 += '<tr><td>'+dbr(d)+'</td>'+vals.map(v=>'<td class="n">'+(v===null?'<span class="mut">—</span>':fmt(v,1))+'</td>').join('')+'<td class="n"><b>'+(lidos.length?fmt(lidos.reduce((a,b)=>a+b,0)/lidos.length,1):'—')+'</b></td></tr>';
-  });
-  t2 += '</tbody></table>';
-  return h+'<div class="card" style="margin-bottom:16px"><h2 style="font-size:19px;margin-bottom:10px">Resumo por posto · '+dbr(f.de)+(f.de!==f.ate?' a '+dbr(f.ate):'')+'</h2><div class="tbox">'+t+'</div></div>'+
-    '<div class="card"><h2 style="font-size:19px;margin-bottom:10px">Chuva diária (mm)</h2><div class="tbox">'+t2+'</div><p class="mut" style="font-size:13px;margin:12px 0 0">— = sem leitura no dia. Gerado em '+dbr(today())+'.</p></div>';
-}
-Object.assign(window, {vPostos, vChuva, rChuva});
 render();
 initAI();
-initDB();
+

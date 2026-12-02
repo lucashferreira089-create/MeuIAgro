@@ -14,6 +14,7 @@ meuiagro/
 │   ├── compras-financeiro.js      Módulos 32 (Compras) e 41 (Financeiro)
 │   ├── lavoura.js                 Módulo 11: apontamentos de plantio, qualidade e transporte
 │   ├── meteorologia.js            Pontos meteorológicos, lançamento e relatórios (dados no banco do artifact)
+│   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
 ├── design/
@@ -63,6 +64,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **31 Estoque** — famílias, grupos e PDM, materiais, entrada, consulta, posição e movimentações.
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.
 - **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
+- **Assistente "Ok, MeuIAgro"** (pág. 00001 e botão flutuante em todas as telas) — pedido por voz ou texto vira um painel (movimentações financeiras, contas a pagar/receber, vendas, fluxo de caixa, chuva, clima, plantio, estoque, compras, análises, resumo do dia); os números vêm do sistema e a IA só entende o pedido e responde perguntas livres. Painel pode ser salvo, ouvido e enviado no WhatsApp.
 - Perfis: **Técnico de campo**, **Agrônomo responsável** e **Gestor / proprietário** (aprova compras).
 
 ### Desenhado, mas ainda não no protótipo

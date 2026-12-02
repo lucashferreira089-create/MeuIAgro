@@ -418,6 +418,51 @@ table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabul
  .hm-feat svg{flex:none;width:clamp(26px,2.4vw,40px);height:clamp(26px,2.4vw,40px);filter:drop-shadow(0 0 8px rgba(155,225,93,.55))}
  .hm-fields{display:none}
 }
+
+/* ---- Assistente "Ok, MeuIAgro" ---- */
+.ia-wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 120px)}
+.ia-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ia-top h1{font-size:28px}
+.ia-logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#1B7F1A,#55B52A);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(40,120,20,.3);flex:none}
+.ia-sug{display:flex;flex-direction:column;gap:8px}
+.ia-chat{display:flex;flex-direction:column;gap:12px;flex:1}
+.ia-eu{align-self:flex-end;max-width:80%;background:var(--gd);color:#fff;padding:12px 16px;border-radius:18px 18px 4px 18px;font-size:16px;line-height:1.4}
+.ia-ela{align-self:flex-start;max-width:92%;background:#fff;border:1px solid var(--line);padding:14px 16px;border-radius:18px 18px 18px 4px;font-size:15px;line-height:1.5}
+.ia-ela.ia-dash{width:100%;max-width:100%;padding:0;overflow:hidden}
+.dash{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.dash-h h3{font-family:'Space Grotesk',sans-serif;font-size:21px;margin:0}
+.dash-res{margin:0;font-size:16px;line-height:1.5}
+.dash-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.dash-kpis div{background:#FAFAF6;border:1px solid #EFEDE5;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.dash-kpis span{font-size:12px;color:var(--mut)}
+.dash-kpis b{font-family:'Space Grotesk',sans-serif;font-size:20px}
+.dash-kpis small{font-size:12px;color:var(--mut)}
+.dash-g{display:flex;flex-direction:column;gap:6px}
+.dg-l{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.dg-l span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dg-bar{height:12px;background:#EEECE3;border-radius:999px;overflow:hidden}
+.dg-bar i{display:block;height:100%;border-radius:999px}
+.dg-l b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash-t{font-size:13px}
+.dash-a{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.dash-a .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.whats{background:#0F7A3F;border-color:#0F7A3F;color:#fff}
+.btn.whats:hover{background:#0B6233}
+.ia-box{position:sticky;bottom:12px;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.ia-box .i{border:none;min-height:48px;border-radius:999px;font-size:16px}
+.ia-box .i:focus{outline:2px solid var(--g);outline-offset:0}
+.ia-box .btn{border-radius:999px;min-height:48px}
+.ia-mic{width:52px;height:52px;flex:none;border-radius:50%;border:none;background:linear-gradient(135deg,#1B7F1A,#55B52A);color:#fff;display:flex;align-items:center;justify-content:center}
+.ia-mic.on{background:#B3261E;animation:iaPulse 1.2s ease-in-out infinite}
+@keyframes iaPulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}50%{box-shadow:0 0 0 10px rgba(179,38,30,0)}}
+@media (prefers-reduced-motion:reduce){.ia-mic.on{animation:none}}
+.ia-fab{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:none;border-radius:999px;background:linear-gradient(135deg,#1B7F1A,#4FAE27);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(20,80,10,.35)}
+.ia-fab:hover{filter:brightness(1.06)}
+.ia-fab[hidden]{display:none}
+.side .ia-item{margin:6px 0 0;font-weight:700;color:#145214;background:rgba(255,255,255,.7);border:1px solid #CFE3B0;border-radius:12px;justify-content:flex-start;gap:10px;min-height:46px;font-size:15.5px}
+.side .ia-item.on{background:linear-gradient(90deg,#1B7F1A,#55B52A);color:#fff;border-color:transparent}
+@media (max-width:900px){.ia-fab span{display:none}.ia-fab{padding:0;width:56px;justify-content:center}.ia-top h1{font-size:23px}.ia-eu,.ia-ela{max-width:96%}.dg-l{grid-template-columns:minmax(70px,34%) 1fr auto}}
+body.is-home .ia-fab{bottom:24px;right:24px}
 </style>
 </head>
 <body>
@@ -450,5 +495,6 @@ table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabul
 <script src="lavoura.js"></script>
 <script src="analises.js"></script>
 <script src="meteorologia.js"></script>
+<script src="assistente.js"></script>
 </body>
 </html>

@@ -481,6 +481,66 @@ body:has(.acao-fixa) .ia-fab{bottom:92px}
 .sem-rede{position:sticky;top:0;z-index:60;background:#6A5317;color:#fff;font-size:14px;font-weight:600;text-align:center;padding:8px 12px}
 .sem-rede[hidden]{display:none}
 @media (display-mode: standalone){.top{padding-top:max(8px, env(safe-area-inset-top))}}
+
+/* ---- Ajuste fino no celular: mais conteúdo na tela ---- */
+@media (max-width:900px){
+ /* topo numa linha só; Ir para pág. e Perfil vão para o menu */
+ .top{padding:6px 10px;min-height:52px;flex-wrap:nowrap}
+ .top .ctx{display:none}
+ .logo img{height:30px}
+ .burger{width:44px;height:44px}
+ .side .sidetools{display:flex;flex-direction:column;gap:6px;margin:12px 10px 0;padding-top:12px;border-top:1px solid #CFE3B0;font-size:13px;font-weight:600;color:#2B4A22}
+ .side .sidetools .goto2{display:flex;flex-direction:column;gap:6px}
+ .side .sidetools input{min-height:42px;font-size:16px}
+ .side .sidetools select{min-height:42px;font-size:16px}
+ /* barra do módulo numa linha, rolando para o lado se precisar */
+ .modbar{flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:4px;margin-bottom:10px;border-radius:12px;scrollbar-width:none}
+ .modbar::-webkit-scrollbar{display:none}
+ .ddbtn{min-height:40px;padding:0 10px;font-size:14px;white-space:nowrap}
+ .ddmenu{position:fixed;left:8px;right:8px;top:auto;margin-top:4px;max-height:60vh;overflow-y:auto}
+ /* margens e títulos */
+ main{padding:12px 12px 96px}
+ .crumb{display:none}
+ .pgcode{font-size:11px;padding:2px 6px;margin-bottom:4px}
+ .head{margin-bottom:12px;gap:8px}
+ .head h1{font-size:20px}
+ .head p{font-size:14px;margin-top:2px}
+ .card{padding:14px;border-radius:14px}
+ .stack{gap:12px}
+ h2.sec{font-size:16px;margin:12px 0 8px}
+ .card.mini{padding:12px}
+ .card.mini b{font-size:19px}
+ .atalho{min-height:72px;padding:12px;gap:2px}
+ .atalho svg{width:22px;height:22px}
+ .atalho b{font-size:15px}
+ .atalho small{font-size:12px}
+ .grid4,.grid3{gap:8px}
+ /* fazendas numa faixa que rola para o lado */
+ .fz-chips .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+ .fz-chips .chips::-webkit-scrollbar{display:none}
+ .fz-chips .chip{flex:none}
+ .chip{min-height:42px;padding:6px 12px}
+ .tcard{min-height:58px;padding:10px}
+ .tcard b{font-size:15px}
+ .form-campo .f>span{font-size:14px}
+ .big-in{font-size:18px !important;min-height:50px}
+ .ia-top h1{font-size:21px}
+ .ia-logo{width:42px;height:42px;border-radius:12px}
+}
+@media (max-width:520px){
+ .grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .grid3 .card.mini b{font-size:15px}
+ .grid3 .card.mini span,.grid3 .card.mini small{font-size:11px}
+}
+/* App instalado no iPhone: nada embaixo do relógio, da bateria ou da barra de gestos */
+@media (display-mode: standalone){
+ .top{padding-top:max(6px, env(safe-area-inset-top))}
+ body.is-home .side{padding-top:calc(10px + env(safe-area-inset-top))}
+ body.is-home .hm{padding-top:calc(6vh + env(safe-area-inset-top))}
+ .ia-fab{bottom:calc(18px + env(safe-area-inset-bottom))}
+ .acao-fixa{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>

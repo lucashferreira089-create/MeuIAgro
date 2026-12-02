@@ -222,7 +222,7 @@ function instantaneo(){
 }
 
 // ================= Estado e capacidades =================
-const IA = {sample:null, dict:null, tts:null, ok:false};
+const IA = {sample:null, dict:null, tts:null, ok:false, sr:null, rec:null, srErro:''};
 S.relSalvos = S.relSalvos || [];
 Object.assign(ui, {chat:[], ias:{texto:'', ocupado:false, ouvindo:false, parcial:'', ctl:null}});
 (async () => {
@@ -240,15 +240,36 @@ Object.assign(ui, {chat:[], ias:{texto:'', ocupado:false, ouvindo:false, parcial
       });
     }
   } }catch(e){}
-  IA.ok = true; if(ui.route==='assistente') render();
+  // Fora do claude.ai (app instalado): reconhecimento de voz do próprio navegador
+  // (espera o pwa.js carregar para saber se é o app instalado)
+  const ligarVoz = () => { if(!IA.dict && window.PWA && PWA.ativo) IA.sr = window.SpeechRecognition || window.webkitSpeechRecognition || null; IA.ok = true; if(ui.route==='assistente') render(); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', ligarVoz); else ligarVoz();
 })();
+function micNavegador(){
+  if(IA.rec){ try{ IA.rec.stop(); }catch(e){} return; }
+  const r = new IA.sr(), base = (($('iaIn')||{}).value || '').trim();
+  r.lang = 'pt-BR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = e => {
+    let fin = '', parc = '';
+    for(let i = 0; i < e.results.length; i++){ const t = e.results[i][0].transcript; if(e.results[i].isFinal) fin += t; else parc += t; }
+    ui.ias.texto = (base + ' ' + fin).trim();
+    const el = $('iaIn'); if(el) el.value = (ui.ias.texto + ' ' + parc).trim();
+  };
+  r.onerror = e => {
+    if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){ IA.sr = null; IA.srErro = 'O celular não liberou o microfone para o app. Use o microfone do teclado para ditar o pedido.'; }
+    else if(e.error==='no-speech') IA.srErro = 'Não ouvi nada. Toque no microfone e fale de novo.';
+  };
+  r.onend = () => { IA.rec = null; ui.ias.ouvindo = false; if(ui.ias.texto.trim()) A.iaEnviar(); else render(); };
+  try{ r.start(); IA.rec = r; ui.ias.ouvindo = true; IA.srErro = ''; render(); }
+  catch(e){ IA.sr = null; IA.srErro = 'O reconhecimento de voz não está disponível aqui. Use o microfone do teclado.'; render(); }
+}
 
 // ================= Ações =================
 Object.assign(A, {
   iaAbrir(texto){ A.go('assistente'); if(texto){ ui.ias.texto = texto; A.iaEnviar(); } else setTimeout(() => { const e = $('iaIn'); if(e) e.focus(); }, 50); },
   iaTexto(v){ ui.ias.texto = v; },
   iaMic(){
-    if(!IA.dict) return;
+    if(!IA.dict){ if(IA.sr) micNavegador(); return; }
     if(ui.ias.ouvindo){ IA.dict.stop().catch(()=>{}); return; }
     ui.ias.texto = ($('iaIn')||{}).value || '';
     IA.dict.start({language:'pt-BR'}).catch(e => { if(e && (e.code==='not_granted' || e.code==='unavailable')) IA.dict = null; ui.ias.ouvindo = false; render(); });
@@ -293,8 +314,9 @@ Object.assign(A, {
   iaApagarSalvo(id){ S.relSalvos = S.relSalvos.filter(x=>x.id!==id); save(); render(); },
   iaLimpar(){ ui.chat = []; render(); },
   async iaOuvir(i){
-    const m = ui.chat[i]; if(!IA.tts || !m) return;
+    const m = ui.chat[i]; if(!m) return;
     const txt = m.dash ? m.dash.titulo+', '+m.dash.periodo+'. '+m.dash.resumo : m.txt;
+    if(!IA.tts){ if(window.speechSynthesis){ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.slice(0, 1900)); u.lang = 'pt-BR'; u.rate = 1; speechSynthesis.speak(u); } return; }
     try{ await IA.tts.speak(txt.replace(/R\$\s?/g,'').slice(0, 1900), {language:'pt-BR'}); }catch(e){ if(e && e.code==='not_granted') { IA.tts = null; render(); } }
   },
   async iaCopiar(i){ try{ await navigator.clipboard.writeText(textoWhats(ui.chat[i])); ui.chat[i].copiado = true; render(); }catch(e){} },
@@ -323,15 +345,16 @@ function dashHTML(d, i, m){
   h += '<div class="dash-a">'+
     '<a class="btn sm whats" href="https://wa.me/?text='+encodeURIComponent(textoWhats(m))+'" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.6-1-2-2l1-1-1-2z"/></svg>Enviar no WhatsApp</a>'+
     (navigator.share?'<button class="btn sm" onclick="A.iaCompartilhar('+i+')">Compartilhar</button>':'<button class="btn sm" onclick="A.iaCopiar('+i+')">'+(m.copiado?'Copiado':'Copiar texto')+'</button>')+
-    (IA.tts?'<button class="btn sm" onclick="A.iaOuvir('+i+')">Ouvir</button>':'')+
+    (IA.tts||window.speechSynthesis?'<button class="btn sm" onclick="A.iaOuvir('+i+')">Ouvir</button>':'')+
     '<button class="btn sm" '+(m.salvo?'disabled':'')+' onclick="A.iaSalvar('+i+')">'+(m.salvo?'Salvo':'Salvar relatório')+'</button>'+
     (d.links||[]).map(l=>'<button class="btn sm" onclick="A.pg(\''+l.pg+'\')">'+esc(l.l)+' · '+l.pg+'</button>').join('')+'</div></div>';
   return h;
 }
 function vAssistente(){
-  const st = ui.ias, ouvir = !!IA.dict;
+  const st = ui.ias, ouvir = !!(IA.dict || IA.sr);
   let h = '<div class="ia-wrap"><div class="ia-top"><div class="ia-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-3-6-8-6 0 3 3 6 8 6z"/></svg></div><div><span class="pgcode">Pág. 00001</span><h1>Ok, MeuIAgro</h1><p class="mut" style="margin:2px 0 0">Peça do seu jeito, falando ou escrevendo. Eu monto o relatório com os seus lançamentos.</p></div>'+(ui.chat.length?'<button class="btn sm" style="margin-left:auto" onclick="A.iaLimpar()">Nova conversa</button>':'')+'</div>';
-  if(IA.ok && !IA.sample) h += '<div class="note n-warn" style="font-size:14px">Nesta visualização a inteligência artificial não está disponível: entendo pedidos de relatório por palavras-chave (vendas, chuva, contas a pagar…). Abra pelo app do Claude para conversar livremente e usar o microfone.</div>';
+  if(IA.ok && !IA.sample) h += '<p class="mut" style="font-size:13px;margin:0">Entendo pedidos de relatório (vendas, chuva, contas a pagar, plantio…). Perguntas livres com inteligência artificial só pelo app do Claude.</p>';
+  if(IA.srErro) h += '<div class="note n-warn" style="font-size:14px">'+esc(IA.srErro)+'</div>';
   if(!ui.chat.length){
     h += '<div class="ia-sug"><span class="glt">Experimente pedir</span><div class="chips">'+SUGESTOES.map(s=>'<button type="button" class="chip" onclick="A.iaAbrir(\''+esc(s)+'\')">'+esc(s)+'</button>').join('')+'</div></div>';
     if(S.relSalvos.length) h += '<div class="card stack"><h2 style="font-size:17px">Meus relatórios salvos</h2>'+S.relSalvos.map(r=>'<div class="venc-l" style="align-items:center"><button class="linkbtn" style="text-align:left;text-decoration:none;color:var(--tx)" onclick="A.iaAbrirSalvo('+r.id+')"><b>'+esc(r.titulo)+'</b><br><span class="mut">'+esc(r.pergunta)+' · salvo em '+dbr(r.salvoEm)+'</span></button><button class="btn sm danger" aria-label="Apagar relatório salvo" onclick="A.iaApagarSalvo('+r.id+')">Apagar</button></div>').join('')+'<p class="mut" style="font-size:13px;margin:0">Ao abrir, o relatório é montado de novo com os dados de agora.</p></div>';
@@ -348,12 +371,19 @@ function vAssistente(){
     (ouvir?'<button type="button" class="ia-mic'+(st.ouvindo?' on':'')+'" aria-label="'+(st.ouvindo?'Parar de ouvir':'Falar com o MeuIAgro')+'" onclick="A.iaMic()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':'')+
     '<label class="sr" for="iaIn">Seu pedido</label><input id="iaIn" class="i" autocomplete="off" placeholder="'+(st.ouvindo?'Ouvindo… fale o seu pedido':'Ex.: me traga as movimentações financeiras de ontem')+'" value="'+esc(st.texto)+'" oninput="A.iaTexto(this.value)" '+(st.ocupado?'disabled':'')+'>'+
     '<button type="submit" class="btn pri" '+(st.ocupado?'disabled':'')+'>Pedir</button></form>'+
-    (ouvir?'<p class="mut" style="font-size:13px;margin:6px 0 0;text-align:center">'+(st.ouvindo?'Ouvindo. Toque no microfone de novo quando terminar: o pedido é enviado sozinho.':'Toque no microfone e fale, por exemplo: "Ok, MeuIAgro, me traga o relatório de vendas".')+'</p>':'');
+    (ouvir?'<p class="mut" style="font-size:13px;margin:6px 0 0;text-align:center">'+(st.ouvindo?(IA.dict?'Ouvindo. Toque no microfone de novo quando terminar: o pedido é enviado sozinho.':'Ouvindo… quando você parar de falar, o pedido é enviado.'):'Toque no microfone e fale, por exemplo: "Ok, MeuIAgro, me traga o relatório de vendas".')+'</p>':'<p class="mut" style="font-size:13px;margin:6px 0 0;text-align:center">Para falar: toque na caixa de texto e use o <b>microfone do teclado</b> do celular.</p>');
   return h + '</div>';
 }
 
 // ================= Rota, menu e botão flutuante =================
-{ const _parse = parseRoute; parseRoute = function(h){ return String(h||'').replace('#','')==='assistente' ? 'assistente' : _parse(h); }; }
+{ const _parse = parseRoute; parseRoute = function(h){ return /^#?assistente(\?|$)/.test(String(h||'')) ? 'assistente' : _parse(h); }; }
+function pedidoDoEndereco(){
+  const q = new URLSearchParams(location.search).get('pedido') || new URLSearchParams((location.hash.split('?')[1]||'')).get('pedido');
+  if(!q) return;
+  history.replaceState(null, '', location.pathname + '#assistente');
+  ui.route = 'assistente';
+  setTimeout(() => A.iaAbrir(q), 300);
+}
 { const _ir = A.irPagina; A.irPagina = function(v){ if(String(v||'').trim()==='00001') return A.go('assistente'); return _ir.call(A, v); }; }
 { const _side = renderSide;
   renderSide = function(){
@@ -379,3 +409,4 @@ function vAssistente(){
 document.body.insertAdjacentHTML('beforeend', '<button id="iaFab" class="ia-fab" onclick="A.iaAbrir()" aria-label="Abrir o assistente MeuIAgro"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Ok, MeuIAgro</span></button>');
 ui.route = parseRoute(location.hash);
 render();
+pedidoDoEndereco();

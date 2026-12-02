@@ -14,6 +14,7 @@ meuiagro/
 │   ├── compras-financeiro.js      Módulos 32 (Compras) e 41 (Financeiro)
 │   ├── lavoura.js                 Módulo 11: apontamentos de plantio, qualidade e transporte
 │   ├── meteorologia.js            Pontos meteorológicos, lançamento e relatórios (dados no banco do artifact)
+│   ├── fazendas.js                Cadastros de fazendas e talhões e a base de 10 fazendas de exemplo
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
@@ -52,7 +53,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 ### O que já existe no protótipo
 
 - **11 Lavoura**
-  - Manutenções: 11101 safras · 11102 culturas · 11103 variedades · 11104 propriedades · 11105 talhões (com marcação de viveiro) · 11106 pontos meteorológicos (pluviômetro ou estação, sempre ligados a uma fazenda) · 11107 equipes de plantio · 11108 padrões de qualidade do plantio
+  - Manutenções: 11101 safras · 11102 culturas · 11103 variedades · 11104 fazendas (código único, tipo própria/arrendada/parceria/comodato/sede, proprietário, endereço, cidade, coordenadas) · 11105 talhões (código único dentro da fazenda, variedade predominante + outras variedades, plantio, estágio de corte e ciclo da cana, situação, viveiro) · 11106 pontos meteorológicos (pluviômetro ou estação, sempre ligados a uma fazenda) · 11107 equipes de plantio · 11108 padrões de qualidade do plantio
   - Processos (apontamentos de campo): 11201 plantio · 11202 qualidade do plantio · 11203 lançamento meteorológico (só chuva no pluviômetro; todas as medidas na estação) · 11204 transporte do plantio
   - Relatórios: 11301 precipitação · 11302 plantio (andamento, muda/ha, rendimento das equipes) · 11303 qualidade do plantio · 11304 transporte do plantio · 11305 meteorológico das estações (resumo, balanço de água, alertas de geada, calor, molhamento e vento)
 - **14 Controle de Análises**
@@ -71,6 +72,10 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 
 - Sugestões (estoque baixo, manutenção) e "Onde comprar" (lojas da região + ofertas online).
 - Assistente MeuIAGRO e lançamento rápido offline no celular.
+
+## Base de demonstração
+
+10 fazendas com nomes próprios (001 Boa Vista, 002 São Paulo, 003 Minas Gerais, 004 São Sebastião, 005 São Lucas, 006 Santa Helena, 007 Santa Rita, 008 Esperança, 009 Três Irmãos, 010 Recanto do Sol) mais a 900 Sede Administrativa, com ~57 talhões (cana em vários cortes, batata e amendoim em reforma). Análises de pragas e cigarrinha, OS, laudos de solo e foliar, plantio e chuva usam essas fazendas. Talhão aparece como "Fazenda · T código" (ex.: Boa Vista · T03).
 
 ## Identidade visual
 

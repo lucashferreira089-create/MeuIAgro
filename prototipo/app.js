@@ -351,10 +351,12 @@ const A = {
       if(f.req && (v==='' || v==null || (Array.isArray(v) && !v.length))){ ui.crud.err = 'Preencha: '+f.l; render(); return; }
       if(f.t==='number' && v!=='' && v!=null){ const n = numIn(v); if(isNaN(n)){ ui.crud.err = 'Número inválido em: '+f.l; render(); return; } d[f.k] = n; }
     }
+    if(C.validar){ const e = C.validar(d, ui.crud.edit); if(e){ ui.crud.err = e; render(); return; } }
     if(C.before) C.before(d);
     if(ent==='safras' && d.ativa) S.safras.forEach(s => s.ativa = false);
     if(ui.crud.edit==='novo'){ d.id = C.idGen ? C.idGen(d) : newId(ent.slice(0,2).toUpperCase()); S[ent].push(d); }
     else { const i = S[ent].findIndex(x=>x.id===ui.crud.edit); S[ent][i] = d; }
+    if(C.after) C.after(d);
     save(); ui.crud.edit=null; ui.crud.draft=null; ui.crud.msg = C.title+' salvo(a).'; render();
   },
   cDel(){
@@ -677,7 +679,7 @@ function vWizard(P){
   const head = subCrumb(P,'Nova análise')+'<div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>Nova análise</h1></div><button class="btn" onclick="A.pg(\'14201\')">Cancelar</button></div>';
   if(w.step===1){
     const c = w.talhoes.length ? tal(w.talhoes[0]).cultura : null;
-    const chips = S.talhoes.map(t => '<button type="button" class="chip'+(w.talhoes.includes(t.id)?' on':'')+'" '+(c && t.cultura!==c?'disabled':'')+' onclick="A.togTal(\''+t.id+'\')" aria-pressed="'+w.talhoes.includes(t.id)+'">'+esc(t.nome)+'<small>'+esc(cult(t.cultura).nome)+' · '+esc(refLabel('variedades',t.variedade))+' · '+fmt(t.area)+' ha</small></button>').join('');
+    const chips = (window.fzChips ? fzChips(S.talhoes) : '') + (window.fzFiltrar ? fzFiltrar(S.talhoes, w.talhoes) : S.talhoes).map(t => '<button type="button" class="chip'+(w.talhoes.includes(t.id)?' on':'')+'" '+(c && t.cultura!==c?'disabled':'')+' onclick="A.togTal(\''+t.id+'\')" aria-pressed="'+w.talhoes.includes(t.id)+'">'+esc(t.nome)+'<small>'+esc(cult(t.cultura).nome)+' · '+esc(refLabel('variedades',t.variedade))+' · '+fmt(t.area)+' ha</small></button>').join('');
     let ia = '';
     if(w.talhoes.length){
       const podeIA = sampleFn && aiImages;

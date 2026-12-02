@@ -15,7 +15,8 @@ const eqp = id => byId('equipes', id) || {nome:'—'};
 const varNome = id => (byId('variedades', id) || {}).nome || '—';
 const plantadoEm = (tid, safra) => +S.plantios.filter(p => p.talhao===tid && (!safra || p.safra===safra)).reduce((s,p)=>s+p.area, 0).toFixed(2);
 const safraAtual = () => (S.safras.find(s=>s.ativa) || S.safras[0] || {}).id;
-const talhoesSafra = () => S.talhoes.filter(t => t.safra===safraAtual() && !t.viveiro);
+// Plantio da safra: cana só entra quando é cana-planta (a soca não é plantada de novo)
+const talhoesSafra = () => S.talhoes.filter(t => t.safra===safraAtual() && !t.viveiro && (t.cultura!=='CAN' || !t.estagio || t.estagio==='Cana-planta'));
 const restante = t => Math.max(0, +(t.area - plantadoEm(t.id, t.safra)).toFixed(2));
 const paramsDe = cultura => S.qualParams.filter(q => q.cultura===cultura && q.ativo!==false);
 const media = arr => { const v = arr.filter(x => x!=='' && x!=null && !isNaN(x)); return v.length ? v.reduce((a,b)=>a+ +b, 0)/v.length : null; };
@@ -356,9 +357,9 @@ function vTranspNovo(P){
   h += '<div class="card stack form-campo">'+(f.err?'<div class="note n-red" role="alert">'+esc(f.err)+'</div>':'');
   h += '<div class="f"><span>Quando foi?</span>'+chipsData(f.data, 'A.trSet')+'</div>';
   h += '<div class="f"><span>De onde saiu? <span class="req" aria-hidden="true">*</span></span><div class="chips">'+
-    viveiros.concat(outros.filter(t=>t.cultura==='CAN')).map(t=>'<button type="button" class="chip'+(f.origem===t.id?' on':'')+'" aria-pressed="'+(f.origem===t.id)+'" onclick="A.trSet(\'origem\',\''+t.id+'\',true)">'+esc(t.nome)+(t.viveiro?'<small>viveiro</small>':'')+'</button>').join('')+
+    viveiros.map(t=>'<button type="button" class="chip'+(f.origem===t.id?' on':'')+'" aria-pressed="'+(f.origem===t.id)+'" onclick="A.trSet(\'origem\',\''+t.id+'\',true)">'+esc(t.nome)+'<small>viveiro</small></button>').join('')+
     [['deposito','Depósito / armazém'],['outro','Outro lugar']].map(([k,l])=>'<button type="button" class="chip'+(f.origem===k?' on':'')+'" aria-pressed="'+(f.origem===k)+'" onclick="A.trSet(\'origem\',\''+k+'\',true)">'+l+'</button>').join('')+'</div>'+
-    (f.origem==='outro'?'<input class="i" style="margin-top:8px" value="'+esc(f.origemTxt)+'" oninput="A.trSet(\'origemTxt\',this.value)" placeholder="Ex.: viveiro do vizinho, fornecedor de mudas">':'')+'</div>';
+    '<label class="f" style="margin-top:8px"><span class="h">Ou muda de outro talhão de cana:</span><select class="i" onchange="A.trSet(\'origem\',this.value,true)"><option value="">Escolha o talhão…</option>'+outros.filter(t=>t.cultura==='CAN').map(t=>'<option value="'+t.id+'" '+(f.origem===t.id?'selected':'')+'>'+esc(t.nome)+'</option>').join('')+'</select></label>'+(f.origem==='outro'?'<input class="i" style="margin-top:8px" value="'+esc(f.origemTxt)+'" oninput="A.trSet(\'origemTxt\',this.value)" placeholder="Ex.: viveiro do vizinho, fornecedor de mudas">':'')+'</div>';
   h += '<div class="f"><span>Para qual talhão? <span class="req" aria-hidden="true">*</span></span>'+talhaoCards(f.destino, 'A.trSet', {campo:'destino', semBarra:true, info:t=>{ const q = S.transportes.filter(x=>x.destino===t.id).reduce((s,x)=>s+x.qtd,0); return q ? fmt(q,2)+' t já recebidas' : 'nada recebido ainda'; }})+'</div>';
   h += '<div class="formgrid">'+
     '<label class="f"><span>O que foi levado <span class="req" aria-hidden="true">*</span></span><input class="i" list="trMat" value="'+esc(f.material)+'" oninput="A.trSet(\'material\',this.value)"><datalist id="trMat"><option value="Muda de cana (tolete)"><option value="Muda de cana (MPB)"><option value="Batata-semente"><option value="Semente de amendoim"></datalist></label>'+
@@ -384,7 +385,7 @@ function vTranspVer(P, id){
 // ================= Relatórios =================
 function rPlantio(P){
   const f = ui.rf, safra = f.psafra || safraAtual();
-  const ts = S.talhoes.filter(t => !t.viveiro && t.safra===safra && (!f.pcultura || t.cultura===f.pcultura));
+  const ts = S.talhoes.filter(t => !t.viveiro && t.safra===safra && (t.cultura!=='CAN' || !t.estagio || t.estagio==='Cana-planta') && (!f.pcultura || t.cultura===f.pcultura));
   let tot = {area:0, pl:0};
   let t = '<table><thead><tr><th>Talhão</th><th>Cultura / variedade</th><th class="n">Área</th><th class="n">Plantado</th><th>Andamento</th><th>Período</th><th class="n">Muda recebida</th><th class="n">Muda/ha</th></tr></thead><tbody>';
   ts.forEach(x => {

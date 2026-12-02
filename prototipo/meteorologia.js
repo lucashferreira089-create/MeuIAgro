@@ -87,10 +87,10 @@ function demoMet(soEstacao){
   const existe = id => RAIN.postos.some(p=>p.id===id);
   const proxId = () => { const n = RAIN.postos.concat((S.postos||[])).map(p=>+String(p.id).replace(/\D/g,'')||0); return 'PV'+String(Math.max(0,...n, out.filter(o=>o[0]==='pluviometros').length)+1).padStart(2,'0'); };
   if(!soEstacao){
-    [['PV01','Pluviômetro da sede (batata)',['T01','T02']],['PV02','Pluviômetro da cana',['T03','T04']],['PV03','Pluviômetro do amendoim',['T05','T06']]].forEach(([id,nome,ts]) => { if(!existe(id)) out.push(['pluviometros', id, {codigo:id, nome, prop, talhoes:ts, tipo:'pluviometro', vars:[], modelo:'', lat:null, lng:null, alt:null, ativo:true, obs:'Ponto de exemplo'}]); });
+    [['PV01','Pluviômetro da Santa Helena',['T01','T02'],'PR6'],['PV02','Pluviômetro da Boa Vista',['T03','T04'],'PR1'],['PV03','Pluviômetro da São Lucas',['T05','T06'],'PR5']].forEach(([id,nome,ts,pf]) => { if(!existe(id)) out.push(['pluviometros', id, {codigo:id, nome, prop:byId('propriedades',pf)?pf:prop, talhoes:ts, tipo:'pluviometro', vars:[], modelo:'', lat:null, lng:null, alt:null, ativo:true, obs:'Ponto de exemplo'}]); });
   }
   const est = soEstacao ? proxId() : 'PV04';
-  out.push(['pluviometros', est, {codigo:est, nome:'Estação meteorológica da sede', prop, talhoes:S.talhoes.filter(t=>t.prop===prop && !t.viveiro).map(t=>t.id), tipo:'estacao', vars:VARS_PADRAO.slice(), modelo:'[Marca / modelo]', lat:null, lng:null, alt:null, ativo:true, obs:'Estação de exemplo'}]);
+  out.push(['pluviometros', est, {codigo:est, nome:'Estação meteorológica da Boa Vista', prop, talhoes:S.talhoes.filter(t=>t.prop===prop && !t.viveiro).map(t=>t.id), tipo:'estacao', vars:VARS_PADRAO.slice(), modelo:'[Marca / modelo]', lat:null, lng:null, alt:null, ativo:true, obs:'Estação de exemplo'}]);
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for(let d = 30; d >= 1; d--){
     const data = isoPlus(today(), -d), chove = rnd() < 0.35, mm = chove ? +(rnd()*38+1).toFixed(1) : 0;
@@ -143,7 +143,7 @@ Object.assign(A, {
   poVarsTodas(on){ ui.po.d.vars = on ? METVARS.map(v=>v.k) : []; render(); },
   poSede(){
     let s = S.propriedades.find(p => /sede/i.test(p.nome));
-    if(!s){ s = {id:newId('PR'), nome:'Sede', municipio:'', uf:'', area:0, car:''}; S.propriedades.push(s); save(); }
+    if(!s){ const n = S.propriedades.map(p=>+p.codigo||0); s = {id:newId('PR'), codigo:String(Math.max(899,...n)+1), nome:'Sede', tipo:'sede', proprietario:'', descricao:'', endereco:'', municipio:'', uf:'', area:0, car:'', lat:'', lng:'', contratoAte:''}; S.propriedades.push(s); save(); }
     ui.po.d.prop = s.id; ui.po.d.talhoes = []; ui.po.err = ''; render();
   },
   async poSave(){
@@ -403,4 +403,5 @@ function rMet(P){
 Object.assign(window, {vPostos, vChuva, rChuva, rMet});
 ui.route = parseRoute(location.hash);
 render();
-initDB();
+// Espera todos os módulos carregarem (as fazendas de exemplo entram depois deste arquivo)
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initDB); else initDB();

@@ -463,6 +463,15 @@ table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabul
 .side .ia-item.on{background:linear-gradient(90deg,#1B7F1A,#55B52A);color:#fff;border-color:transparent}
 @media (max-width:900px){.ia-fab span{display:none}.ia-fab{padding:0;width:56px;justify-content:center}.ia-top h1{font-size:23px}.ia-eu,.ia-ela{max-width:96%}.dg-l{grid-template-columns:minmax(70px,34%) 1fr auto}}
 body.is-home .ia-fab{bottom:24px;right:24px}
+
+/* ---- Fazendas ---- */
+.fz-chips{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+
+/* Botão flutuante do assistente não pode cobrir botões da tela */
+main{padding-bottom:96px}
+main.home{padding-bottom:0}
+body:has(.acao-fixa) .ia-fab{bottom:92px}
+@media (min-width:901px){body:has(.acao-fixa) .ia-fab{bottom:18px}}
 </style>
 </head>
 <body>
@@ -495,6 +504,7 @@ body.is-home .ia-fab{bottom:24px;right:24px}
 <script src="lavoura.js"></script>
 <script src="analises.js"></script>
 <script src="meteorologia.js"></script>
+<script src="fazendas.js"></script>
 <script src="assistente.js"></script>
 </body>
 </html>

@@ -571,20 +571,21 @@ body:has(.acao-fixa) .ia-fab{bottom:92px}
 
 /* Letreiro "Hoje no agro" preso no topo da tela inicial */
 main.home{position:relative}
-.tk{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:stretch;height:44px;background:rgba(2,26,12,.88);border-bottom:1px solid #1E4A2A;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.tk-tab{flex:none;min-height:44px;padding:0 12px;border:none;background:#9BE15D;color:#0B2410;font:700 13px/1 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
-.tk-janela{flex:1;min-width:0;overflow:hidden;border:none;background:transparent;padding:0;cursor:pointer;text-align:left;color:#E3F1DD;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.tk{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:6;display:flex;align-items:stretch;gap:4px;height:38px;padding:3px;background:#1B1E1C;border:1px solid #333834;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.45);overflow:hidden}
+.tk-tab{flex:none;padding:0 12px;border:none;border-radius:999px;background:#9BE15D;color:#0B2410;font:700 12.5px/1 'Inter',sans-serif;cursor:pointer;white-space:nowrap}
+.tk-janela{flex:1;min-width:0;overflow:hidden;border:none;background:transparent;padding:0;cursor:pointer;text-align:left;color:#D9DDDA;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 .tk-trilho{display:inline-flex;align-items:center;height:100%;white-space:nowrap;animation:tk-gira var(--dur,40s) linear infinite}
 .tk-copia{display:inline-flex;align-items:center}
-.tk-it{display:inline-flex;align-items:center;gap:5px;padding:0 14px;font-size:14px;border-right:1px solid #2E5A36;color:#E3F1DD}
+.tk-it{display:inline-flex;align-items:center;gap:5px;padding:0 12px;font-size:13px;border-right:1px solid #3A3F3B;color:#D9DDDA}
 .tk-it b{color:#fff;font-weight:700}
 .tk-it svg{color:#FFD34D}
-.tk-it .mc-sobe,.tk-it .mc-desce{font-size:12px}
+.tk-it .mc-sobe,.tk-it .mc-desce{font-size:11.5px}
+.tk-it .tk-cid{color:#fff;font-weight:600}
 .tk:hover .tk-trilho,.tk:focus-within .tk-trilho{animation-play-state:paused}
-.tk-tab:focus-visible,.tk-janela:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.tk-tab:focus-visible,.tk-janela:focus-visible{outline:2px solid #fff;outline-offset:-2px;border-radius:999px}
 @keyframes tk-gira{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tk-trilho{animation:none}.tk-copia{display:none}.tk-janela{overflow-x:auto}}
-@media (display-mode: standalone){ .tk{top:env(safe-area-inset-top);} body.is-home main.home::before{content:"";position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#021A0C;z-index:6} }
+/* letreiro em formato de pílula, solto do topo e longe da barra de status */
 /* Painel de detalhes ao tocar no letreiro */
 .mc-painel{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:flex-start;padding:max(10px, env(safe-area-inset-top)) 10px 10px}
 .mc-folha{width:100%;max-width:620px;max-height:calc(100dvh - 20px);overflow-y:auto;border-radius:18px;border:1px solid #1E4A2A;box-shadow:0 20px 50px rgba(0,0,0,.5)}

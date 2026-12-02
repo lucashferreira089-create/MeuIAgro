@@ -35,6 +35,31 @@ function nomeLugar(){
   if(perto && perto[1] <= 15) return perto[0].nome.replace(/^Fazenda\s+/i, '');
   return a.origem==='ip' ? a.nome.replace(' (aproximado)', '') : 'Aqui';
 }
+// cidade de onde a temperatura foi pega (pelo GPS: endereço reverso; pela internet: cidade do IP)
+function cidadeAqui(curta){
+  const a = MC.aqui; if(!a) return '';
+  if(a.cidade) return a.cidade + (!curta && a.uf ? ' – '+a.uf : '');
+  return a.origem==='ip' ? a.nome.replace(' (aproximado)', '') : '';
+}
+// transforma a posição do GPS no nome da cidade (serviços grátis, sem cadastro)
+async function nomeCidade(lat, lng){
+  const ant = MC.aqui;
+  if(ant && ant.cidade && Math.abs(ant.lat - lat) < 0.02 && Math.abs(ant.lng - lng) < 0.02) return {cidade:ant.cidade, uf:ant.uf||''};
+  const ufSigla = s => { const m = /BR-([A-Z]{2})/.exec(s||''); return m ? m[1] : ''; };
+  try{
+    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lng+'&localityLanguage=pt', {cache:'no-store'});
+    const j = await r.json();
+    const cid = j.city || j.locality;
+    if(r.ok && cid) return {cidade:cid, uf:ufSigla(j.principalSubdivisionCode)};
+  }catch(e){}
+  try{
+    const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=pt-BR&lat='+lat+'&lon='+lng, {cache:'no-store'});
+    const j = await r.json(), ad = j.address || {};
+    const cid = ad.city || ad.town || ad.municipality || ad.village;
+    if(r.ok && cid) return {cidade:cid, uf:ufSigla(ad['ISO3166-2-lvl4'])};
+  }catch(e){}
+  return null;
+}
 let localizadoNestaAbertura = false;
 // "Onde estou agora": GPS do celular (preciso, pede permissão) e, se não der, a cidade aproximada pela internet (IP, via Cloudflare)
 let localizando = false;
@@ -52,7 +77,12 @@ async function porIP(){
 }
 async function localizar(){
   if(localizando || !podeBuscar()) return; localizando = true; MC.aquiErro = ''; atualizarFaixa();
-  try{ MC.aqui = await gps(); }
+  try{
+    const p = await gps();
+    const c = await nomeCidade(p.lat, p.lng);
+    if(c){ p.cidade = c.cidade; p.uf = c.uf; p.nome = c.cidade; }
+    MC.aqui = p;
+  }
   catch(e){ try{ MC.aqui = await porIP(); }catch(e2){ MC.aquiErro = 'Não deu para achar onde você está. Libere a localização para o MeuIAgro nos Ajustes do celular.'; } }
   localizando = false; localizadoNestaAbertura = true; salvarMC();
   if(MC.aqui) buscarTempo(true); else atualizarFaixa();
@@ -188,7 +218,8 @@ function htmlFaixa(){
   let h = '<div class="mc-faixa" id="mcFaixa"><div class="mc-topo"><b id="mcTit">Hoje no agro</b><span class="row" style="gap:8px"><button type="button" class="mc-atual" onclick="A.mcAtualizar()" aria-label="Atualizar cotações e tempo">↻</button><button type="button" class="mc-atual mc-fechar" onclick="A.mcFechar()">Fechar</button></span></div><div class="mc-cards">';
   // Tempo
   h += '<div class="mc-card mc-tempo">';
-  const lugar = '<span class="mc-r">Tempo · '+esc(nomeLugar() || 'onde você está')+'</span>';
+  const perto = nomeLugar(), cid = cidadeAqui();
+  const lugar = '<span class="mc-r">Tempo · '+esc(cid || perto || 'onde você está')+(cid && perto && perto!==cid && perto!=='Aqui' ? ' · perto de '+esc(perto) : '')+'</span>';
   const ondeTxt = MC.aqui ? '<small class="mc-hora">'+(MC.aqui.origem==='gps' ? 'Pela localização do celular' : 'Aproximado pela internet. Libere a localização para ficar exato.')+'</small>' : '';
   if(!podeBuscar() && !f) h += '<span class="mc-r">Tempo</span><p class="mc-p">Aparece no app instalado.</p>';
   else if(localizando || !f) h += '<span class="mc-r">Tempo</span><p class="mc-p">'+(localizando || !MC.aquiErro ? '<span class="spin"></span>Procurando onde você está…' : esc(MC.aquiErro))+'</p>';
@@ -224,7 +255,7 @@ function htmlFaixa(){
 // itens curtos do letreiro
 function itensTicker(){
   const its = [], d = MC.dolar, f = fazTempo(), t = f && MC.tempo && MC.tempo[f.id];
-  if(t && t.atual){ const hoje = t.dias[0]; its.push(svgClima(CLIMA(t.atual.cod)[1], 18)+'<b>'+Math.round(t.atual.t)+'°</b> '+esc(nomeLugar())+' · chuva '+(hoje.prob||0)+'%'); }
+  if(t && t.atual){ const hoje = t.dias[0]; its.push(svgClima(CLIMA(t.atual.cod)[1], 18)+'<b>'+Math.round(t.atual.t)+'°</b> em <span class="tk-cid">'+esc(cidadeAqui(true) || nomeLugar())+'</span> · chuva '+(hoje.prob||0)+'%'); }
   else if(localizando) its.push('Procurando onde você está…');
   if(d && d.usd) its.push('Dólar <b>'+brlC(d.usd.v)+'</b> '+varTxt(d.usd.var));
   if(d && d.eur) its.push('Euro <b>'+brlC(d.eur.v)+'</b> '+varTxt(d.eur.var));

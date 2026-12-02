@@ -59,39 +59,83 @@ async function buscarTempo(forcar){
   buscando.t = false; salvarMC(); atualizarFaixa();
 }
 
+async function buscarAgro(forcar){
+  if(!podeBuscar() || buscando.a) return;
+  if(!forcar && MC.agro && Date.now() - MC.agro.em < 60*60*1000) return;
+  buscando.a = true;
+  try{
+    const r = await fetch('/api/cotacoes', {cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    if(!j.itens || !j.itens.length) throw new Error('vazio');
+    MC.agro = {itens:j.itens, em:Date.now(), erro:''};
+  }catch(e){ MC.agro = Object.assign(MC.agro||{itens:[]}, {erro:'sem conexão'}); }
+  buscando.a = false; salvarMC(); atualizarFaixa();
+}
+
 // ================= Cotações acompanhadas (51101) =================
+// "auto": o valor vem sozinho do serviço do app no Cloudflare (/api/cotacoes,
+// arquivo worker/index.js, que lê o CEPEA/Esalq). Sem "auto": valor digitado.
+const AUTO = [
+  ['boi','Boi gordo · Cepea/Esalq SP','R$/@'], ['milho','Milho · Cepea/Esalq Campinas','R$/saca 60 kg'],
+  ['soja-pgua','Soja · Cepea/Esalq Paranaguá','R$/saca 60 kg'], ['soja-pr','Soja · Cepea/Esalq Paraná','R$/saca 60 kg'],
+  ['acucar','Açúcar cristal · Cepea/Esalq SP','R$/saca 50 kg'], ['acucar-ny','Açúcar · Bolsa de Nova York','centavos de US$/lb'],
+  ['etanol-hid','Etanol hidratado · Cepea/Esalq (semanal)','R$/litro'], ['etanol-ani','Etanol anidro · Cepea/Esalq (semanal)','R$/litro'],
+  ['cafe-arabica','Café arábica · Cepea/Esalq','R$/saca 60 kg'], ['cafe-robusta','Café robusta · Cepea/Esalq','R$/saca 60 kg']
+];
+const COT_NOVAS = [
+  {id:'CT6', nome:'Açúcar cristal', unidade:'R$/saca 50 kg', auto:'acucar', valor:'', variacao:'', data:'', fonte:'Cepea/Esalq', mostrar:true},
+  {id:'CT7', nome:'Etanol hidratado', unidade:'R$/litro', auto:'etanol-hid', valor:'', variacao:'', data:'', fonte:'Cepea/Esalq', mostrar:true},
+  {id:'CT8', nome:'Açúcar NY', unidade:'centavos de US$/lb', auto:'acucar-ny', valor:'', variacao:'', data:'', fonte:'Bolsa de Nova York', mostrar:false},
+  {id:'CT9', nome:'Café arábica', unidade:'R$/saca 60 kg', auto:'cafe-arabica', valor:'', variacao:'', data:'', fonte:'Cepea/Esalq', mostrar:false}
+];
 function seedCot(d){
   // Sem valores: cada empresa digita o valor do dia da sua praça (não inventamos cotação)
   d.cotacoes = [
     {id:'CT1', nome:'ATR (Consecana-SP)', unidade:'R$/kg de ATR', valor:'', variacao:'', data:'', fonte:'Consecana', mostrar:true},
-    {id:'CT2', nome:'Boi gordo', unidade:'R$/@', valor:'', variacao:'', data:'', fonte:'CEPEA / praça local', mostrar:true},
-    {id:'CT3', nome:'Milho', unidade:'R$/saca 60 kg', valor:'', variacao:'', data:'', fonte:'CEPEA / cooperativa', mostrar:true},
-    {id:'CT4', nome:'Soja', unidade:'R$/saca 60 kg', valor:'', variacao:'', data:'', fonte:'CEPEA / cooperativa', mostrar:true},
+    {id:'CT2', nome:'Boi gordo', unidade:'R$/@', auto:'boi', valor:'', variacao:'', data:'', fonte:'Cepea/Esalq', mostrar:true},
+    {id:'CT3', nome:'Milho', unidade:'R$/saca 60 kg', auto:'milho', valor:'', variacao:'', data:'', fonte:'Cepea/Esalq', mostrar:true},
+    {id:'CT4', nome:'Soja', unidade:'R$/saca 60 kg', auto:'soja-pgua', valor:'', variacao:'', data:'', fonte:'Cepea/Esalq', mostrar:true},
     {id:'CT5', nome:'Amendoim em casca', unidade:'R$/saca 25 kg', valor:'', variacao:'', data:'', fonte:'Cerealista', mostrar:false}
-  ];
+  ].concat(COT_NOVAS.map(c => Object.assign({}, c)));
+  d.cotAuto = true;
   return d;
 }
 { const _seed = seedDemo; seedDemo = function(){ const d = _seed(); seedCot(d); if(S && S.cotacoes) d.cotacoes = S.cotacoes; return d; }; }
 if(!S.cotacoes){ seedCot(S); save(); }
+else if(!S.cotAuto){
+  // quem já tinha a lista: boi, milho e soja passam a vir sozinhos (se não tinham valor digitado) e entram açúcar, etanol e café
+  const pares = {CT2:'boi', CT3:'milho', CT4:'soja-pgua'};
+  S.cotacoes.forEach(c => { if(pares[c.id] && !c.auto && (c.valor==='' || c.valor==null)){ c.auto = pares[c.id]; c.fonte = 'Cepea/Esalq'; } });
+  COT_NOVAS.forEach(n => { if(!S.cotacoes.some(c => c.id===n.id)) S.cotacoes.push(Object.assign({}, n)); });
+  S.cotAuto = true; save();
+}
 PAGES.push({pg:'51101', n:'Cotações acompanhadas', crud:'cotacoes'});
 PAGES.forEach(p => { p.mod = p.pg.slice(0,2); p.tipo = p.pg[2]; });
 PAGES.sort((a,b) => a.pg < b.pg ? -1 : 1);
-CRUD.cotacoes = {title:'Cotação', label:o=>o.nome, cols:['nome','valor','unidade','variacao','data','fonte','mostrar'], fields:[
+CRUD.cotacoes = {title:'Cotação', label:o=>o.nome, cols:['nome','auto','valor','unidade','data','mostrar'], fields:[
   {k:'nome', l:'Produto / indicador', t:'text', req:true, ph:'Ex.: Boi gordo'},
-  {k:'unidade', l:'Unidade', t:'text', req:true, ph:'Ex.: R$/@'},
-  {k:'valor', l:'Valor do dia', t:'number', h:'Atualize quando mudar'},
+  {k:'auto', l:'De onde vem o valor', t:'opt', wide:true, h:'Escolha um indicador para o valor vir sozinho; deixe em branco para digitar', opts:AUTO.map(a => [a[0], 'Automático: '+a[1]])},
+  {k:'unidade', l:'Unidade', t:'text', ph:'Ex.: R$/@', h:'No automático é preenchida sozinha'},
+  {k:'valor', l:'Valor do dia (só se digitado)', t:'number', h:'Atualize quando mudar'},
   {k:'variacao', l:'Variação (%)', t:'number', h:'Opcional, ex.: -1,2'},
   {k:'data', l:'Data do valor', t:'date'},
   {k:'fonte', l:'Fonte / praça', t:'text', ph:'Ex.: CEPEA, cooperativa, usina'},
   {k:'mostrar', l:'Mostrar na tela inicial', t:'bool', def:true}
-], before:d => { if(d.valor!=='' && d.valor!=null && !d.data) d.data = today(); }};
+], validar:d => !d.auto && !d.unidade ? 'Preencha: Unidade' : '',
+before:d => {
+  const a = AUTO.find(x => x[0]===d.auto);
+  if(a){ d.unidade = a[2]; d.fonte = d.fonte || a[1].split(' · ')[1]; d.valor = ''; d.variacao = ''; d.data = ''; }
+  else if(d.valor!=='' && d.valor!=null && !d.data) d.data = today();
+}};
 REFS_EXTRA.cotacoes = [];
 
 // ================= Faixa na tela inicial =================
 Object.assign(A, {
   mcFaz(id){ MC.fazTempo = id; salvarMC(); atualizarFaixa(); buscarTempo(); },
-  mcAtualizar(){ buscarDolar(true); buscarTempo(true); }
+  mcAtualizar(){ buscarDolar(true); buscarTempo(true); buscarAgro(true); }
 });
+const fmtCot = (v, un) => /^R\$/.test(un||'R$') ? 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:Math.abs(v)<10?4:2}) : Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const brlC = v => 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
 const varTxt = v => v==null || v==='' || isNaN(v) ? '' : '<span class="'+(+v>=0?'mc-sobe':'mc-desce')+'">'+(+v>=0?'▲ ':'▼ ')+Math.abs(+v).toLocaleString('pt-BR', {maximumFractionDigits:2})+'%</span>';
 function htmlFaixa(){
@@ -116,11 +160,21 @@ function htmlFaixa(){
   h += moeda('Dólar', d && d.usd) + moeda('Euro', d && d.eur);
   // Cotações
   cots.forEach(c => {
-    const tem = c.valor!=='' && c.valor!=null && !isNaN(c.valor);
-    h += '<a class="mc-card mc-cot" href="#p51101" onclick="event.preventDefault();A.pg(\'51101\')"><span class="mc-r">'+esc(c.nome)+'</span>'+(tem ? '<b class="mc-v">'+brlC(c.valor)+'</b>'+varTxt(c.variacao) : '<p class="mc-p">Toque e digite o valor</p>')+'<small class="mc-hora">'+esc(c.unidade)+(tem && c.data ? ' · '+dbr(c.data) : '')+'</small></a>';
+    let corpo, rodape = esc(c.unidade);
+    if(c.auto){
+      const it = MC.agro && (MC.agro.itens||[]).find(x => x.id===c.auto);
+      if(it){ corpo = '<b class="mc-v">'+fmtCot(it.valor, it.unidade)+'</b>'+varTxt(it.variacao); rodape = esc(it.unidade)+' · '+esc(it.periodo && /\s-\s/.test(it.periodo) ? 'semana '+it.periodo.replace(/\/\d{4}$/,'') : dbr(it.data).slice(0,5))+' · '+esc(it.fonte==='Cepea/Esalq'?'Cepea':it.fonte==='Yahoo Finanças'?'NY':it.fonte); }
+      else corpo = '<p class="mc-p">'+(podeBuscar()?(MC.agro&&MC.agro.erro?'Sem conexão agora.':'<span class="spin"></span>Buscando…'):'Aparece no app instalado.')+'</p>';
+    } else {
+      const tem = c.valor!=='' && c.valor!=null && !isNaN(c.valor);
+      corpo = tem ? '<b class="mc-v">'+fmtCot(c.valor, c.unidade)+'</b>'+varTxt(c.variacao) : '<p class="mc-p">Toque e digite o valor</p>';
+      if(tem && c.data) rodape += ' · '+dbr(c.data);
+    }
+    h += '<a class="mc-card mc-cot" href="#p51101" onclick="event.preventDefault();A.pg(\'51101\')"><span class="mc-r">'+esc(c.nome)+'</span>'+corpo+'<small class="mc-hora">'+rodape+'</small></a>';
   });
+  if(cots.some(c => c.auto)) h += '<small class="mc-fonte">Indicadores Cepea/Esalq: valor de referência, não é preço garantido de venda.'+(MC.agro&&MC.agro.em?' Buscado às '+horaCurta(MC.agro.em)+'.':'')+'</small>';
   return h + '</div></div>';
 }
 function atualizarFaixa(){ const e = document.getElementById('mcFaixa'); if(e) e.outerHTML = htmlFaixa(); }
-{ const _ini = vInicio; vInicio = function(){ const h = _ini(); setTimeout(() => { buscarDolar(); buscarTempo(); }, 50); return h.replace('<p class="homehint">', htmlFaixa()+'<p class="homehint">'); }; }
+{ const _ini = vInicio; vInicio = function(){ const h = _ini(); setTimeout(() => { buscarDolar(); buscarTempo(); buscarAgro(); }, 50); return h.replace('<p class="homehint">', htmlFaixa()+'<p class="homehint">'); }; }
 if(ui.route==='inicio') render();

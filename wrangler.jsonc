@@ -1,0 +1,10 @@
+// Cloudflare (Workers, plano grátis): o mesmo serviço entrega o app e as cotações.
+// O nome precisa ser igual ao do projeto no painel (meuiagro.<conta>.workers.dev).
+{
+  "name": "meuiagro",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  // arquivos do app; o que não for arquivo (ex.: /api/cotacoes) vai para o worker
+  "assets": { "directory": "./prototipo", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+}

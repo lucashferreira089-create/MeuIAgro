@@ -30,6 +30,9 @@ meuiagro/
 │   │   └── project/               Painel (web), Lançamento rápido e Assistente (celular)
 │   └── recomendacao-e-compras/    Canvas "MeuIAGRO – Recomendação e Onde Comprar" (29/11)
 │       └── project/               Apresentação, Sugestões, Financeiro, Compras e notas (celular + web)
+├── worker/
+│   └── index.js                   Serviço do Cloudflare: entrega o app e responde /api/cotacoes (indicadores Cepea/Esalq e açúcar NY)
+├── wrangler.jsonc                 Configuração do Cloudflare (nome meuiagro, pasta prototipo, worker/index.js)
 ├── supabase/
 │   └── schema.sql                 Tabelas, segurança (RLS) e funções do banco — colar no SQL Editor do Supabase
 └── docs/
@@ -52,6 +55,7 @@ O protótipo é um PWA: instalável no celular e funciona sem internet. Hospedag
 
 - Projeto Pages → conectar ao GitHub → repositório **MeuIAgro**, branch `main`
 - Framework: nenhum · comando de build: (vazio) · pasta de saída: `prototipo`
+- O `wrangler.jsonc` na raiz manda o Cloudflare usar `worker/index.js`: arquivos do app saem da pasta `prototipo` e o endereço `/api/cotacoes` busca os indicadores do CEPEA (guardados 1 hora). Tudo no plano grátis.
 - Cada envio para a `main` publica sozinho. Ao mudar arquivos do app, aumente `VERSAO` em `prototipo/sw.js`.
 
 No celular: Android/Chrome → botão **Instalar o app** no menu; iPhone/Safari → Compartilhar → **Adicionar à Tela de Início**.
@@ -94,7 +98,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.
 - **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
 - **Assistente "Ok, MeuIAgro"** (pág. 00001 e botão flutuante em todas as telas) — pedido por voz ou texto vira um painel (movimentações financeiras, contas a pagar/receber, vendas, fluxo de caixa, chuva, clima, plantio, estoque, compras, análises, resumo do dia); os números vêm do sistema e a IA só entende o pedido e responde perguntas livres. Painel pode ser salvo, ouvido e enviado no WhatsApp.
-- **Hoje no agro** (embaixo da tela inicial) — dólar e euro (AwesomeAPI), tempo agora e próximos 3 dias da fazenda escolhida (Open-Meteo, pela latitude e longitude do cadastro) e as cotações que a empresa acompanha (51101: ATR, boi, milho, soja…; valor do dia digitado pelo gestor, porque não há fonte grátis de cotação agro que o app possa chamar direto). Guarda os últimos valores para quando estiver sem internet; só busca no app instalado/site, não dentro do claude.ai.
+- **Hoje no agro** (embaixo da tela inicial) — dólar e euro (AwesomeAPI), tempo agora e próximos 3 dias da fazenda escolhida (Open-Meteo, pela latitude e longitude do cadastro) e as cotações que a empresa acompanha (51101). Boi, milho, soja, açúcar cristal, etanol e café vêm sozinhos dos indicadores Cepea/Esalq pelo serviço do app no Cloudflare (`/api/cotacoes`), e o açúcar de Nova York vem pela bolsa; o que não tem indicador (ATR, preço da praça, cooperativa) é digitado. Guarda os últimos valores para quando estiver sem internet; só busca no app instalado/site, não dentro do claude.ai.
 - Perfis: **Técnico de campo**, **Agrônomo responsável** e **Gestor / proprietário** (aprova compras).
 
 ### Desenhado, mas ainda não no protótipo

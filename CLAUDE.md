@@ -21,6 +21,7 @@ Leia o `README.md` primeiro: ele descreve o produto, a estrutura de pastas e a n
 - Dados de exemplo sempre nas fazendas da base (`fazendas.js`), nunca em "fazenda de batata" genérica. Código de talhão não repete dentro da fazenda; variedade não repete dentro do talhão.
 - Telas de apontamento de campo: data com atalhos Hoje/Ontem, talhão escolhido por cartões (não por lista), números grandes, botão de salvar preso no rodapé no celular.
 - App instalável: arquivo novo do app entra na lista `ARQUIVOS` de `prototipo/sw.js`, e toda publicação que muda arquivos aumenta `VERSAO` ali. O PWA só liga fora do claude.ai (`pwa.js`).
+- Sincronização (`sync.js`): todo array de objetos com `id` em `S` vira registros no Supabase; o resto vai como `_meta`. Dado que deve ficar só no aparelho entra em `SO_LOCAL` ou `CAMPOS_LOCAIS`. Mudanças no banco vão em `supabase/schema.sql` de forma que possa rodar de novo.
 - Estilos ficam todos em `index.html`; reaproveite as classes existentes (`.card`, `.btn`, `.btn.pri`, `.grid2`, `.badge`, `.note`, `.formgrid`…).
 - O protótipo também é publicado como artifact no claude.ai (link em `docs/origem.md`); ao atualizar lá, publicar a partir destes arquivos.
 

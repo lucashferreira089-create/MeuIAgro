@@ -18,6 +18,8 @@ meuiagro/
 │   ├── pwa.js, sw.js, manifest.webmanifest, icones/   App instalável (PWA) e funcionamento sem internet
 │   ├── _headers                   Cabeçalhos para o Cloudflare Pages
 │   ├── rh.js                      Cadastro de colaboradores e técnicos (WhatsApp para o assistente)
+│   ├── sync.js, supabase-config.js  Conta (pág. 00002) e sincronização com o Supabase
+│   ├── vendor/                    Biblioteca do Supabase (cópia local, funciona offline)
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
@@ -26,6 +28,8 @@ meuiagro/
 │   │   └── project/               Painel (web), Lançamento rápido e Assistente (celular)
 │   └── recomendacao-e-compras/    Canvas "MeuIAGRO – Recomendação e Onde Comprar" (29/11)
 │       └── project/               Apresentação, Sugestões, Financeiro, Compras e notas (celular + web)
+├── supabase/
+│   └── schema.sql                 Tabelas, segurança (RLS) e funções do banco — colar no SQL Editor do Supabase
 └── docs/
     └── origem.md                  De onde veio cada arquivo (links dos artifacts no claude.ai)
 ```
@@ -49,6 +53,15 @@ O protótipo é um PWA: instalável no celular e funciona sem internet. Hospedag
 - Cada envio para a `main` publica sozinho. Ao mudar arquivos do app, aumente `VERSAO` em `prototipo/sw.js`.
 
 No celular: Android/Chrome → botão **Instalar o app** no menu; iPhone/Safari → Compartilhar → **Adicionar à Tela de Início**.
+
+## Dados compartilhados (Supabase, grátis)
+
+1. Criar projeto em supabase.com (região São Paulo).
+2. SQL Editor → colar `supabase/schema.sql` → Run (pode rodar de novo sem perder dados).
+3. Project Settings → API: copiar a **Project URL** e a chave **anon public** para `prototipo/supabase-config.js`. Nunca usar a chave `service_role`.
+4. No app instalado: menu → **Conta** → criar conta → **Criar empresa** (dono) ou **Fui convidado** + código (técnicos).
+
+Cada registro do app vira uma linha em `registros`; mudanças sobem sozinhas e chegam ao vivo nos outros aparelhos; sem internet ficam pendentes e sobem depois. Mesmo registro mudado por duas pessoas: vale a última gravação.
 
 ## Organização do sistema (numeração de páginas)
 

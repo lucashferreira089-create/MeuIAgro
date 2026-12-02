@@ -15,6 +15,8 @@ meuiagro/
 │   ├── lavoura.js                 Módulo 11: apontamentos de plantio, qualidade e transporte
 │   ├── meteorologia.js            Pontos meteorológicos, lançamento e relatórios (dados no banco do artifact)
 │   ├── fazendas.js                Cadastros de fazendas e talhões e a base de 10 fazendas de exemplo
+│   ├── pwa.js, sw.js, manifest.webmanifest, icones/   App instalável (PWA) e funcionamento sem internet
+│   ├── _headers                   Cabeçalhos para o Cloudflare Pages
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
 │   └── logo.jpg, bg.jpg, fields.jpg
@@ -36,6 +38,16 @@ cd prototipo && python3 -m http.server 8000
 ```
 
 Depois acesse http://localhost:8000. Os dados ficam no `localStorage` do navegador.
+
+## Publicar como aplicativo (grátis)
+
+O protótipo é um PWA: instalável no celular e funciona sem internet. Hospedagem no **Cloudflare Pages**, ligado a este repositório:
+
+- Projeto Pages → conectar ao GitHub → repositório **MeuIAgro**, branch `main`
+- Framework: nenhum · comando de build: (vazio) · pasta de saída: `prototipo`
+- Cada envio para a `main` publica sozinho. Ao mudar arquivos do app, aumente `VERSAO` em `prototipo/sw.js`.
+
+No celular: Android/Chrome → botão **Instalar o app** no menu; iPhone/Safari → Compartilhar → **Adicionar à Tela de Início**.
 
 ## Organização do sistema (numeração de páginas)
 

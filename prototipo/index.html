@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#022C13">
 <title>MeuIAGRO — Protótipo: Análise de Lavoura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -472,6 +473,14 @@ main{padding-bottom:96px}
 main.home{padding-bottom:0}
 body:has(.acao-fixa) .ia-fab{bottom:92px}
 @media (min-width:901px){body:has(.acao-fixa) .ia-fab{bottom:18px}}
+
+/* ---- Aplicativo instalável ---- */
+.instalar{margin:14px 10px 0;display:flex;flex-direction:column;gap:8px}
+.instalar .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.instalar p{margin:0;font-size:13px;color:#2B4A22;line-height:1.4}
+.sem-rede{position:sticky;top:0;z-index:60;background:#6A5317;color:#fff;font-size:14px;font-weight:600;text-align:center;padding:8px 12px}
+.sem-rede[hidden]{display:none}
+@media (display-mode: standalone){.top{padding-top:max(8px, env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -506,5 +515,6 @@ body:has(.acao-fixa) .ia-fab{bottom:92px}
 <script src="meteorologia.js"></script>
 <script src="fazendas.js"></script>
 <script src="assistente.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

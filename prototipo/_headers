@@ -1,0 +1,8 @@
+# Cloudflare Pages: o service worker e o manifesto nunca ficam presos em cache,
+# para o app pegar a versão nova assim que ela é publicada.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff

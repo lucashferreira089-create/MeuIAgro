@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ordens de compra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1120px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="background: #FFFFFF; border-bottom: 1px solid #E4E2D8; padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 6px">
+      <a href="Fin-Resumo.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div style="font-weight: 600; font-size: 17px">Compras</div>
+    </div>
+    <div style="display: flex; gap: 8px; overflow-x: auto; padding: 0 8px">
+      <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #1F5130; color: #FFFFFF; font: 600 13px Inter, sans-serif; white-space: nowrap">Todas</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20; white-space: nowrap">Aguardando nota</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20; white-space: nowrap">Imediatas</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20; white-space: nowrap">Recebidas</button>
+    </div>
+  </div>
+
+  <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="OC-Nova.dc.html" style="height: 52px; border-radius: 14px; background: #1F5130; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px">+ Ordem de compra</a>
+      <a href="NF-Entrada.dc.html" style="height: 52px; border-radius: 14px; background: #FFFFFF; border: 1px solid #D5D2C5; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px">Lançar nota</a>
+    </div>
+
+    <a href="OC-Aprovacao.dc.html" style="background: #EDE7F6; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #4A2C82; line-height: 1.45; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+      <span><b>2 itens para aprovar</b> · 1 ordem nova e 1 compra imediata para confirmar</span><span style="font-weight: 600; flex-shrink: 0">Ver ›</span>
+    </a>
+    <div style="background: #FCEBD0; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #6B3A00; line-height: 1.45">
+      <b>1 compra imediata sem nota.</b> Peças do trator foram compradas na urgência — vincule a nota quando ela chegar.
+    </div>
+
+    <sc-for list="{{orders}}" as="o" hint-placeholder-count="5">
+      <a href="{{o.href}}" style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; color: #1D2A20">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+          <span style="font-size: 13px; color: #5C6B5F">{{o.num}} · {{o.date}}</span>
+          <div style="display: flex; gap: 6px">
+            <sc-if value="{{o.urgent}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #FCEBD0; color: #8A4B00">Imediata</span>
+            </sc-if>
+            <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: {{o.bg}}; color: {{o.fg}}">{{o.status}}</span>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 10px">
+          <div style="min-width: 0">
+            <div style="font-size: 15px; font-weight: 600">{{o.title}}</div>
+            <div style="font-size: 13px; color: #5C6B5F">{{o.supplier}}</div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0">
+            <div style="font-size: 15px; font-weight: 700">{{o.value}}</div>
+            <div style="font-size: 12px; color: #5C6B5F">{{o.terms}}</div>
+          </div>
+        </div>
+        <sc-if value="{{o.hasNf}}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 12px; color: #1F6B3A; border-top: 1px solid #EEEBDF; padding-top: 8px">Nota vinculada: {{o.nf}}</div>
+        </sc-if>
+      </a>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const wait = { bg: '#E3ECF7', fg: '#1E4A7A' };
+    const done = { bg: '#E2EFE2', fg: '#1F6B3A' };
+    return {
+      orders: [
+        { num: 'OC 0055', date: '29 nov', title: 'Bebedouros · 4 un', supplier: 'Agropecuária', value: 'R$ 2.680,00', terms: '30/60', status: 'Aguardando aprovação', bg: '#EDE7F6', fg: '#4A2C82', urgent: false, hasNf: false, nf: '', href: 'OC-Aprovacao.dc.html' },
+        { num: 'OC 0054', date: '27 nov', title: 'Arame liso 1.000 m', supplier: 'Casa do Produtor', value: 'R$ 1.890,00', terms: '30 dias', status: 'Aguardando nota', ...wait, urgent: false, hasNf: false, nf: '', href: 'NF-Entrada.dc.html' },
+        { num: 'OC 0053', date: '25 nov', title: 'Semente de milho · 8 sacos', supplier: 'Agro Insumos', value: 'R$ 6.400,00', terms: '30/60/90', status: 'Aguardando nota', ...wait, urgent: false, hasNf: false, nf: '', href: 'NF-Entrada.dc.html' },
+        { num: 'OC 0047', date: '18 nov', title: 'Peças do trator', supplier: 'Oficina', value: 'R$ 2.940,00', terms: '3x Pix', status: 'Sem nota', bg: '#FBE4DC', fg: '#7A2410', urgent: true, hasNf: false, nf: '', href: 'NF-Entrada.dc.html' },
+        { num: 'OC 0051', date: '20 nov', title: 'Ração engorda · 20 sacos', supplier: 'Casa do Produtor', value: 'R$ 4.300,00', terms: '30/60', status: 'Recebida', ...done, urgent: false, hasNf: true, nf: 'NF 7810', href: 'Fin-Nota.dc.html' },
+        { num: 'OC 0042', date: '10 set', title: 'Adubo NPK 20-05-20 · 60 sacos', supplier: 'Agro Insumos', value: 'R$ 3.720,00', terms: '30/60/90', status: 'Recebida', ...done, urgent: false, hasNf: true, nf: 'NF 4521', href: 'Fin-Nota.dc.html' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

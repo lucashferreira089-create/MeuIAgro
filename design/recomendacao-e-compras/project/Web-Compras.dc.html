@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ordens de compra (web)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 220px; max-width: 100%; background: #1F5130; color: #F5F4EE; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 800; padding: 0 8px">MeuIAGRO</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Web-Inicio.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Início</a>
+      <a href="Web-Compras.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #FFFFFF; font-weight: 600">Compras</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Estoque</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Máquinas</a>
+      <a href="Web-Financeiro.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Financeiro</a>
+    </nav>
+    <div style="margin-top: auto; font-size: 13px; color: #C9DBC9; padding: 0 8px">Sítio Boa Vista</div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-size: 32px; font-weight: 800">Ordens de compra</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <a href="Web-NF-Entrada.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #D5D2C5; font-weight: 600; font-size: 15px">Lançar nota</a>
+        <a href="OC-Nova.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 12px; background: #FFF7EA; border: 1px solid #E2C48F; color: #6B3A00; font-weight: 600; font-size: 15px">+ Compra imediata</a>
+        <a href="OC-Nova.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 12px; background: #1F5130; color: #FFFFFF; font-weight: 600; font-size: 15px">+ Ordem de compra</a>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <a href="OC-Aprovacao.dc.html" style="flex: 1 1 200px; background: #EDE7F6; border-radius: 14px; padding: 14px 16px; color: #4A2C82"><div style="font-size: 13px">Aguardando aprovação</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">2 · R$ 5.620</div></a>
+      <div style="flex: 1 1 200px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; color: #5C6B5F">Aguardando nota</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">2 · R$ 8.290</div></div>
+      <div style="flex: 1 1 200px; background: #FCEBD0; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; color: #6B3A00">Imediatas sem nota</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700; color: #6B3A00">1 · R$ 2.940</div></div>
+      <div style="flex: 1 1 200px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; color: #5C6B5F">Recebidas em novembro</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">1 · R$ 4.300</div></div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; overflow-x: auto">
+      <div style="min-width: 900px">
+        <div style="display: grid; grid-template-columns: 90px 80px 2fr 1.4fr 120px 100px 100px 140px 90px; gap: 12px; padding: 14px 20px; font-size: 12px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #EEEBDF">
+          <span>Ordem</span><span>Data</span><span>Itens</span><span>Fornecedor</span><span style="text-align: right">Valor</span><span>Pagamento</span><span>Tipo</span><span>Situação</span><span>Nota</span>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 90px 80px 2fr 1.4fr 120px 100px 100px 140px 90px; gap: 12px; padding: 13px 20px; align-items: center; font-size: 14px; border-bottom: 1px solid #EEEBDF">
+            <span style="font-weight: 600">{{r.num}}</span>
+            <span style="color: #5C6B5F">{{r.date}}</span>
+            <span>{{r.title}}</span>
+            <span style="color: #5C6B5F">{{r.supplier}}</span>
+            <span style="text-align: right; font-weight: 600">{{r.value}}</span>
+            <span style="color: #5C6B5F">{{r.terms}}</span>
+            <span style="color: {{r.typeColor}}; font-weight: {{r.typeWeight}}">{{r.type}}</span>
+            <span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}">{{r.status}}</span></span>
+            <a href="{{r.href}}" style="font-size: 13px; font-weight: 600">{{r.nf}}</a>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const wait = { bg: '#E3ECF7', fg: '#1E4A7A' };
+    const done = { bg: '#E2EFE2', fg: '#1F6B3A' };
+    const normal = { type: 'Normal', typeColor: '#5C6B5F', typeWeight: '400' };
+    return {
+      rows: [
+        { num: 'OC 0055', date: '29/11', title: 'Bebedouros · 4 un', supplier: 'Agropecuária', value: 'R$ 2.680,00', terms: '30/60', ...normal, status: 'Aguard. aprovação', bg: '#EDE7F6', fg: '#4A2C82', nf: 'Aprovar', href: 'OC-Aprovacao.dc.html' },
+        { num: 'OC 0054', date: '27/11', title: 'Arame liso 1.000 m', supplier: 'Casa do Produtor', value: 'R$ 1.890,00', terms: '30 dias', ...normal, status: 'Aguardando nota', ...wait, nf: 'Lançar', href: 'Web-NF-Entrada.dc.html' },
+        { num: 'OC 0053', date: '25/11', title: 'Semente de milho · 8 sacos', supplier: 'Agro Insumos', value: 'R$ 6.400,00', terms: '30/60/90', ...normal, status: 'Aguardando nota', ...wait, nf: 'Lançar', href: 'Web-NF-Entrada.dc.html' },
+        { num: 'OC 0051', date: '20/11', title: 'Ração engorda · 20 sacos', supplier: 'Casa do Produtor', value: 'R$ 4.300,00', terms: '30/60', ...normal, status: 'Recebida', ...done, nf: 'NF 7810', href: 'Web-Contas.dc.html' },
+        { num: 'OC 0047', date: '18/11', title: 'Peças do trator (correia, rolamento)', supplier: 'Oficina', value: 'R$ 2.940,00', terms: '3x Pix', type: 'Imediata', typeColor: '#8A4B00', typeWeight: '600', status: 'Sem nota · confirmar', bg: '#FBE4DC', fg: '#7A2410', nf: 'Vincular', href: 'Web-NF-Entrada.dc.html' },
+        { num: 'OC 0042', date: '10/09', title: 'Adubo NPK 20-05-20 · 60 sacos', supplier: 'Agro Insumos', value: 'R$ 3.720,00', terms: '30/60/90', ...normal, status: 'Recebida', ...done, nf: 'NF 4521', href: 'Web-Contas.dc.html' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MeuIAGRO — Painel da propriedade</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5EF}
+a{color:#1F4D2B}a:hover{color:#163A20}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F6F5EF; font-family: Inter, system-ui, sans-serif; color: #1A1F16">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px; background: #FFFFFF; border-bottom: 1px solid #E3E1D6">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 36px; height: 36px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V10"></path><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"></path><path d="M12 16c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"></path></svg>
+      </div>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em">MeuIAGRO</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <label for="prop" style="font-size: 13px; color: #555B50">Propriedade</label>
+      <select id="prop" style="height: 44px; padding: 0 12px; border: 1px solid #D5D2C4; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 15px">
+        <option>[NOME DA FAZENDA]</option>
+      </select>
+      <label for="safra" style="font-size: 13px; color: #555B50">Safra</label>
+      <select id="safra" style="height: 44px; padding: 0 12px; border: 1px solid #D5D2C4; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 15px">
+        <option>2026/27</option>
+      </select>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 0">
+    <nav aria-label="Módulos" style="flex: 1 1 220px; max-width: 260px; padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; background: #E4EDE3; color: #1F4D2B; font-weight: 600; text-decoration: none">Painel</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Minha propriedade</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Planejamento</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Operações no campo</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Compras e estoque</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Dinheiro (financeiro)</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Máquinas e serviços</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Vendas</a>
+      <a href="#" style="display: block; padding: 12px 14px; border-radius: 10px; color: #3A4035; text-decoration: none">Custos e resultados</a>
+      <a href="#" style="display: block; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E3E1D6; color: #1F4D2B; font-weight: 600; text-decoration: none">Perguntar ao assistente</a>
+    </nav>
+
+    <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; max-width: 1180px">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div>
+          <p style="margin: 0 0 4px; font-size: 14px; color: #555B50">Bom dia! Esta é a sua safra até agora.</p>
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; letter-spacing: -0.02em">Como está a propriedade</h1>
+        </div>
+        <span style="font-size: 12px; color: #6A5317; background: #F6E9C8; padding: 6px 10px; border-radius: 999px">Números fictícios, só para ilustrar</span>
+      </div>
+
+      <section aria-label="Lançar rápido" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <button type="button" style="min-height: 56px; border: none; border-radius: 12px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">+ Lançar gasto</button>
+        <button type="button" style="min-height: 56px; border: 1px solid #D5D2C4; border-radius: 12px; background: #FFFFFF; color: #1A1F16; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Registrar aplicação</button>
+        <button type="button" style="min-height: 56px; border: 1px solid #D5D2C4; border-radius: 12px; background: #FFFFFF; color: #1A1F16; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Registrar colheita</button>
+        <button type="button" style="min-height: 56px; border: 1px solid #D5D2C4; border-radius: 12px; background: #FFFFFF; color: #1A1F16; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Nova venda</button>
+      </section>
+
+      <section aria-label="Resumo" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #E3E1D6; border-radius: 16px; padding: 20px">
+          <p style="margin: 0 0 8px; font-size: 13px; color: #555B50">Área plantada</p>
+          <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">320 ha</p>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1D6; border-radius: 16px; padding: 20px">
+          <p style="margin: 0 0 8px; font-size: 13px; color: #555B50">Quanto já gastei</p>
+          <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">R$ 1,28 mi</p>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #E3E1D6; border-radius: 16px; padding: 20px">
+          <p style="margin: 0 0 8px; font-size: 13px; color: #555B50">Quanto espero receber</p>
+          <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">R$ 1,65 mi</p>
+        </div>
+        <div style="background: #1F4D2B; border-radius: 16px; padding: 20px; color: #FFFFFF">
+          <p style="margin: 0 0 8px; font-size: 13px; color: #CFE0CC">Quanto deve sobrar</p>
+          <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">R$ 370 mil</p>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section style="flex: 3 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E1D6; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+          <div>
+            <h2 style="margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Resultado por hectare, por cultura</h2>
+            <p style="margin: 0; font-size: 14px; color: #555B50">Qual cultura está trazendo o melhor resultado por hectare?</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="font-weight: 600">Batata</span><span style="font-weight: 600">R$ 8.200/ha</span></div>
+            <div style="height: 14px; background: #EEECE3; border-radius: 999px"><div style="width: 100%; height: 14px; background: {{accent}}; border-radius: 999px"></div></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="font-weight: 600">Cana</span><span style="font-weight: 600">R$ 6.450/ha</span></div>
+            <div style="height: 14px; background: #EEECE3; border-radius: 999px"><div style="width: 79%; height: 14px; background: {{accent}}; border-radius: 999px"></div></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 15px"><span style="font-weight: 600">Amendoim</span><span style="font-weight: 600">R$ 5.980/ha</span></div>
+            <div style="height: 14px; background: #EEECE3; border-radius: 999px"><div style="width: 73%; height: 14px; background: {{accent}}; border-radius: 999px"></div></div>
+          </div>
+          <a href="#" style="font-size: 14px; font-weight: 600">Ver custos de cada talhão →</a>
+        </section>
+
+        <section style="flex: 2 1 300px; min-width: 0; background: #FBF4E4; border: 1px solid #EBD9AE; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Pergunte ao MeuIAGRO</h2>
+          <p style="margin: 0; font-size: 14px; color: #5A4A20">Escreva do seu jeito. A resposta vem dos lançamentos que você registrou.</p>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <button type="button" style="text-align: left; min-height: 44px; padding: 10px 14px; border: 1px solid #E2CD98; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1F16; cursor: pointer">Quanto estou gastando por hectare na batata?</button>
+            <button type="button" style="text-align: left; min-height: 44px; padding: 10px 14px; border: 1px solid #E2CD98; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1F16; cursor: pointer">Compare esta safra com a anterior</button>
+            <button type="button" style="text-align: left; min-height: 44px; padding: 10px 14px; border: 1px solid #E2CD98; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1F16; cursor: pointer">Tem algum gasto fora do normal?</button>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <label for="pergunta" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Sua pergunta</label>
+            <input id="pergunta" type="text" placeholder="Digite sua pergunta…" style="flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #D5D2C4; border-radius: 10px; font: inherit; font-size: 14px">
+            <button type="button" style="height: 44px; padding: 0 16px; border: none; border-radius: 10px; background: #1A1F16; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Perguntar</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F6B3A","options":["#2F6B3A","#1F5F8B","#8A5A12"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#2F6B3A' };
+  }
+}
+</script>
+</body>
+</html>

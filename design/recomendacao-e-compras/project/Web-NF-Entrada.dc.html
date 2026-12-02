@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Entrada da nota e conferência (web)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 220px; max-width: 100%; background: #1F5130; color: #F5F4EE; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 800; padding: 0 8px">MeuIAGRO</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Web-Inicio.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Início</a>
+      <a href="Web-Compras.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #FFFFFF; font-weight: 600">Compras</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Estoque</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Máquinas</a>
+      <a href="Web-Financeiro.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Financeiro</a>
+    </nav>
+    <div style="margin-top: auto; font-size: 13px; color: #C9DBC9; padding: 0 8px">Sítio Boa Vista</div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="font-size: 14px; color: #5C6B5F"><a href="Web-Compras.dc.html">Compras</a> › Lançar nota</div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-size: 32px; font-weight: 800">Lançar nota fiscal</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="height: 44px; padding: 0 16px; border: 2px solid #1F5130; border-radius: 12px; background: #EEF3EC; font: 600 14px Inter, sans-serif; color: #1F5130">Importar XML</button>
+        <button style="height: 44px; padding: 0 16px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20">Chave de acesso</button>
+        <button style="height: 44px; padding: 0 16px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20">Digitar</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <section style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">1 · Nota</span>
+          <span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #E2EFE2; color: #1F6B3A">Lida do XML</span>
+        </div>
+        <div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">NF 2215 · série 1</div>
+        <div style="display: flex; flex-direction: column; font-size: 14px">
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #EEEBDF"><span style="color: #5C6B5F">Fornecedor</span><span>Casa do Produtor</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #EEEBDF"><span style="color: #5C6B5F">Emissão</span><span>27/11/2026</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #EEEBDF"><span style="color: #5C6B5F">Item</span><span>Arame liso 1.000 m</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0"><span style="color: #5C6B5F">Valor total</span><span style="font-weight: 700">R$ 1.950,00</span></div>
+        </div>
+        <div style="font-size: 12px; color: #5C6B5F; word-break: break-all">Chave: 3526 1112 3456 7800 0190 5500 1000 0022 1510 0002 2150</div>
+      </section>
+
+      <section style="flex: 1.3 1 320px; min-width: 0; background: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">2 · Conferência com a ordem</span>
+          <a href="Web-Compras.dc.html" style="font-size: 13px; font-weight: 600">Trocar ordem</a>
+        </div>
+        <div style="font-size: 16px; font-weight: 600">OC 0054 · Arame liso 1.000 m</div>
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 70px; gap: 8px; font-size: 12px; font-weight: 600; color: #5C6B5F; padding-bottom: 6px; border-bottom: 1px solid #EEEBDF">
+          <span>Campo</span><span style="text-align: right">Ordem</span><span style="text-align: right">Nota</span><span style="text-align: right">Status</span>
+        </div>
+        <sc-for list="{{checks}}" as="c" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 70px; gap: 8px; font-size: 14px; align-items: center; padding: 4px 0; background: {{c.rowBg}}; border-radius: 8px">
+            <span style="padding-left: 4px">{{c.label}}</span><span style="text-align: right">{{c.oc}}</span><span style="text-align: right; font-weight: {{c.weight}}">{{c.nf}}</span>
+            <span style="text-align: right; font-size: 12px; font-weight: 600; color: {{c.color}}; padding-right: 4px">{{c.status}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+          <div style="background: #FBE4DC; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+            <div style="font-size: 14px; color: #7A2410"><b>Preço diferente da ordem:</b> R$ 1,95/m na nota contra R$ 1,89/m combinado. Diferença de <b>R$ 60,00</b>.</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <button onClick="{{accept}}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #7A2410; color: #FFFFFF; font: 600 14px Inter, sans-serif">Aceitar diferença</button>
+              <button style="height: 44px; padding: 0 14px; border: 1px solid #E9A08A; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #7A2410">Falar com o fornecedor</button>
+              <button style="height: 44px; padding: 0 14px; border: 1px solid #E9A08A; border-radius: 10px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #7A2410">Recusar nota</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{accepted}}" hint-placeholder-val="{{ false }}">
+          <div style="background: #E2EFE2; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #1F6B3A"><b>Diferença aceita.</b> Fica registrada na ordem de compra para consulta.</div>
+        </sc-if>
+      </section>
+
+      <section style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">3 · Parcelas e confirmação</span>
+        <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #EEEBDF; font-size: 14px"><span>1/1 · vence 27/12</span><span style="font-weight: 600">R$ 1.950,00</span></div>
+        <div style="font-size: 12px; color: #5C6B5F">Vencimento lido das duplicatas do XML.</div>
+        <div style="background: #EEF3EC; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #2E3B31; line-height: 1.55">• parcela entra em Contas a pagar<br>• 1.000 m de arame entram no estoque<br>• OC 0054 fica como Recebida</div>
+        <sc-if value="{{accepted}}" hint-placeholder-val="{{ false }}">
+          <a href="Web-Contas.dc.html" style="display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 12px; background: #1F5130; color: #FFFFFF; font-weight: 600; font-size: 16px">Confirmar entrada</a>
+        </sc-if>
+        <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+          <button disabled style="height: 50px; border: 0; border-radius: 12px; background: #DAD7CC; color: #4A564C; font: 600 15px Inter, sans-serif">Resolva a divergência para confirmar</button>
+        </sc-if>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { accepted: false }; }
+  renderVals() {
+    const a = this.state.accepted;
+    const ok = { status: 'Confere', color: '#1F6B3A', rowBg: 'transparent', weight: '400' };
+    return {
+      accepted: a, pending: !a,
+      accept: () => this.setState({ accepted: true }),
+      checks: [
+        { label: 'Fornecedor', oc: 'Casa do Produtor', nf: 'Casa do Produtor', ...ok },
+        { label: 'Quantidade', oc: '1.000 m', nf: '1.000 m', ...ok },
+        { label: 'Preço unit.', oc: 'R$ 1,89', nf: 'R$ 1,95', status: a ? 'Aceito' : 'Diverge', color: a ? '#1F6B3A' : '#7A2410', rowBg: a ? 'transparent' : '#FFF1EC', weight: '700' },
+        { label: 'Total', oc: 'R$ 1.890,00', nf: 'R$ 1.950,00', status: a ? 'Aceito' : 'Diverge', color: a ? '#1F6B3A' : '#7A2410', rowBg: a ? 'transparent' : '#FFF1EC', weight: '700' },
+        { label: 'Pagamento', oc: '30 dias', nf: '1 parcela', ...ok }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

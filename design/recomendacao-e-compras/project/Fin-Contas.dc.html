@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contas a pagar e a receber</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1060px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="background: #FFFFFF; border-bottom: 1px solid #E4E2D8; padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 6px">
+      <a href="Fin-Resumo.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div style="font-weight: 600; font-size: 17px">Contas</div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #EEEBDF; border-radius: 12px; padding: 4px; margin: 0 8px">
+      <sc-if value="{{isPagar}}" hint-placeholder-val="{{ true }}">
+        <button style="height: 40px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #A3470A; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">A pagar</button>
+        <button onClick="{{showReceber}}" style="height: 40px; border: 0; border-radius: 9px; background: transparent; font: 500 14px Inter, sans-serif; color: #5C6B5F">A receber</button>
+      </sc-if>
+      <sc-if value="{{isReceber}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{showPagar}}" style="height: 40px; border: 0; border-radius: 9px; background: transparent; font: 500 14px Inter, sans-serif; color: #5C6B5F">A pagar</button>
+        <button style="height: 40px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1F6B3A; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">A receber</button>
+      </sc-if>
+    </div>
+    <div style="display: flex; gap: 8px; overflow-x: auto; padding: 0 8px">
+      <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #1F5130; color: #FFFFFF; font: 600 13px Inter, sans-serif; white-space: nowrap">Todas</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20; white-space: nowrap">Vencidas</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20; white-space: nowrap">Esta semana</button>
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20; white-space: nowrap">Este mês</button>
+    </div>
+  </div>
+
+  <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 14px; color: #5C6B5F">{{totalLabel}}</span>
+      <span style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">{{total}}</span>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">
+          <span>{{g.label}}</span><span>{{g.sum}}</span>
+        </div>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="2">
+          <a href="Fin-Nota.dc.html" style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; gap: 10px; color: #1D2A20">
+            <div style="min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <div style="font-size: 15px; font-weight: 600">{{it.name}}</div>
+              <div style="font-size: 13px; color: #5C6B5F">{{it.sub}}</div>
+              <span style="align-self: flex-start; margin-top: 2px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: {{it.bg}}; color: {{it.fg}}">{{it.status}}</span>
+            </div>
+            <div style="text-align: right; flex-shrink: 0">
+              <div style="font-size: 15px; font-weight: 700">{{it.value}}</div>
+              <div style="font-size: 12px; color: #5C6B5F">{{it.date}}</div>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+
+    <a href="NF-Entrada.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 14px; background: #1F5130; color: #FFFFFF; font-weight: 600; font-size: 16px">+ {{newLabel}}</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'pagar' }; }
+  renderVals() {
+    const late = { bg: '#FBE4DC', fg: '#7A2410' };
+    const open = { bg: '#EEEBDF', fg: '#4A564C' };
+    const pagar = [
+      { label: 'Vencidas', sum: 'R$ 1.240,00', items: [
+        { name: 'Adubo NPK · Agro Insumos', sub: 'NF 4521 · parcela 2/3 · boleto', value: 'R$ 1.240,00', date: '15 nov', status: 'Vencida há 14 dias', ...late }
+      ]},
+      { label: 'Esta semana', sum: 'R$ 5.610,00', items: [
+        { name: 'Ração engorda · Casa do Produtor', sub: 'NF 7810 · parcela 1/2 · boleto', value: 'R$ 2.150,00', date: 'qua, 2 dez', status: 'Vence em 3 dias', ...open },
+        { name: 'Peças do trator · Oficina', sub: 'NF 330 · parcela 2/3 · Pix', value: 'R$ 980,00', date: 'sex, 4 dez', status: 'Vence em 5 dias', ...open },
+        { name: 'Vacinas · Agropecuária', sub: 'NF 1188 · parcela única · Pix', value: 'R$ 2.480,00', date: 'sáb, 5 dez', status: 'Vence em 6 dias', ...open }
+      ]},
+      { label: 'Próximas', sum: 'R$ 3.390,00', items: [
+        { name: 'Adubo NPK · Agro Insumos', sub: 'NF 4521 · parcela 3/3 · boleto', value: 'R$ 1.240,00', date: '15 dez', status: 'Em aberto', ...open },
+        { name: 'Ração engorda · Casa do Produtor', sub: 'NF 7810 · parcela 2/2 · boleto', value: 'R$ 2.150,00', date: '2 jan', status: 'Em aberto', ...open }
+      ]}
+    ];
+    const receber = [
+      { label: 'Esta semana', sum: 'R$ 9.200,00', items: [
+        { name: 'Venda de bezerros · Frigorífico', sub: 'Parcela 1/2 · transferência', value: 'R$ 7.400,00', date: 'qui, 3 dez', status: 'Vence em 4 dias', ...open },
+        { name: 'Leite · Laticínio', sub: 'Quinzena 16–30 nov', value: 'R$ 1.800,00', date: 'sáb, 5 dez', status: 'Vence em 6 dias', ...open }
+      ]},
+      { label: 'Próximas', sum: 'R$ 9.200,00', items: [
+        { name: 'Venda de bezerros · Frigorífico', sub: 'Parcela 2/2 · transferência', value: 'R$ 7.400,00', date: '3 jan', status: 'Em aberto', ...open },
+        { name: 'Leite · Laticínio', sub: 'Quinzena 1–15 dez', value: 'R$ 1.800,00', date: '20 dez', status: 'Em aberto', ...open }
+      ]}
+    ];
+    const isPagar = this.state.tab === 'pagar';
+    return {
+      isPagar, isReceber: !isPagar,
+      showPagar: () => this.setState({ tab: 'pagar' }),
+      showReceber: () => this.setState({ tab: 'receber' }),
+      groups: isPagar ? pagar : receber,
+      totalLabel: isPagar ? 'Total a pagar em aberto' : 'Total a receber em aberto',
+      total: isPagar ? 'R$ 10.240,00' : 'R$ 18.400,00',
+      newLabel: isPagar ? 'Lançar nota a pagar' : 'Lançar conta a receber'
+    };
+  }
+}
+</script>
+</body>
+</html>

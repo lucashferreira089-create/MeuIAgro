@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Onde comprar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1240px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="height: 60px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border-bottom: 1px solid #E4E2D8">
+    <a href="Recomendacao.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="display: flex; flex-direction: column">
+      <div style="font-weight: 600; font-size: 16px">Onde comprar</div>
+      <div style="font-size: 12px; color: #5C6B5F">Ração engorda bovina 40 kg · 10 sacos</div>
+    </div>
+  </div>
+
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 22px">
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 18px; font-weight: 700">Perto de você</h2>
+      </div>
+      <div style="font-size: 13px; color: #5C6B5F">Agropecuárias da região. Retire hoje e tire dúvidas com o balconista.</div>
+      <sc-for list="{{stores}}" as="s" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+            <div>
+              <div style="font-weight: 600; font-size: 15px">{{s.name}}</div>
+              <div style="font-size: 13px; color: #5C6B5F">{{s.info}}</div>
+            </div>
+            <sc-if value="{{s.partner}}" hint-placeholder-val="{{ true }}">
+              <span style="background: #E2EFE2; color: #1F5130; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 999px; white-space: nowrap">Parceira</span>
+            </sc-if>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <a href="#" style="height: 44px; border-radius: 10px; background: #EEF3EC; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">WhatsApp</a>
+            <a href="#" style="height: 44px; border-radius: 10px; background: #EEF3EC; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">Ligar</a>
+            <a href="#" style="height: 44px; border-radius: 10px; background: #EEF3EC; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">Rota</a>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F5130" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 18px; font-weight: 700">Receber em casa</h2>
+      </div>
+      <div style="font-size: 13px; color: #5C6B5F">Ofertas no Mercado Livre com entrega na sua região.</div>
+      <sc-for list="{{offers}}" as="o" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: center">
+          <div style="width: 60px; height: 60px; border-radius: 12px; background: #EEEBDF; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #5C6B5F">foto</div>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <div style="font-weight: 600; font-size: 14px">{{o.title}}</div>
+            <div style="font-family: Archivo, sans-serif; font-size: 17px; font-weight: 700">{{o.price}}</div>
+            <div style="font-size: 12px; color: #2F6B3F">{{o.ship}}</div>
+          </div>
+          <a href="#" aria-label="Abrir oferta no Mercado Livre" style="width: 44px; height: 44px; border-radius: 10px; background: #1F5130; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>
+          </a>
+        </div>
+      </sc-for>
+      <div style="display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: #5C6B5F; line-height: 1.45; padding: 0 4px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>O MeuIAGRO pode receber uma comissão quando você compra por estes links. O preço para você é o mesmo.</span>
+      </div>
+    </section>
+
+    <div style="background: #1F5130; color: #F5F4EE; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-weight: 600; font-size: 15px">Comprou?</div>
+      <div style="font-size: 14px; color: #C9DBC9; line-height: 1.45">Lance a entrada e o estoque se atualiza sozinho. O alerta some.</div>
+      <button style="height: 46px; border: 0; border-radius: 12px; background: #F5F4EE; color: #1F5130; font: 600 15px Inter, sans-serif">Lançar entrada no estoque</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      stores: [
+        { name: 'Agropecuária [nome]', info: '[x] km · aberta até 18h', partner: true },
+        { name: 'Casa do Produtor [nome]', info: '[x] km · aberta até 17h', partner: true },
+        { name: 'Cooperativa [nome]', info: '[x] km · fecha domingo', partner: false }
+      ],
+      offers: [
+        { title: 'Ração engorda bovina 40 kg', price: 'R$ [preço]/saco', ship: 'Chega em [x] dias · frete [valor]' },
+        { title: 'Ração engorda 40 kg — kit 10', price: 'R$ [preço]', ship: 'Chega em [x] dias · frete grátis' },
+        { title: 'Ração engorda 30 kg', price: 'R$ [preço]/saco', ship: 'Chega em [x] dias · frete [valor]' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

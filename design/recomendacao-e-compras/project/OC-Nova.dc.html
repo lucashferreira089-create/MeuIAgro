@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nova ordem de compra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+input,textarea{font:15px Inter,sans-serif;color:#1D2A20}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1180px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="height: 60px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border-bottom: 1px solid #E4E2D8">
+    <a href="OC-Lista.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-weight: 600; font-size: 17px">Nova ordem de compra</div>
+  </div>
+
+  <div style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 600; color: #5C6B5F">Tipo de compra</div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-if value="{{isNormal}}" hint-placeholder-val="{{ true }}">
+          <button style="min-height: 64px; padding: 10px; border: 2px solid #1F5130; border-radius: 14px; background: #FFFFFF; text-align: left; font: 600 15px Inter, sans-serif; color: #1D2A20">Normal<br><span style="font-size: 12px; font-weight: 400; color: #5C6B5F">Planejada, aguarda a nota</span></button>
+          <button onClick="{{setUrgent}}" style="min-height: 64px; padding: 10px; border: 1px solid #D5D2C5; border-radius: 14px; background: #FFFFFF; text-align: left; font: 600 15px Inter, sans-serif; color: #1D2A20">Imediata<br><span style="font-size: 12px; font-weight: 400; color: #5C6B5F">Urgente, aprova na hora</span></button>
+        </sc-if>
+        <sc-if value="{{isUrgent}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{setNormal}}" style="min-height: 64px; padding: 10px; border: 1px solid #D5D2C5; border-radius: 14px; background: #FFFFFF; text-align: left; font: 600 15px Inter, sans-serif; color: #1D2A20">Normal<br><span style="font-size: 12px; font-weight: 400; color: #5C6B5F">Planejada, aguarda a nota</span></button>
+          <button style="min-height: 64px; padding: 10px; border: 2px solid #C77700; border-radius: 14px; background: #FFF7EA; text-align: left; font: 600 15px Inter, sans-serif; color: #6B3A00">Imediata<br><span style="font-size: 12px; font-weight: 400; color: #6B3A00">Urgente, aprova na hora</span></button>
+        </sc-if>
+      </div>
+    </div>
+
+    <sc-if value="{{isUrgent}}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FCEBD0; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 14px; color: #6B3A00; line-height: 1.45"><b>Compra imediata:</b> a ordem já nasce aprovada. Use quando não dá para esperar — máquina parada, animal doente, chuva chegando. A nota pode ser vinculada depois.</div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #6B3A00">Motivo da urgência (obrigatório)
+          <textarea rows="2" defaultValue="Correia do trator arrebentou no meio da colheita." style="padding: 10px 12px; border: 1px solid #E2C48F; border-radius: 10px; background: #FFFFFF; resize: none"></textarea>
+        </label>
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: #6B3A00">
+          <input type="checkbox" defaultChecked="{{ true }}" style="width: 22px; height: 22px; accent-color: #C77700">
+          Já comprei, só estou registrando
+        </label>
+      </div>
+    </sc-if>
+
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C6B5F">Fornecedor
+      <input defaultValue="{{supplier}}" style="height: 48px; padding: 0 12px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF">
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 600; color: #5C6B5F">Itens</div>
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="2">
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <div style="min-width: 0">
+            <div style="font-size: 15px; font-weight: 600">{{it.name}}</div>
+            <div style="font-size: 13px; color: #5C6B5F">{{it.qty}} × {{it.price}}</div>
+          </div>
+          <div style="font-size: 15px; font-weight: 700; flex-shrink: 0">{{it.total}}</div>
+        </div>
+      </sc-for>
+      <button style="height: 46px; border: 1px dashed #A9A594; border-radius: 12px; background: transparent; font: 600 14px Inter, sans-serif; color: #1F5130">+ Adicionar item</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C6B5F">{{dateLabel}}
+        <input defaultValue="{{date}}" style="height: 48px; padding: 0 12px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF">
+      </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C6B5F">Pagamento
+        <input defaultValue="{{terms}}" style="height: 48px; padding: 0 12px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF">
+      </label>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 4px 2px">
+      <span style="font-size: 15px; color: #5C6B5F">Total da ordem</span>
+      <span style="font-family: Archivo, sans-serif; font-size: 24px; font-weight: 800">{{total}}</span>
+    </div>
+
+    <div style="display: flex; gap: 10px; align-items: flex-start; background: #E3ECF7; border-radius: 14px; padding: 12px 14px; font-size: 13px; color: #1E3A5F; line-height: 1.45">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>{{approvalText}}</span>
+    </div>
+    <a href="OC-Lista.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: {{btnBg}}; color: #FFFFFF; font-weight: 600; font-size: 16px">{{btnLabel}}</a>
+    <sc-if value="{{isNormal}}" hint-placeholder-val="{{ true }}">
+      <button style="height: 46px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20">Salvar como rascunho</button>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { urgent: false }; }
+  renderVals() {
+    const u = this.state.urgent;
+    return {
+      isNormal: !u, isUrgent: u,
+      setUrgent: () => this.setState({ urgent: true }),
+      setNormal: () => this.setState({ urgent: false }),
+      supplier: u ? 'Oficina' : 'Agro Insumos',
+      items: u
+        ? [{ name: 'Correia do trator', qty: '2 un', price: 'R$ 640,00', total: 'R$ 1.280,00' }, { name: 'Rolamento e mão de obra', qty: '1 serv', price: 'R$ 1.660,00', total: 'R$ 1.660,00' }]
+        : [{ name: 'Semente de milho híbrido', qty: '8 sacos', price: 'R$ 800,00', total: 'R$ 6.400,00' }],
+      dateLabel: u ? 'Data da compra' : 'Previsão de entrega',
+      date: u ? '18/11/2026' : '05/12/2026',
+      terms: u ? '3x · Pix' : '30/60/90 dias',
+      total: u ? 'R$ 2.940,00' : 'R$ 6.400,00',
+      approvalText: u
+        ? 'Acima de R$ 2.000,00. Como é imediata, a compra segue na hora e o João (aprovador) confirma depois.'
+        : 'Acima de R$ 2.000,00: esta ordem vai para aprovação do João antes de seguir para o fornecedor.',
+      btnLabel: u ? 'Registrar compra imediata' : 'Enviar para aprovação',
+      btnBg: u ? '#A35F00' : '#1F5130'
+    };
+  }
+}
+</script>
+</body>
+</html>

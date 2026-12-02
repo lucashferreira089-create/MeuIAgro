@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Resumo financeiro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1060px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="background: #1F5130; color: #F5F4EE; padding: 24px 20px 22px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-size: 22px; font-weight: 800">Financeiro</h1>
+      <button style="height: 36px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; background: transparent; color: #F5F4EE; font: 500 13px Inter, sans-serif">Novembro ▾</button>
+    </div>
+    <div style="margin-top: 14px; font-size: 13px; color: #C9DBC9">Saldo em caixa hoje</div>
+    <div style="font-family: Archivo, sans-serif; font-size: 34px; font-weight: 800">R$ 18.420,00</div>
+  </div>
+
+  <div style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <a href="Fin-Contas.dc.html" style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 2px; color: #1D2A20">
+        <span style="font-size: 12px; color: #5C6B5F">A pagar · 7 dias</span>
+        <span style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700; color: #A3470A">R$ 6.850</span>
+        <span style="font-size: 12px; color: #5C6B5F">4 parcelas</span>
+      </a>
+      <a href="Fin-Contas.dc.html" style="background: #FFFFFF; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 2px; color: #1D2A20">
+        <span style="font-size: 12px; color: #5C6B5F">A receber · 7 dias</span>
+        <span style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700; color: #1F6B3A">R$ 9.200</span>
+        <span style="font-size: 12px; color: #5C6B5F">2 parcelas</span>
+      </a>
+    </div>
+
+    <a href="Fin-Nota.dc.html" style="background: #FBE4DC; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; color: #7A2410">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div style="flex: 1; font-size: 14px"><b>1 parcela vencida</b><br>Adubo NPK · NF 4521 · R$ 1.240,00</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 16px; font-weight: 700">Fluxo de caixa · próximas semanas</h2>
+      </div>
+      <div style="display: flex; align-items: flex-end; gap: 14px; height: 110px; padding: 0 4px; border-bottom: 1px solid #E4E2D8">
+        <sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px">
+            <div style="display: flex; align-items: flex-end; gap: 4px; height: 96px">
+              <div style="width: 14px; border-radius: 4px 4px 0 0; background: #2F6B3F; height: {{w.inH}}"></div>
+              <div style="width: 14px; border-radius: 4px 4px 0 0; background: #E7A33E; height: {{w.outH}}"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 14px; padding: 0 4px; margin-top: -6px">
+        <sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+          <div style="flex: 1; text-align: center; font-size: 12px; color: #5C6B5F">{{w.label}}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; font-size: 12px; color: #5C6B5F">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2F6B3F"></span>Entradas</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #E7A33E"></span>Saídas</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #EEF3EC; border-radius: 12px; padding: 10px 12px">
+        <span style="font-size: 13px">Saldo previsto em 30 dias</span>
+        <span style="font-family: Archivo, sans-serif; font-weight: 700; font-size: 16px">R$ 21.300</span>
+      </div>
+      <a href="Fin-Fluxo.dc.html" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; background: #EEF3EC; font-weight: 600; font-size: 14px">Ver fluxo de caixa</a>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px">
+        <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 16px; font-weight: 700">Próximos vencimentos</h2>
+        <a href="Fin-Contas.dc.html" style="font-size: 13px; font-weight: 600">Ver todos</a>
+      </div>
+      <sc-for list="{{next}}" as="n" hint-placeholder-count="3">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid #EEEBDF">
+          <div>
+            <div style="font-size: 14px; font-weight: 600">{{n.name}}</div>
+            <div style="font-size: 12px; color: #5C6B5F">{{n.sub}}</div>
+          </div>
+          <div style="text-align: right">
+            <div style="font-size: 14px; font-weight: 600; color: {{n.color}}">{{n.value}}</div>
+            <div style="font-size: 12px; color: #5C6B5F">{{n.date}}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="margin-top: auto; height: 68px; background: #FFFFFF; border-top: 1px solid #E4E2D8; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 12px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5C6B5F">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5C6B5F">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Estoque</a>
+    <a href="Fin-Resumo.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #1F5130; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Financeiro</a>
+    <a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5C6B5F">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>Mais</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      weeks: [
+        { label: '1–7 dez', inH: '80px', outH: '58px' },
+        { label: '8–14', inH: '30px', outH: '72px' },
+        { label: '15–21', inH: '92px', outH: '40px' },
+        { label: '22–31', inH: '46px', outH: '64px' }
+      ],
+      next: [
+        { name: 'Ração engorda · Casa do Produtor', sub: 'NF 7810 · parcela 1/2', value: '− R$ 2.150,00', date: 'qua, 2 dez', color: '#A3470A' },
+        { name: 'Venda de bezerros · Frigorífico', sub: 'Parcela 1/2', value: '+ R$ 7.400,00', date: 'qui, 3 dez', color: '#1F6B3A' },
+        { name: 'Peças do trator · Oficina', sub: 'NF 330 · parcela 2/3', value: '− R$ 980,00', date: 'sex, 4 dez', color: '#A3470A' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

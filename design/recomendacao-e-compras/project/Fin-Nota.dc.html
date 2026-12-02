@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nota e parcelas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 900px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="height: 60px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border-bottom: 1px solid #E4E2D8">
+    <a href="Fin-Contas.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-weight: 600; font-size: 17px">Nota a pagar</div>
+  </div>
+
+  <div style="padding: 20px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 13px; color: #5C6B5F">NF 4521 · Agro Insumos</div>
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-size: 24px; font-weight: 800">Adubo NPK 20-05-20</h1>
+      <div style="font-family: Archivo, sans-serif; font-size: 30px; font-weight: 800">R$ 3.720,00 <span style="font-family: Inter, sans-serif; font-size: 15px; font-weight: 500; color: #5C6B5F">em 3x</span></div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 4px 16px; display: flex; flex-direction: column; font-size: 14px">
+      <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #EEEBDF"><span style="color: #5C6B5F">Emissão</span><span>15 set 2026</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #EEEBDF"><span style="color: #5C6B5F">Categoria</span><span>Insumos · Lavoura de milho</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 11px 0"><span style="color: #5C6B5F">Forma de pagamento</span><span>Boleto</span></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">Parcelas</div>
+
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px">
+        <div style="width: 36px; height: 36px; border-radius: 999px; background: #E2EFE2; color: #1F6B3A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+        </div>
+        <div style="flex: 1"><div style="font-weight: 600; font-size: 15px">1/3 · R$ 1.240,00</div><div style="font-size: 13px; color: #5C6B5F">Paga em 14 out</div></div>
+      </div>
+
+      <sc-if value="{{paid}}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px">
+          <div style="width: 36px; height: 36px; border-radius: 999px; background: #E2EFE2; color: #1F6B3A; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+          </div>
+          <div style="flex: 1"><div style="font-weight: 600; font-size: 15px">2/3 · R$ 1.240,00</div><div style="font-size: 13px; color: #5C6B5F">Paga hoje</div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{unpaid}}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFFFFF; border: 2px solid #E9A08A; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="width: 36px; height: 36px; border-radius: 999px; background: #FBE4DC; color: #7A2410; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700">!</div>
+            <div style="flex: 1"><div style="font-weight: 600; font-size: 15px">2/3 · R$ 1.240,00</div><div style="font-size: 13px; color: #7A2410">Venceu em 15 nov · 14 dias de atraso</div></div>
+          </div>
+          <button onClick="{{pay}}" style="height: 46px; border: 0; border-radius: 12px; background: #1F5130; color: #FFFFFF; font: 600 15px Inter, sans-serif">Registrar pagamento</button>
+        </div>
+      </sc-if>
+
+      <div style="background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px">
+        <div style="width: 36px; height: 36px; border-radius: 999px; background: #EEEBDF; color: #4A564C; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; font-weight: 600">3</div>
+        <div style="flex: 1"><div style="font-weight: 600; font-size: 15px">3/3 · R$ 1.240,00</div><div style="font-size: 13px; color: #5C6B5F">Vence em 15 dez</div></div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button style="height: 46px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20">Foto da nota</button>
+      <button style="height: 46px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20">Editar parcelas</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { paid: false }; }
+  renderVals() {
+    return {
+      paid: this.state.paid,
+      unpaid: !this.state.paid,
+      pay: () => this.setState({ paid: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

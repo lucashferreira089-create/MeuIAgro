@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MeuIAGRO — Assistente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F4D2B}a:hover{color:#163A20}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F5EF; font-family: Inter, system-ui, sans-serif; color: #1A1F16; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 12px; padding: 20px 16px 14px; background: #FFFFFF; border-bottom: 1px solid #E3E1D6">
+    <div style="width: 40px; height: 40px; border-radius: 12px; background: {{accent}}; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V10"></path><path d="M12 13c0-4 3-7 7-7 0 4-3 7-7 7z"></path><path d="M12 16c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z"></path></svg>
+    </div>
+    <div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px">Assistente MeuIAGRO</h1>
+      <p style="margin: 0; font-size: 13px; color: #555B50">Responde com os seus lançamentos</p>
+    </div>
+  </header>
+
+  <div style="flex: 1; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="align-self: flex-end; max-width: 80%; background: #1F4D2B; color: #FFFFFF; padding: 12px 14px; border-radius: 16px 16px 4px 16px; font-size: 15px; line-height: 1.4">Quanto estou gastando por hectare na batata?</div>
+
+    <div style="align-self: flex-start; max-width: 88%; background: #FFFFFF; border: 1px solid #E3E1D6; padding: 14px; border-radius: 16px 16px 16px 4px; display: flex; flex-direction: column; gap: 8px">
+      <p style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">R$ 8.200/ha</p>
+      <p style="margin: 0; font-size: 15px; line-height: 1.45">Com base nos lançamentos registrados, esse é o custo médio da batata. Os maiores grupos de despesas são insumos e operações.</p>
+      <a href="#" style="font-size: 14px; font-weight: 600">Ver os gastos da batata →</a>
+    </div>
+
+    <div style="align-self: flex-end; max-width: 80%; background: #1F4D2B; color: #FFFFFF; padding: 12px 14px; border-radius: 16px 16px 4px 16px; font-size: 15px; line-height: 1.4">E qual cultura está dando mais resultado?</div>
+
+    <div style="align-self: flex-start; width: 88%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E3E1D6; padding: 14px; border-radius: 16px 16px 16px 4px; display: flex; flex-direction: column; gap: 10px">
+      <p style="margin: 0; font-size: 15px; line-height: 1.45">Por hectare, nesta safra:</p>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Batata</span><span>R$ 8.200/ha</span></div>
+        <div style="height: 10px; background: #EEECE3; border-radius: 999px"><div style="width: 100%; height: 10px; background: {{accent}}; border-radius: 999px"></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Cana</span><span>R$ 6.450/ha</span></div>
+        <div style="height: 10px; background: #EEECE3; border-radius: 999px"><div style="width: 79%; height: 10px; background: {{accent}}; border-radius: 999px"></div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Amendoim</span><span>R$ 5.980/ha</span></div>
+        <div style="height: 10px; background: #EEECE3; border-radius: 999px"><div style="width: 73%; height: 10px; background: {{accent}}; border-radius: 999px"></div></div>
+      </div>
+      <div style="padding: 10px 12px; background: #FBF4E4; border-radius: 10px; font-size: 13px; color: #5A4A20; line-height: 1.4">Ponto de atenção: a colheita do amendoim ainda não foi lançada, então esse número pode mudar.</div>
+    </div>
+  </div>
+
+  <div style="padding: 10px 16px 24px; background: #FFFFFF; border-top: 1px solid #E3E1D6; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 8px; overflow-x: auto">
+      <button type="button" style="flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #D5D2C4; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1F16; cursor: pointer">Comparar com a safra passada</button>
+      <button type="button" style="flex: none; min-height: 44px; padding: 0 14px; border: 1px solid #D5D2C4; border-radius: 999px; background: #FFFFFF; font: inherit; font-size: 14px; color: #1A1F16; cursor: pointer">O que tenho a pagar?</button>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <label for="msg" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Sua pergunta</label>
+      <input id="msg" type="text" placeholder="Pergunte do seu jeito…" style="flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid #D5D2C4; border-radius: 24px; font: inherit; font-size: 16px">
+      <button type="button" aria-label="Enviar" style="width: 48px; height: 48px; border: none; border-radius: 24px; background: {{accent}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2F6B3A","options":["#2F6B3A","#1F5F8B","#8A5A12"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#2F6B3A' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aprovações de compra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 960px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="height: 60px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border-bottom: 1px solid #E4E2D8">
+    <a href="OC-Lista.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-weight: 600; font-size: 17px">Aprovações</div>
+  </div>
+
+  <div style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="font-size: 14px; color: #5C6B5F; line-height: 1.45">Compras acima de <b style="color: #1D2A20">R$ 2.000,00</b> precisam da sua aprovação.</div>
+
+    <div style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">Antes de comprar</div>
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 10px">
+        <div>
+          <div style="font-size: 13px; color: #5C6B5F">OC 0055 · pedida por Carlos (gerente)</div>
+          <div style="font-size: 17px; font-weight: 600">Bebedouros · 4 un</div>
+          <div style="font-size: 13px; color: #5C6B5F">Agropecuária · 30/60 dias</div>
+        </div>
+        <div style="font-family: Archivo, sans-serif; font-size: 19px; font-weight: 700; flex-shrink: 0">R$ 2.680</div>
+      </div>
+      <div style="background: #F5F4EE; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #2E3B31">“Os do pasto 2 estão rachados, vazando água.”</div>
+      <sc-if value="{{p1}}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button onClick="{{reject1}}" style="height: 46px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #7A2410">Recusar</button>
+          <button onClick="{{approve1}}" style="height: 46px; border: 0; border-radius: 12px; background: #1F5130; font: 600 14px Inter, sans-serif; color: #FFFFFF">Aprovar</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{done1}}" hint-placeholder-val="{{ false }}">
+        <div style="border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; background: {{r1bg}}; color: {{r1fg}}">{{r1}}</div>
+      </sc-if>
+    </div>
+
+    <div style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em">Compras imediatas para confirmar</div>
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; gap: 10px">
+        <div>
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5C6B5F">OC 0047 <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #FCEBD0; color: #8A4B00">Imediata</span></div>
+          <div style="font-size: 17px; font-weight: 600">Peças do trator</div>
+          <div style="font-size: 13px; color: #5C6B5F">Oficina · comprado em 18 nov</div>
+        </div>
+        <div style="font-family: Archivo, sans-serif; font-size: 19px; font-weight: 700; flex-shrink: 0">R$ 2.940</div>
+      </div>
+      <div style="background: #FFF7EA; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #6B3A00"><b>Motivo:</b> correia do trator arrebentou no meio da colheita.</div>
+      <sc-if value="{{p2}}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button onClick="{{question2}}" style="height: 46px; border: 1px solid #D5D2C5; border-radius: 12px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20">Questionar</button>
+          <button onClick="{{approve2}}" style="height: 46px; border: 0; border-radius: 12px; background: #1F5130; font: 600 14px Inter, sans-serif; color: #FFFFFF">Confirmar</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{done2}}" hint-placeholder-val="{{ false }}">
+        <div style="border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; background: {{r2bg}}; color: {{r2fg}}">{{r2}}</div>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 14px; padding: 12px 14px; font-size: 14px">
+      <span style="color: #5C6B5F">Limite sem aprovação</span>
+      <span style="display: flex; align-items: center; gap: 10px"><b>R$ 2.000,00</b><a href="#" style="font-size: 13px; font-weight: 600">Alterar</a></span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { s1: null, s2: null }; }
+  renderVals() {
+    const { s1, s2 } = this.state;
+    const okC = { bg: '#E2EFE2', fg: '#1F6B3A' };
+    const noC = { bg: '#FBE4DC', fg: '#7A2410' };
+    const c1 = s1 === 'no' ? noC : okC;
+    const c2 = s2 === 'q' ? { bg: '#FCEBD0', fg: '#6B3A00' } : okC;
+    return {
+      p1: !s1, done1: !!s1,
+      r1: s1 === 'no' ? 'Recusada — o Carlos foi avisado.' : 'Aprovada — pode enviar ao fornecedor.',
+      r1bg: c1.bg, r1fg: c1.fg,
+      approve1: () => this.setState({ s1: 'ok' }),
+      reject1: () => this.setState({ s1: 'no' }),
+      p2: !s2, done2: !!s2,
+      r2: s2 === 'q' ? 'Pergunta enviada a quem registrou a compra.' : 'Compra confirmada.',
+      r2bg: c2.bg, r2fg: c2.fg,
+      approve2: () => this.setState({ s2: 'ok' }),
+      question2: () => this.setState({ s2: 'q' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contas a pagar e a receber (web)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 220px; max-width: 100%; background: #1F5130; color: #F5F4EE; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 800; padding: 0 8px">MeuIAGRO</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      <a href="Web-Inicio.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Início</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Lançamentos</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Estoque</a>
+      <a href="#" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Máquinas</a>
+      <a href="Web-Financeiro.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: #D6E4D6">Financeiro</a>
+      <a href="Web-Contas.dc.html" style="display: flex; align-items: center; height: 40px; padding: 0 12px 0 28px; border-radius: 10px; background: rgba(255,255,255,0.14); color: #FFFFFF; font-weight: 600; font-size: 14px">Contas a pagar / receber</a>
+    </nav>
+    <div style="margin-top: auto; font-size: 13px; color: #C9DBC9; padding: 0 8px">Sítio Boa Vista</div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="font-size: 14px; color: #5C6B5F"><a href="Web-Financeiro.dc.html">Financeiro</a> › Contas</div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-size: 32px; font-weight: 800">Contas</h1>
+      <a href="#" style="display: flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 12px; background: #1F5130; color: #FFFFFF; font-weight: 600; font-size: 15px">+ {{newLabel}}</a>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+      <div style="display: flex; gap: 4px; background: #EEEBDF; border-radius: 12px; padding: 4px">
+        <sc-if value="{{isPagar}}" hint-placeholder-val="{{ true }}">
+          <button style="height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #A3470A; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">A pagar</button>
+          <button onClick="{{showReceber}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: transparent; font: 500 14px Inter, sans-serif; color: #5C6B5F">A receber</button>
+        </sc-if>
+        <sc-if value="{{isReceber}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{showPagar}}" style="height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: transparent; font: 500 14px Inter, sans-serif; color: #5C6B5F">A pagar</button>
+          <button style="height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1F6B3A; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">A receber</button>
+        </sc-if>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button style="height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #1F5130; color: #FFFFFF; font: 600 13px Inter, sans-serif">Todas</button>
+        <button style="height: 38px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20">Vencidas</button>
+        <button style="height: 38px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20">Próximos 7 dias</button>
+        <button style="height: 38px; padding: 0 14px; border: 1px solid #D5D2C5; border-radius: 999px; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #1D2A20">Este mês</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <div style="flex: 1 1 200px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; color: #5C6B5F">{{totalLabel}}</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">{{total}}</div></div>
+      <div style="flex: 1 1 200px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; color: #5C6B5F">Próximos 7 dias</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700">{{week}}</div></div>
+      <div style="flex: 1 1 200px; background: #FFFFFF; border-radius: 14px; padding: 14px 16px"><div style="font-size: 13px; color: #5C6B5F">Vencidas</div><div style="font-family: Archivo, sans-serif; font-size: 22px; font-weight: 700; color: {{lateColor}}">{{late}}</div></div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; overflow-x: auto">
+      <div style="min-width: 880px">
+        <div style="display: grid; grid-template-columns: 100px 2.2fr 1.3fr 1.4fr 90px 120px 150px 110px; gap: 12px; padding: 14px 20px; font-size: 12px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #EEEBDF">
+          <span>Vencimento</span><span>Descrição</span><span>Nota · parcela</span><span>Categoria</span><span>Forma</span><span style="text-align: right">Valor</span><span>Situação</span><span></span>
+        </div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+          <div style="display: grid; grid-template-columns: 100px 2.2fr 1.3fr 1.4fr 90px 120px 150px 110px; gap: 12px; padding: 12px 20px; align-items: center; font-size: 14px; border-bottom: 1px solid #EEEBDF">
+            <span>{{r.date}}</span>
+            <span style="font-weight: 600">{{r.name}}</span>
+            <span style="color: #5C6B5F">{{r.doc}}</span>
+            <span style="color: #5C6B5F">{{r.cat}}</span>
+            <span style="color: #5C6B5F">{{r.form}}</span>
+            <span style="text-align: right; font-weight: 600">{{r.value}}</span>
+            <span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}">{{r.status}}</span></span>
+            <button style="height: 36px; border: 1px solid #D5D2C5; border-radius: 10px; background: #FFFFFF; font: 600 13px Inter, sans-serif; color: #1F5130">{{action}}</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'pagar' }; }
+  renderVals() {
+    const late = { bg: '#FBE4DC', fg: '#7A2410' };
+    const open = { bg: '#EEEBDF', fg: '#4A564C' };
+    const pagar = [
+      { date: '15/11', name: 'Adubo NPK · Agro Insumos', doc: 'NF 4521 · 2/3', cat: 'Insumos · Lavoura', form: 'Boleto', value: 'R$ 1.240,00', status: 'Vencida · 14 dias', ...late },
+      { date: '02/12', name: 'Ração engorda · Casa do Produtor', doc: 'NF 7810 · 1/2', cat: 'Ração e sal', form: 'Boleto', value: 'R$ 2.150,00', status: 'Vence em 3 dias', ...open },
+      { date: '04/12', name: 'Peças do trator · Oficina', doc: 'NF 330 · 2/3', cat: 'Máquinas', form: 'Pix', value: 'R$ 980,00', status: 'Vence em 5 dias', ...open },
+      { date: '05/12', name: 'Vacinas · Agropecuária', doc: 'NF 1188 · única', cat: 'Sanidade animal', form: 'Pix', value: 'R$ 2.480,00', status: 'Vence em 6 dias', ...open },
+      { date: '15/12', name: 'Adubo NPK · Agro Insumos', doc: 'NF 4521 · 3/3', cat: 'Insumos · Lavoura', form: 'Boleto', value: 'R$ 1.240,00', status: 'Em aberto', ...open },
+      { date: '02/01', name: 'Ração engorda · Casa do Produtor', doc: 'NF 7810 · 2/2', cat: 'Ração e sal', form: 'Boleto', value: 'R$ 2.150,00', status: 'Em aberto', ...open }
+    ];
+    const receber = [
+      { date: '03/12', name: 'Venda de bezerros · Frigorífico', doc: 'Contrato · 1/2', cat: 'Venda de animais', form: 'TED', value: 'R$ 7.400,00', status: 'Vence em 4 dias', ...open },
+      { date: '05/12', name: 'Leite · Laticínio', doc: 'Quinzena 16–30/11', cat: 'Venda de leite', form: 'Pix', value: 'R$ 1.800,00', status: 'Vence em 6 dias', ...open },
+      { date: '20/12', name: 'Leite · Laticínio', doc: 'Quinzena 1–15/12', cat: 'Venda de leite', form: 'Pix', value: 'R$ 1.800,00', status: 'Em aberto', ...open },
+      { date: '03/01', name: 'Venda de bezerros · Frigorífico', doc: 'Contrato · 2/2', cat: 'Venda de animais', form: 'TED', value: 'R$ 7.400,00', status: 'Em aberto', ...open }
+    ];
+    const isPagar = this.state.tab === 'pagar';
+    return {
+      isPagar, isReceber: !isPagar,
+      showPagar: () => this.setState({ tab: 'pagar' }),
+      showReceber: () => this.setState({ tab: 'receber' }),
+      rows: isPagar ? pagar : receber,
+      action: isPagar ? 'Pagar' : 'Receber',
+      newLabel: isPagar ? 'Nota a pagar' : 'Conta a receber',
+      totalLabel: isPagar ? 'Total a pagar em aberto' : 'Total a receber em aberto',
+      total: isPagar ? 'R$ 10.240,00' : 'R$ 18.400,00',
+      week: isPagar ? 'R$ 5.610,00' : 'R$ 9.200,00',
+      late: isPagar ? 'R$ 1.240,00' : 'R$ 0,00',
+      lateColor: isPagar ? '#A3470A' : '#1D2A20'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+# MeuIAGRO
+
+**Inteligência a serviço do agro.** Sistema de gestão rural (web + celular) para o produtor: lavoura, tratos e serviços, estoque, compras e notas, financeiro, vendas e custos — com um assistente que responde em cima dos lançamentos do próprio produtor e avisa antes do problema acontecer.
+
+> Status: **protótipo navegável** com dados fictícios + propostas de telas. Ainda não há backend.
+
+## Estrutura
+
+```
+meuiagro/
+├── prototipo/                     Protótipo navegável (HTML + JS puro, sem build)
+│   ├── index.html                 Casca: topo, menu lateral, estilos
+│   ├── app.js                     Toda a lógica: dados demo, menu, telas, CRUDs, relatórios
+│   └── logo.jpg, bg.jpg, fields.jpg
+├── design/
+│   ├── proposta-de-telas/         Canvas "MeuIAGRO — Proposta de telas" (23/11)
+│   │   └── project/               Painel (web), Lançamento rápido e Assistente (celular)
+│   └── recomendacao-e-compras/    Canvas "MeuIAGRO – Recomendação e Onde Comprar" (29/11)
+│       └── project/               Apresentação, Sugestões, Financeiro, Compras e notas (celular + web)
+└── docs/
+    └── origem.md                  De onde veio cada arquivo (links dos artifacts no claude.ai)
+```
+
+## Rodar o protótipo
+
+Não precisa instalar nada. Sirva a pasta e abra no navegador:
+
+```bash
+cd prototipo && python3 -m http.server 8000
+```
+
+Depois acesse http://localhost:8000. Os dados ficam no `localStorage` do navegador.
+
+## Organização do sistema (numeração de páginas)
+
+Cada tela tem um código de 5 dígitos **G M T SS** — dá pra pular direto pelo campo "Ir para pág." no topo.
+
+| Dígito | Significado |
+|---|---|
+| **G** | Gestão: 1 Agrícola · 2 Automotiva · 3 Suprimentos · 4 Financeira · 5 Comercial · 6 RH · 7 Custeio |
+| **M** | Módulo dentro da gestão (ex.: 11 Lavoura, 12 Tratos e Serviços, 13 Colheita, 31 Estoque) |
+| **T** | Tipo: 1 Manutenção/cadastro · 2 Processo · 3 Relatório |
+| **SS** | Sequência |
+
+Exemplos: `11201` Lançamento de análise de lavoura · `12202` Aprovação de OS (agrônomo) · `31201` Entrada de materiais.
+
+### O que já existe no protótipo
+
+- **11 Lavoura** — cadastros (safras, culturas, variedades, propriedades, talhões, pragas, recomendações praga × defensivo, responsáveis técnicos, postos pluviométricos), análise de lavoura, atualização Agrofit, precipitação e relatórios.
+- **12 Tratos e Serviços** — tipos de serviço, ordens de serviço, aprovação pelo agrônomo, relatório de OS.
+- **31 Estoque** — famílias, grupos e PDM, materiais, entrada, consulta, posição e movimentações.
+- Perfis: **Técnico de campo** e **Agrônomo responsável**.
+
+### Desenhado, mas ainda não no protótipo
+
+- Compras: ordem de compra (normal/imediata), aprovação acima de R$ 2.000, entrada de NF por XML ou digitada com conferência.
+- Financeiro: contas a pagar/receber, parcelas, fluxo de caixa.
+- Sugestões (estoque baixo, manutenção) e "Onde comprar" (lojas da região + ofertas online).
+- Assistente MeuIAGRO e lançamento rápido offline no celular.
+
+## Identidade visual
+
+- Fontes: Space Grotesk (títulos) + Inter (texto). As telas de Recomendação/Compras usam Archivo nos títulos.
+- Verde principal `#2F6B3A` / escuro `#1F4D2B` / claro `#E4EDE3`, fundo `#F6F5EF`, texto `#1A1F16`.
+- Linguagem simples, botões grandes (≥ 44 px), pensado para quem está no campo.

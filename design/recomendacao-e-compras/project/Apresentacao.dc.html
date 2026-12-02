@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Apresentação do MeuIAGRO</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20">
+
+  <header style="background: #1F5130; color: #F5F4EE">
+    <div style="max-width: 1160px; margin: 0 auto; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+      <div style="font-family: Archivo, sans-serif; font-size: 24px; font-weight: 800">MeuIAGRO</div>
+      <nav style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 15px">
+        <a href="#modulos" style="color: #D6E4D6">Módulos</a>
+        <a href="#conexao" style="color: #D6E4D6">Como se conecta</a>
+        <a href="#proximos" style="color: #D6E4D6">Próximos passos</a>
+      </nav>
+    </div>
+    <div style="max-width: 1160px; margin: 0 auto; padding: 56px 24px 72px; display: flex; flex-direction: column; gap: 20px">
+      <div style="font-size: 14px; font-weight: 600; color: #B8D4B8; text-transform: uppercase; letter-spacing: 0.08em">Gestão rural para o pequeno produtor</div>
+      <h1 style="margin: 0; font-family: Archivo, sans-serif; font-size: clamp(36px, 6vw, 64px); font-weight: 800; line-height: 1.05; max-width: 820px">Sua fazenda organizada, no celular e no computador.</h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.5; color: #D6E4D6; max-width: 680px">Compras, notas fiscais, contas a pagar e a receber, fluxo de caixa e estoque num só lugar — com avisos antes do problema acontecer.</p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px">
+        <a href="Main.dc.html" style="display: flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 14px; background: #F5F4EE; color: #1F5130; font-weight: 600; font-size: 16px">Ver no celular</a>
+        <a href="Web-Inicio.dc.html" style="display: flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.4); color: #FFFFFF; font-weight: 600; font-size: 16px">Ver no computador</a>
+      </div>
+    </div>
+  </header>
+
+  <section style="max-width: 1160px; margin: 0 auto; padding: 56px 24px 24px; display: flex; flex-wrap: wrap; gap: 20px">
+    <div style="flex: 1 1 280px; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700">Feito para quem está no campo</div>
+      <div style="font-size: 15px; color: #5C6B5F; line-height: 1.5">Botões grandes, linguagem simples e poucos toques para lançar uma conta ou uma nota.</div>
+    </div>
+    <div style="flex: 1 1 280px; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700">Um sistema, qualquer tela</div>
+      <div style="font-size: 15px; color: #5C6B5F; line-height: 1.5">Instala no celular como aplicativo e abre no navegador do computador, com os mesmos dados.</div>
+    </div>
+    <div style="flex: 1 1 280px; background: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700">Avisa antes do problema</div>
+      <div style="font-size: 15px; color: #5C6B5F; line-height: 1.5">Estoque acabando, parcela vencendo, revisão da máquina chegando — o sistema lembra e sugere o que fazer.</div>
+    </div>
+  </section>
+
+  <section id="modulos" style="max-width: 1160px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 34px; font-weight: 800">Módulos</h2>
+
+    <sc-for list="{{modules}}" as="m" hint-placeholder-count="3">
+      <div style="background: #FFFFFF; border-radius: 20px; padding: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+        <div style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span style="width: 40px; height: 40px; border-radius: 12px; background: #EEF3EC; color: #1F5130; display: flex; align-items: center; justify-content: center; font-family: Archivo, sans-serif; font-weight: 800; font-size: 18px">{{m.n}}</span>
+            <h3 style="margin: 0; font-family: Archivo, sans-serif; font-size: 24px; font-weight: 700">{{m.title}}</h3>
+          </div>
+          <p style="margin: 0; font-size: 16px; color: #3E4B41; line-height: 1.5">{{m.desc}}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{m.tags}}" as="t" hint-placeholder-count="4">
+              <span style="font-size: 13px; font-weight: 500; padding: 6px 12px; border-radius: 999px; background: #F5F4EE; color: #2E3B31">{{t}}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 10px">
+          <a href="{{m.phone}}" style="display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 12px; background: #1F5130; color: #FFFFFF; font-weight: 600; font-size: 15px">Abrir no celular</a>
+          <a href="{{m.web}}" style="display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 12px; background: #EEF3EC; font-weight: 600; font-size: 15px">Abrir no computador</a>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section id="conexao" style="max-width: 1160px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 34px; font-weight: 800">Como tudo se conecta</h2>
+    <p style="margin: 0; font-size: 16px; color: #3E4B41; max-width: 720px; line-height: 1.5">O produtor lança uma vez e o resto acontece sozinho: a nota vira parcelas, as parcelas viram fluxo de caixa, e a entrada atualiza o estoque.</p>
+    <sc-for list="{{flows}}" as="f" hint-placeholder-count="2">
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="font-size: 13px; font-weight: 600; color: #5C6B5F; text-transform: uppercase; letter-spacing: 0.06em">{{f.label}}</div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <sc-for list="{{f.steps}}" as="s" hint-placeholder-count="5">
+            <span style="display: flex; align-items: center; gap: 10px">
+              <span style="padding: 10px 16px; border-radius: 12px; background: {{s.bg}}; color: {{s.fg}}; font-weight: 600; font-size: 15px">{{s.t}}</span>
+              <sc-if value="{{s.arrow}}" hint-placeholder-val="{{ true }}"><span style="color: #8A958C; font-size: 20px" aria-hidden="true">→</span></sc-if>
+            </span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section id="proximos" style="max-width: 1160px; margin: 0 auto; padding: 40px 24px 72px; display: flex; flex-direction: column; gap: 20px">
+    <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 34px; font-weight: 800">Próximos passos</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px">
+      <sc-for list="{{next}}" as="x" hint-placeholder-count="4">
+        <div style="flex: 1 1 240px; background: #FFFFFF; border: 1px dashed #B9B5A6; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 6px">
+          <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #FCEBD0; color: #8A4B00">Em construção</span>
+          <div style="font-family: Archivo, sans-serif; font-size: 18px; font-weight: 700">{{x.t}}</div>
+          <div style="font-size: 14px; color: #5C6B5F; line-height: 1.45">{{x.d}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <footer style="background: #1D2A20; color: #C9D3CB">
+    <div style="max-width: 1160px; margin: 0 auto; padding: 28px 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 14px">
+      <span style="font-family: Archivo, sans-serif; font-weight: 800; color: #FFFFFF; font-size: 18px">MeuIAGRO</span>
+      <span>Protótipo · os valores e nomes nas telas são exemplos</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2420}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const g = { bg: '#EEF3EC', fg: '#1F5130' };
+    const a = { bg: '#FCEBD0', fg: '#6B3A00' };
+    const b = { bg: '#E3ECF7', fg: '#1E3A5F' };
+    return {
+      modules: [
+        { n: '1', title: 'Compras e notas fiscais', desc: 'Ordem de compra normal ou imediata (para urgências), aprovação acima de R$ 2.000 e entrada da nota por XML ou digitada, com conferência automática contra a ordem.', tags: ['Ordem de compra', 'Compra imediata', 'Aprovação', 'XML da NF-e', 'Conferência'], phone: 'OC-Lista.dc.html', web: 'Web-Compras.dc.html' },
+        { n: '2', title: 'Financeiro', desc: 'Parcelas a pagar e a receber com vencimentos, alerta de atraso, baixa com um toque e fluxo de caixa projetado semana a semana.', tags: ['Contas a pagar', 'Contas a receber', 'Parcelas', 'Fluxo de caixa'], phone: 'Fin-Resumo.dc.html', web: 'Web-Financeiro.dc.html' },
+        { n: '3', title: 'Sugestões e onde comprar', desc: 'O sistema percebe o estoque acabando ou a revisão da máquina chegando, sugere a compra e mostra onde comprar: agropecuárias da região e ofertas online.', tags: ['Estoque baixo', 'Manutenção', 'Lojas da região', 'Ofertas online'], phone: 'Main.dc.html', web: 'Web-Inicio.dc.html' }
+      ],
+      flows: [
+        { label: 'Da compra ao caixa', steps: [
+          { t: 'Ordem de compra', ...g, arrow: true }, { t: 'Aprovação', ...b, arrow: true }, { t: 'Nota fiscal (XML)', ...g, arrow: true }, { t: 'Contas a pagar', ...a, arrow: true }, { t: 'Fluxo de caixa', ...g, arrow: false }
+        ]},
+        { label: 'Do estoque à reposição', steps: [
+          { t: 'Saída do estoque', ...g, arrow: true }, { t: 'Alerta de estoque baixo', ...a, arrow: true }, { t: 'Sugestão de compra', ...b, arrow: true }, { t: 'Onde comprar', ...g, arrow: true }, { t: 'Nova ordem de compra', ...g, arrow: false }
+        ]}
+      ],
+      next: [
+        { t: 'Estoque', d: 'Entradas, saídas e saldo de insumos, ração e peças.' },
+        { t: 'Máquinas', d: 'Horímetro, revisões e custo por máquina.' },
+        { t: 'Rebanho e lavoura', d: 'Lotes, pesagens, safras e custo por atividade.' },
+        { t: 'Busca automática de notas', d: 'Receber os XMLs emitidos para o produtor sem precisar enviar o arquivo.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

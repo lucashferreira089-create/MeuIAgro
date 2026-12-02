@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo de caixa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5130;text-decoration:none}a:hover{color:#163b23}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1060px; box-sizing: border-box; background: #F5F4EE; font-family: Inter, sans-serif; color: #1D2A20; display: flex; flex-direction: column">
+  <div style="height: 60px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border-bottom: 1px solid #E4E2D8">
+    <a href="Fin-Resumo.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <div style="font-weight: 600; font-size: 17px">Fluxo de caixa</div>
+  </div>
+
+  <div style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #EEEBDF; border-radius: 12px; padding: 4px">
+      <button style="height: 40px; border: 0; border-radius: 9px; background: #FFFFFF; font: 600 14px Inter, sans-serif; color: #1D2A20; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">Por semana</button>
+      <button style="height: 40px; border: 0; border-radius: 9px; background: transparent; font: 500 14px Inter, sans-serif; color: #5C6B5F">Por mês</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <div style="background: #FFFFFF; border-radius: 16px; padding: 14px">
+        <div style="font-size: 12px; color: #5C6B5F">Saldo hoje</div>
+        <div style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700">R$ 18.420</div>
+      </div>
+      <div style="background: #EEF3EC; border-radius: 16px; padding: 14px">
+        <div style="font-size: 12px; color: #4A564C">Previsto em 31 dez</div>
+        <div style="font-family: Archivo, sans-serif; font-size: 20px; font-weight: 700; color: #1F5130">R$ 21.300</div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 16px; font-weight: 700">Dezembro</h2>
+      <div style="display: flex; align-items: flex-end; gap: 14px; height: 120px; padding: 0 4px; border-bottom: 1px solid #E4E2D8">
+        <sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+          <div style="flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 110px">
+            <div style="width: 16px; border-radius: 4px 4px 0 0; background: #2F6B3F; height: {{w.inH}}"></div>
+            <div style="width: 16px; border-radius: 4px 4px 0 0; background: #E7A33E; height: {{w.outH}}"></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 14px; padding: 0 4px">
+        <sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+          <div style="flex: 1; text-align: center; font-size: 12px; color: #5C6B5F">{{w.label}}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 16px; font-size: 12px; color: #5C6B5F">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #2F6B3F"></span>Entradas</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #E7A33E"></span>Saídas</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 6px 16px; display: flex; flex-direction: column">
+      <div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.1fr; gap: 6px; padding: 10px 0; font-size: 12px; font-weight: 600; color: #5C6B5F; border-bottom: 1px solid #EEEBDF">
+        <span>Semana</span><span style="text-align: right">Entra</span><span style="text-align: right">Sai</span><span style="text-align: right">Saldo</span>
+      </div>
+      <sc-for list="{{weeks}}" as="w" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.1fr; gap: 6px; padding: 11px 0; font-size: 13px; border-bottom: 1px solid #EEEBDF">
+          <span>{{w.label}}</span>
+          <span style="text-align: right; color: #1F6B3A">{{w.inV}}</span>
+          <span style="text-align: right; color: #A3470A">{{w.outV}}</span>
+          <span style="text-align: right; font-weight: 600">{{w.bal}}</span>
+        </div>
+      </sc-for>
+      <div style="padding: 10px 0; font-size: 12px; color: #5C6B5F; line-height: 1.45">Calculado com as parcelas a pagar e a receber já lançadas.</div>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-family: Archivo, sans-serif; font-size: 16px; font-weight: 700">Saídas por categoria</h2>
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{c.name}}</span><span style="font-weight: 600">{{c.value}}</span></div>
+          <div style="height: 8px; border-radius: 999px; background: #EEEBDF"><div style="height: 8px; border-radius: 999px; background: #E7A33E; width: {{c.pct}}"></div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      weeks: [
+        { label: '1–7', inH: '94px', outH: '70px', inV: '9.200', outV: '6.850', bal: '20.770' },
+        { label: '8–14', inH: '35px', outH: '88px', inV: '3.400', outV: '8.600', bal: '15.570' },
+        { label: '15–21', inH: '110px', outH: '48px', inV: '10.800', outV: '4.700', bal: '21.670' },
+        { label: '22–31', inH: '50px', outH: '54px', inV: '4.900', outV: '5.270', bal: '21.300' }
+      ],
+      cats: [
+        { name: 'Ração e sal', value: 'R$ 8.600', pct: '100%' },
+        { name: 'Insumos de lavoura', value: 'R$ 6.200', pct: '72%' },
+        { name: 'Mão de obra', value: 'R$ 6.000', pct: '70%' },
+        { name: 'Máquinas e manutenção', value: 'R$ 4.620', pct: '54%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

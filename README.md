@@ -21,6 +21,7 @@ meuiagro/
 │   ├── mercado.js                 "Hoje no agro": letreiro no topo da tela inicial com tempo, dólar, euro e cotações (pág. 51101)
 │   ├── sync.js, supabase-config.js  Conta (pág. 00002) e sincronização com o Supabase
 │   ├── vendor/                    Biblioteca do Supabase (cópia local, funciona offline)
+│   ├── geral.js                   Gestão Geral (0): Minha agenda (Siri/WhatsApp), atualizações do app, relatório da agenda
 │   ├── celular.js                 Barra de baixo no celular (Início · Lançar · Assistente · Menu)
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
@@ -77,7 +78,7 @@ Cada tela tem um código de 5 dígitos **G M T SS** — dá pra pular direto pel
 
 | Dígito | Significado |
 |---|---|
-| **G** | Gestão: 1 Agrícola · 2 Automotiva · 3 Suprimentos · 4 Financeira · 5 Comercial · 6 RH · 7 Custeio |
+| **G** | Gestão: 0 Geral · 1 Agrícola · 2 Automotiva · 3 Suprimentos · 4 Financeira · 5 Comercial · 6 RH · 7 Custeio |
 | **M** | Módulo dentro da gestão (ex.: 11 Lavoura, 12 Tratos e Serviços, 13 Colheita, 14 Análises, 31 Estoque) |
 | **T** | Tipo: 1 Manutenção/cadastro · 2 Processo · 3 Relatório |
 | **SS** | Sequência |
@@ -85,6 +86,12 @@ Cada tela tem um código de 5 dígitos **G M T SS** — dá pra pular direto pel
 Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo) · `31201` Entrada de materiais.
 
 ### O que já existe no protótipo
+
+- **01 Geral (Agenda e aplicativo)**
+  - Manutenção: 01101 atualizações do aplicativo (versão do aparelho × publicada, botão Atualizar, novidades)
+  - Processo: 01201 minha agenda (anotar escrevendo do jeito que fala — "reunião amanhã às 9h com [cliente]" —, Hoje/Amanhã/Próximos dias, marcar feito com um toque, ouvir, mandar no WhatsApp; passo a passo da automação do iPhone para receber todo dia e dos atalhos da Siri)
+  - Relatório: 01301 agenda: feitos e pendentes
+  - No assistente: "anotar…", "minha agenda de hoje/amanhã/da semana", "feito 2". A agenda é pessoal e fica só no aparelho (não sincroniza com a empresa)
 
 - **11 Lavoura**
   - Manutenções: 11101 safras · 11102 culturas · 11103 variedades · 11104 fazendas (código único, tipo própria/arrendada/parceria/comodato/sede, proprietário, endereço, cidade, coordenadas) · 11105 talhões (código único dentro da fazenda, variedade predominante + outras variedades, plantio, estágio de corte e ciclo da cana, situação, viveiro) · 11106 pontos meteorológicos (pluviômetro ou estação, sempre ligados a uma fazenda) · 11107 equipes de plantio · 11108 padrões de qualidade do plantio

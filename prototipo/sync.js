@@ -13,7 +13,7 @@
 
 const SY = {cli:null, sessao:null, empresas:[], empresa:null, membros:[], status:'desligado', pend:0, ultimo:null, erro:'', aplicando:false, timer:null, canal:null, carregando:false};
 const SYNC_KEY = 'meuiagro-sync';
-const SO_LOCAL = ['relSalvos','metDemo','fazV2','seq'];         // chaves que ficam só neste aparelho (seq é recalculado)
+const SO_LOCAL = ['relSalvos','metDemo','fazV2','seq','agenda'];         // chaves que ficam só neste aparelho (seq é recalculado; agenda é pessoal)
 const CAMPOS_LOCAIS = {colaboradores:['eu']};                   // campos que ficam só neste aparelho
 const SEQ_PRE = {an:'analises', os:'os'}, SEQ_POS = {oc:'ocs', nf:'nfs', tit:'titulos', pl:'plantios', ql:'qualidades', tr:'transportes', as:'amSolo', af:'amFoliar'};
 let SM = (() => { try{ return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; }catch(e){ return {}; } })();

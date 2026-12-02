@@ -93,6 +93,8 @@ export function respostaPara(texto, de, origem){
   const t = semAcento(texto).trim();
   if(!t || /^(oi+|ola|bom dia|boa tarde|boa noite|menu|ajuda|help|\?)[!. ]*$/.test(t)) return AJUDA;
   const link = origem + '/?pedido=' + encodeURIComponent(String(texto).trim().slice(0, 300)) + '&whats=' + de;
+  if(/^(feito|ok|pronto|fiz|concluido|terminei)\b/.test(t)) return '✅ Toque para marcar como feito na sua agenda:\n' + link;
+  if(/^(me )?(lembr|anot|agend|marc)/.test(t)) return '📅 Toque para anotar na sua agenda:\n' + link;
   return '📊 Pedido recebido: _' + String(texto).trim().slice(0, 200) + '_\n\nToque para montar o relatório no MeuIAgro (ele volta aqui no WhatsApp):\n' + link;
 }
 async function receber(request, env, ctx){

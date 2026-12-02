@@ -2,10 +2,10 @@
 // Arquivos do app: tenta a rede primeiro (para pegar a versão nova) e,
 // sem sinal, usa a cópia guardada. Imagens e fontes: usa a cópia guardada.
 // Ao publicar arquivos novos, aumente VERSAO para limpar as cópias antigas.
-const VERSAO = 'meuiagro-v16';
+const VERSAO = 'meuiagro-v17';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest',
-  './app.js', './compras-financeiro.js', './lavoura.js', './analises.js', './meteorologia.js', './fazendas.js', './rh.js', './mercado.js', './assistente.js', './whatsapp.js', './pwa.js', './supabase-config.js', './sync.js', './celular.js', './vendor/supabase.js', './vendor/591.supabase.js',
+  './app.js', './compras-financeiro.js', './lavoura.js', './analises.js', './meteorologia.js', './fazendas.js', './rh.js', './mercado.js', './assistente.js', './whatsapp.js', './pwa.js', './supabase-config.js', './sync.js', './celular.js', './geral.js', './vendor/supabase.js', './vendor/591.supabase.js',
   './logo.jpg', './bg.jpg', './fields.jpg',
   './icones/icone-192.png', './icones/icone-512.png', './icones/icone-maskable-512.png', './icones/apple-touch-icon.png', './icones/favicon-32.png'
 ];
@@ -23,6 +23,8 @@ self.addEventListener('fetch', e => {
   if(req.method !== 'GET') return;
   const url = new URL(req.url);
   if(url.origin !== self.location.origin && !ehFonte(url)) return;
+  // serviço do app (cotações, WhatsApp, local): sempre direto na rede, nunca guardado
+  if(url.origin === self.location.origin && url.pathname.startsWith('/api/')) return;
   if(ehFonte(url) || ehImagem(url)){
     // cópia guardada primeiro
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(resp => { const c = resp.clone(); caches.open(VERSAO).then(ca => ca.put(req, c)); return resp; })));

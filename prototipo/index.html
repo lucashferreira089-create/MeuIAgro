@@ -257,7 +257,7 @@ main.home .hero::after{content:"";position:absolute;inset:12px;background:url("b
  body.is-home main.home .hero{background:linear-gradient(#011509,#02200F 55%,#03260F) !important}
  body.is-home main.home .hero::before,body.is-home main.home .hero::after{display:none}
  body.is-home .hm{display:flex;flex-direction:column;align-items:center;height:100%;padding:8vh 10px 0}
- .hm-logo{width:100%;max-width:420px;height:auto;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 60%,transparent 100%)}
+ .hm-logo{width:100%;max-width:380px;height:auto}
  .hm-feat{list-style:none;margin:5vh 0 0;padding:0;display:flex;flex-direction:column;gap:2.4vh;align-self:stretch;padding-left:10%}
  .hm-feat li{display:flex;align-items:center;gap:10px;color:#E3F1DD;font-size:13px;font-weight:600}
  .hm-feat svg{flex:none;filter:drop-shadow(0 0 6px rgba(155,225,93,.45))}
@@ -413,7 +413,7 @@ table.conf td:nth-child(2),table.conf td:nth-child(3){font-variant-numeric:tabul
  main.home .hero::before{display:none}
  main.home .hero::after{content:"";display:block;position:absolute;left:0;right:0;bottom:0;top:auto;height:24vh;inset:auto 0 0 0;background:radial-gradient(ellipse 60% 100% at 50% 100%,rgba(232,240,70,.95) 0%,rgba(150,210,40,.5) 32%,rgba(40,120,20,0) 75%);filter:none;pointer-events:none}
  body.is-home .hm{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;max-width:980px;margin:0 auto;padding:9vh 4vw 0}
- .hm-logo{width:100%;max-width:900px;height:auto;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+ .hm-logo{width:100%;max-width:min(600px,62vh);height:auto;align-self:center;margin-top:-4vh}
  .hm-feat{list-style:none;margin:6vh 0 0;padding:0 0 0 9%;display:flex;flex-direction:column;gap:3.2vh}
  .hm-feat li{display:flex;align-items:center;gap:22px;color:#F2FAEE;font-size:clamp(18px,1.7vw,26px);font-weight:700}
  .hm-feat svg{flex:none;width:clamp(26px,2.4vw,40px);height:clamp(26px,2.4vw,40px);filter:drop-shadow(0 0 8px rgba(155,225,93,.55))}
@@ -690,7 +690,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 <body>
 <header class="top">
   <button class="burger" aria-label="Abrir menu" onclick="A.toggleSide()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <a class="logo" href="#inicio" onclick="event.preventDefault();A.go('inicio')"><img src="logo.jpg" alt="MeuIAGRO — Inteligência a serviço do agro, ir para o início"></a>
+  <a class="logo" href="#inicio" onclick="event.preventDefault();A.go('inicio')"><img src="marca-topo.webp" width="476" height="120" alt="MeuIAgro — Inteligência a serviço do agro, ir para o início"></a>
   <div class="ctx">
     <form class="goto" onsubmit="event.preventDefault();A.irPagina(document.getElementById('gotoIn').value)">
       <label for="gotoIn" class="lbl">Ir para pág.</label>

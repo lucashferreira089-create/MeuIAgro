@@ -240,6 +240,7 @@ window.vRelAgenda = function(P){
 // ---------- Pág. 01101 Atualizações do aplicativo ----------
 // Novidades: acrescente aqui no topo a cada publicação que o usuário percebe.
 const NOVIDADES = [
+  ['v18', 'Nova marca do MeuIAgro: mapa do Brasil dourado com cana, soja e os ícones do campo. Ícone novo do aplicativo no celular.'],
   ['v17', 'Gestão Geral: Minha agenda com Siri e WhatsApp, e esta tela de atualizações.'],
   ['v16', 'WhatsApp automático (pág. 61102): relatórios chegam sozinhos no WhatsApp.'],
   ['v15', 'Hoje no agro pede a localização com uma explicação antes do aviso do celular.'],

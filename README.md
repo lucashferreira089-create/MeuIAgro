@@ -26,7 +26,7 @@ meuiagro/
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
-│   └── logo.jpg, bg.jpg, fields.jpg
+│   └── marca.webp, marca-topo.webp (marca), bg.jpg, fields.jpg
 ├── design/
 │   ├── proposta-de-telas/         Canvas "MeuIAGRO — Proposta de telas" (23/11)
 │   │   └── project/               Painel (web), Lançamento rápido e Assistente (celular)

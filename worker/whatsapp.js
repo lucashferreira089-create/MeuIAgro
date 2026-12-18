@@ -2,6 +2,7 @@
 // MeuIAgro — WhatsApp oficial (WhatsApp Cloud API, da Meta) pelo Cloudflare
 //
 // POST /api/whatsapp/enviar   o app manda um relatório para um número
+// POST /api/whatsapp/recado   recado automático, só para o número do dono (WHATS_RECADO_PARA)
 // GET  /api/whatsapp/status   diz se o envio está configurado (sem revelar nada)
 // GET  /api/whatsapp/webhook  confirmação do endereço pela Meta
 // POST /api/whatsapp/webhook  mensagens que chegam no número do MeuIAgro
@@ -14,6 +15,9 @@
 //   WHATS_APP_SECRET    "App secret" do app na Meta (confere que a mensagem veio da Meta)
 //   WHATS_VERIFICACAO   palavra combinada para a Meta confirmar o webhook
 //   WHATS_MODELO        (opcional) nome do modelo aprovado; padrão relatorio_meuiagro
+//   WHATS_RECADO_CHAVE  (opcional) senha só do recado; precisa ter 24 letras ou mais e ser
+//                       diferente da WHATS_CHAVE_ENVIO
+//   WHATS_RECADO_PARA   (opcional) número que recebe o recado, com DDD
 //
 // Regra da Meta: texto livre só dentro de 24 h depois que a pessoa falou com o
 // número. Fora disso, só modelo aprovado: o envio tenta texto e, se a Meta
@@ -86,6 +90,23 @@ async function enviar(request, env){
   return resposta({ok:false, erro:explicar(r.erro)}, 502);
 }
 
+// Recado automático (tarefa agendada do Claude). O destino é fixo no servidor: quem tiver a
+// senha do recado não consegue mandar mensagem para mais ninguém.
+// Vai primeiro pelo modelo aprovado, porque fora das 24 h a Meta pode aceitar o texto livre na
+// hora e descartar depois. Se o modelo não existir ou não estiver aprovado, tenta o texto.
+async function recado(request, env){
+  const para = numero(env.WHATS_RECADO_PARA), senha = String(env.WHATS_RECADO_CHAVE || '');
+  if(!env.WHATS_TOKEN || !env.WHATS_NUMERO_ID || !para || senha.length < 24 || senha === env.WHATS_CHAVE_ENVIO)
+    return resposta({ok:false, erro:'O recado automático ainda não foi configurado no Cloudflare.'}, 503);
+  if(!(await iguais(request.headers.get('x-recado-chave') || '', senha))) return resposta({ok:false, erro:'Senha do recado errada.'}, 401);
+  let b; try{ b = await request.json(); }catch(e){ return resposta({ok:false, erro:'Pedido inválido.'}, 400); }
+  const texto = String((b && b.texto) || '').trim();
+  if(!texto) return resposta({ok:false, erro:'Mensagem vazia.'}, 400);
+  let r = await enviarModelo(env, para, b.titulo || 'do dia', texto), modo = 'modelo';
+  if(!r.ok && r.erro && [132000, 132001, 132015, 132016].includes(r.erro.code)){ r = await enviarTexto(env, para, texto); modo = 'texto'; }
+  return r.ok ? resposta({ok:true, modo, id:r.id}) : resposta({ok:false, erro:explicar(r.erro)}, 502);
+}
+
 // ---------- mensagens que chegam ----------
 const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const AJUDA = 'Olá! Aqui é o *MeuIAgro* 🌱\n\nPeça um relatório do seu jeito, por exemplo:\n• chuva dos últimos 7 dias\n• contas a pagar esta semana\n• como está o plantio\n• resumo da fazenda hoje\n\nEu mando um link: toque nele, o app monta o relatório com os dados do seu aparelho e devolve aqui.';
@@ -122,6 +143,7 @@ async function receber(request, env, ctx){
 export async function whatsapp(request, env, ctx, caminho){
   if(caminho === '/api/whatsapp/status') return resposta({ligado:uteis(env), recebe:!!(env.WHATS_APP_SECRET && env.WHATS_VERIFICACAO)});
   if(caminho === '/api/whatsapp/enviar' && request.method === 'POST') return enviar(request, env);
+  if(caminho === '/api/whatsapp/recado' && request.method === 'POST') return recado(request, env);
   if(caminho === '/api/whatsapp/webhook'){
     if(request.method === 'GET'){
       const q = new URL(request.url).searchParams;

@@ -50,10 +50,10 @@ function acertarPerfil(){ const u = usuarioAtual(); if(u && u.perfil!=='gestor')
 
 // ================= Páginas =================
 GESTOES.push({g:'8', id:'seguranca', nome:'Gestão de Segurança', mods:[{id:'81', n:'Usuários e acesso'}]});
-PAGES.push({pg:'81101', n:'Usuários', crud:'usuarios'}, {pg:'81102', n:'Perfis de acesso', view:'vPerfisAcesso'}, {pg:'81201', n:'Trocar usuário', view:'vTrocarUsuario'});
+PAGES.push({pg:'81101', n:'Usuários', crud:'usuarios'}, {pg:'81102', n:'Perfis de acesso', view:'vPerfisAcesso'}, {pg:'81103', n:'Cópia de segurança', view:'vCopia'}, {pg:'81201', n:'Trocar usuário', view:'vTrocarUsuario'});
 PAGES.forEach(p => { p.mod = p.pg.slice(0,2); p.tipo = p.pg[2]; });
 PAGES.sort((a,b) => a.pg < b.pg ? -1 : 1);
-MENU_APP.push(['Segurança', [['81101','Usuários','gestor'],['81102','Perfis de acesso','gestor'],['81201','Trocar usuário']]]);
+MENU_APP.push(['Segurança', [['81101','Usuários','gestor'],['81102','Perfis de acesso','gestor'],['81103','Cópia de segurança','gestor'],['81201','Trocar usuário']]]);
 
 const outroGestor = id => ativosSG().some(u => u.id!==id && u.perfil==='gestor');
 CRUD.usuarios = {title:'Usuário', label:o=>o.nome, cols:['nome','apelido','perfil','ativo'], fields:[
@@ -155,6 +155,21 @@ window.vTrocarUsuario = function(P){
     const on = at && at.id===u.id;
     return '<button type="button" class="opcao'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="A.sgUsar(\''+esc(u.id)+'\')"><b>'+esc(u.nome)+'</b><small>'+esc(PERFIL_NOME[u.perfil])+(on?' · usando agora':'')+'</small></button>';
   }).join('')+'</div>';
+};
+// Cópia de segurança: arquivo com os dados que este aparelho tem agora
+window.vCopia = function(P){
+  const n = Object.keys(S).reduce((t,k) => t + (Array.isArray(S[k]) ? S[k].length : 0), 0), u = lerPref('meuiagro-copia');
+  return pageHead(P, 'Guarde um arquivo com todos os dados, fora do sistema.')+avisoSG()+'<div class="card stack" style="max-width:620px"><p style="margin:0">O arquivo leva <b>'+fmt(n,0)+' registros</b>'+(comConta() ? ' da '+esc(SY.empresa ? SY.empresa.nome : 'empresa') : ' de demonstração')+'. Baixe uma vez por semana e guarde no computador ou no Google Drive.</p>'+
+    (comConta() && SY.status!=='ok' ? '<div class="note n-warn">Este aparelho não está sincronizado agora. Conecte à internet antes, para a cópia sair completa.</div>' : '')+
+    '<p class="mut" style="margin:0">Última cópia neste aparelho: '+(u ? dbr(u) : 'nenhuma')+'. O arquivo tem dados da empresa: não mande para qualquer pessoa. Para usar a cópia e recuperar os dados, fale com o suporte do MeuIAgro.</p><button class="btn pri" style="align-self:flex-start" onclick="A.sgCopia()">Baixar cópia</button></div>';
+};
+A.sgCopia = async function(){
+  if(!ehGestorSG()) return;
+  if(comConta() && navigator.onLine) await ciclo();
+  const d = {}; Object.keys(S).forEach(k => { if(!SO_LOCAL.includes(k)) d[k] = S[k]; });
+  const b = new Blob([JSON.stringify({sistema:'MeuIAgro', formato:1, empresa:(SY.empresa && SY.empresa.nome) || 'demonstração', feitaEm:new Date().toISOString(), dados:d})], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'MeuIAgro-copia-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  gravarPref('meuiagro-copia', today()); ui.sgMsg = 'Cópia baixada. Confira na pasta de downloads.'; render();
 };
 const vSemAcesso = () => '<div class="card stack" style="max-width:520px"><h1 style="font-size:24px">Sem acesso a esta página</h1><p style="margin:0">O perfil <b>'+esc(PERFIL_NOME[ui.perfil])+'</b> não abre esta página. Se você precisa dela, peça ao gestor.</p><div class="row"><button class="btn pri" onclick="A.go(\'inicio\')">Ir para o Início</button><button class="btn" onclick="A.pg(\'81201\')">Trocar usuário</button></div></div>';
 

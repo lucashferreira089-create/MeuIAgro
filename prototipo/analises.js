@@ -215,7 +215,7 @@ Object.assign(A, {
     const f = ui.so;
     if(!f.talhoes.length){ f.err = 'Escolha pelo menos um talhão.'; return render(); }
     const profs = f.prof==='ambas' ? ['0-20','20-40'] : [f.prof], ids = [];
-    f.talhoes.forEach(t => profs.forEach(p => { const n = {id:S.seq.as++, data:f.data||today(), talhao:t, prof:p, subamostras:parseInt(f.subamostras)||0, lab:f.lab, laudo:'', status:'Coletada', dataRes:'', res:{}, obs:String(f.obs).trim(), osIds:[]}; S.amSolo.push(n); ids.push(n.id); }));
+    f.talhoes.forEach(t => profs.forEach(p => { const n = {id:proxNum('as'), data:f.data||today(), talhao:t, prof:p, subamostras:parseInt(f.subamostras)||0, lab:f.lab, laudo:'', status:'Coletada', dataRes:'', res:{}, obs:String(f.obs).trim(), osIds:[]}; S.amSolo.push(n); ids.push(n.id); }));
     save();
     A.pg('14202', {msg: ids.length+' amostra(s) registrada(s): '+ids.map(id => { const a = S.amSolo.find(x=>x.id===id); return code('AS',id)+' ('+tal(a.talhao).nome+' · '+a.prof+' cm)'; }).join(', ')+'. Escreva o código no saquinho da amostra.'});
   },
@@ -259,8 +259,7 @@ Object.assign(A, {
     const agrId = ui.so.agr || (S.agronomos[0]||{}).id;
     if(!p || !(dose>0)) return;
     const total = +(dose * t.area).toFixed(3);
-    S.seq.os++;
-    const os = {id:S.seq.os, analiseId:null, soloId:a.id, origemTxt:'Análise de solo '+code('AS',a.id)+' · '+t.nome, tipo:'TS4', criadaEm:today(), talhoes:[{id:t.id, area:t.area, qtd:total}], produtoId:p.id, dose, total, area:t.area, agronomo:agrId, status:'Aprovada', hist:[{data:today(), txt:'OS de '+(tipo==='gesso'?'gessagem':'calagem')+' criada pela análise de solo '+code('AS',a.id)+' · '+fmt(dose,2)+' t/ha de '+p.nome}]};
+    const os = {id:proxNum('os'), analiseId:null, soloId:a.id, origemTxt:'Análise de solo '+code('AS',a.id)+' · '+t.nome, tipo:'TS4', criadaEm:today(), talhoes:[{id:t.id, area:t.area, qtd:total}], produtoId:p.id, dose, total, area:t.area, agronomo:agrId, status:'Aprovada', hist:[{data:today(), txt:'OS de '+(tipo==='gesso'?'gessagem':'calagem')+' criada pela análise de solo '+code('AS',a.id)+' · '+fmt(dose,2)+' t/ha de '+p.nome}]};
     S.os.push(os);
     p.reservado = +(p.reservado + total).toFixed(3);
     S.movs.push({data:today(), produtoId:p.id, tipo:'Reserva', qtd:total, ref:code('OS',os.id)});
@@ -273,7 +272,7 @@ Object.assign(A, {
     const f = ui.fo, t = tal(f.talhao);
     if(!t){ f.err = 'Escolha o talhão.'; return render(); }
     if(!String(f.estadio).trim()){ f.err = 'Informe o estádio da cultura (ex.: início do florescimento).'; return render(); }
-    const n = {id:S.seq.af++, data:f.data||today(), talhao:t.id, cultura:t.cultura, estadio:String(f.estadio).trim(), folha:String(f.folha).trim(), lab:f.lab, laudo:'', status:'Coletada', dataRes:'', res:{}, obs:String(f.obs).trim()};
+    const n = {id:proxNum('af'), data:f.data||today(), talhao:t.id, cultura:t.cultura, estadio:String(f.estadio).trim(), folha:String(f.folha).trim(), lab:f.lab, laudo:'', status:'Coletada', dataRes:'', res:{}, obs:String(f.obs).trim()};
     S.amFoliar.push(n); save();
     A.pg('14203', {msg:'Amostra '+code('AF',n.id)+' registrada ('+t.nome+'). Escreva o código no saquinho e envie ao laboratório.'});
   },

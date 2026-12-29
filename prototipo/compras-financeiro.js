@@ -220,7 +220,7 @@ Object.assign(A, {
     }
     if(!itens.length){ o.err = 'Coloque pelo menos um item.'; return render(); }
     if(o.tipo==='imediata' && !String(o.motivo).trim()){ o.err = 'Na compra imediata, conte o motivo da urgência.'; return render(); }
-    const n = {id:S.seq.oc++, data:today(), tipo:o.tipo, fornecedor:o.fornecedor, itens, entrega:o.entrega, pag:{n:o.pag.n||1, intervalo:o.pag.intervalo||30, forma:o.pag.forma}, motivo:String(o.motivo).trim(), jaComprado:!!o.jaComprado, conf:null, nfId:null, por:ui.perfil, hist:[]};
+    const n = {id:proxNum('oc'), data:today(), tipo:o.tipo, fornecedor:o.fornecedor, itens, entrega:o.entrega, pag:{n:o.pag.n||1, intervalo:o.pag.intervalo||30, forma:o.pag.forma}, motivo:String(o.motivo).trim(), jaComprado:!!o.jaComprado, conf:null, nfId:null, por:ui.perfil, hist:[]};
     const tot = ocTotal(n);
     if(rascunho){ n.status = 'Rascunho'; ocLog(n,'Rascunho salvo'); }
     else if(o.tipo==='imediata'){ n.status = 'Aguardando nota'; if(tot > lim()){ n.conf = 'pendente'; ocLog(n,'Compra imediata registrada · gestor confirma depois (acima de '+brl(lim())+')'); } else ocLog(n,'Compra imediata registrada'); }
@@ -277,7 +277,7 @@ Object.assign(A, {
     if(!fid){ fid = cadastrarForn(d); nf.fornId = fid; }
     const itens = d.itens.map(it => ({produtoId:it.produtoId||null, desc:it.produtoId?'':it.desc, un:it.produtoId?prod(it.produtoId).un:it.un, qtd:+it.qtd, preco:+it.preco}));
     if(!itens.length) itens.push({produtoId:null, desc:'Compra conforme NF '+d.num, un:'un', qtd:1, preco:d.total});
-    const o = {id:S.seq.oc++, data:d.emissao||today(), tipo:'imediata', fornecedor:fid, itens, entrega:d.emissao, pag:{n:Math.max(1,d.dups.length||1), intervalo:30, forma:'Boleto'}, motivo:'Registrada a partir da nota '+d.num+' (sem ordem de compra).', jaComprado:true, status:'Aguardando nota', conf:null, nfId:null, por:ui.perfil, hist:[]};
+    const o = {id:proxNum('oc'), data:d.emissao||today(), tipo:'imediata', fornecedor:fid, itens, entrega:d.emissao, pag:{n:Math.max(1,d.dups.length||1), intervalo:30, forma:'Boleto'}, motivo:'Registrada a partir da nota '+d.num+' (sem ordem de compra).', jaComprado:true, status:'Aguardando nota', conf:null, nfId:null, por:ui.perfil, hist:[]};
     if(ocTotal(o) > lim()) o.conf = 'pendente';
     ocLog(o, 'Compra imediata criada pela nota '+d.num+(o.conf?' · gestor confirma depois':''));
     S.ocs.push(o); save(); nf.ocId = o.id; casarItens(nf); render();
@@ -292,12 +292,12 @@ Object.assign(A, {
     if(!parc.length || Math.abs(parc.reduce((s,p)=>s+p.valor,0) - d.total) > 0.05){ nf.err = 'A soma das parcelas precisa ser igual ao valor da nota ('+brl(d.total)+').'; return render(); }
     const cat = nf.categoria || catPadrao(d.itens.length ? d.itens : o.itens);
     const itens = d.itens.length ? d.itens : o.itens.map(it=>({desc:itNome(it), un:itUn(it), qtd:it.qtd, preco:it.preco, produtoId:it.produtoId}));
-    const n = {id:S.seq.nf++, num:d.num, serie:d.serie||'1', chave:d.chave||'', fornecedor:o.fornecedor, emissao:d.emissao||today(), total:d.total, ocId:o.id, origem:nf.modo==='xml'?'xml':'digitada', itens:itens.map(it=>({desc:it.desc, un:it.un, qtd:+it.qtd, preco:+it.preco, produtoId:it.produtoId||null})), categoria:cat};
+    const n = {id:proxNum('nf'), num:d.num, serie:d.serie||'1', chave:d.chave||'', fornecedor:o.fornecedor, emissao:d.emissao||today(), total:d.total, ocId:o.id, origem:nf.modo==='xml'?'xml':'digitada', itens:itens.map(it=>({desc:it.desc, un:it.un, qtd:+it.qtd, preco:+it.preco, produtoId:it.produtoId||null})), categoria:cat};
     S.nfs.push(n);
     let nEst = 0;
     n.itens.forEach(it => { const p = prod(it.produtoId); if(!p) return; p.saldo = +(p.saldo + it.qtd).toFixed(3); S.movs.push({data:n.emissao, produtoId:p.id, tipo:'Entrada (NF)', qtd:it.qtd, ref:'NF '+n.num+' · '+ocNum(o)}); nEst++; });
     const f = forn(o.fornecedor), desc = ocTitulo(o).replace(/ · .*$/,'');
-    const ids = parc.map(p => { const t = {id:S.seq.tit++, tipo:'pagar', parceiroId:o.fornecedor, parceiro:f.nome, desc, doc:'NF '+n.num, categoria:cat, parcela:p.n, venc:p.venc, valor:p.valor, forma:nf.parc.forma||o.pag.forma||'Boleto', baixa:null, origem:{t:'nf', id:n.id}}; S.titulos.push(t); return t.id; });
+    const ids = parc.map(p => { const t = {id:proxNum('tit'), tipo:'pagar', parceiroId:o.fornecedor, parceiro:f.nome, desc, doc:'NF '+n.num, categoria:cat, parcela:p.n, venc:p.venc, valor:p.valor, forma:nf.parc.forma||o.pag.forma||'Boleto', baixa:null, origem:{t:'nf', id:n.id}}; S.titulos.push(t); return t.id; });
     o.status = 'Recebida'; o.nfId = n.id; ocLog(o, 'Nota NF '+n.num+' lançada · '+parc.length+' parcela(s) em contas a pagar'+(nEst?' · '+nEst+' item(ns) no estoque':''));
     save();
     ui.nfOk = {nf:n.id, oc:o.id, parc:ids.length, est:nEst, total:n.total, primeiro:parc[0]};
@@ -329,7 +329,7 @@ Object.assign(A, {
     if(!(tot>0)){ n.err = 'Valor inválido.'; return render(); }
     if(!n.venc1){ n.err = 'Informe o 1º vencimento.'; return render(); }
     const ps = gerarParcelas(tot, n.n, n.venc1, n.intervalo);
-    ps.forEach(p => S.titulos.push({id:S.seq.tit++, tipo:n.tipo, parceiroId:n.parceiroId||null, parceiro:nome, desc:String(n.desc).trim(), doc:String(n.doc).trim(), categoria:n.categoria, parcela:p.n, venc:p.venc, valor:p.valor, forma:n.forma, baixa:null, origem:null}));
+    ps.forEach(p => S.titulos.push({id:proxNum('tit'), tipo:n.tipo, parceiroId:n.parceiroId||null, parceiro:nome, desc:String(n.desc).trim(), doc:String(n.doc).trim(), categoria:n.categoria, parcela:p.n, venc:p.venc, valor:p.valor, forma:n.forma, baixa:null, origem:null}));
     save(); A.pg(ui.fin.pg, {keep:true, msg:ps.length+' parcela(s) lançada(s) — total '+brl(tot)+'.'});
   },
   fxModo(m){ ui.fx.modo = m; render(); }

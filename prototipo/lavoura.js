@@ -154,7 +154,7 @@ Object.assign(A, {
       if(q > disp(p) + 0.0001){ f.err = 'Estoque insuficiente de '+p.nome+': disponível '+fmt(disp(p),3)+' '+p.un+'.'; return render(); }
       insumo = {produtoId:p.id, qtd:q};
     }
-    const n = {id:S.seq.pl++, data:f.data||today(), talhao:t.id, safra:t.safra, cultura:t.cultura, variedade:f.variedade||t.variedade, area:+a.toFixed(2), equipe:f.equipe, sistema:eqp(f.equipe).tipo||'mecanizado', espacamento:String(f.espacamento).trim(), insumo, obs:String(f.obs).trim()};
+    const n = {id:proxNum('pl'), data:f.data||today(), talhao:t.id, safra:t.safra, cultura:t.cultura, variedade:f.variedade||t.variedade, area:+a.toFixed(2), equipe:f.equipe, sistema:eqp(f.equipe).tipo||'mecanizado', espacamento:String(f.espacamento).trim(), insumo, obs:String(f.obs).trim()};
     S.plantios.push(n);
     if(insumo){ const p = prod(insumo.produtoId); p.saldo = +(p.saldo - insumo.qtd).toFixed(3); S.movs.push({data:n.data, produtoId:p.id, tipo:'Saída (plantio)', qtd:insumo.qtd, ref:code('PL',n.id)+' · '+t.nome}); }
     save();
@@ -183,7 +183,7 @@ Object.assign(A, {
     if(!ps.length){ f.err = 'Não há padrões de qualidade cadastrados para '+cult(t.cultura).nome+' (pág. 11108).'; return render(); }
     const pontos = f.pontos.map(pt => { const o = {}; ps.forEach(p => { const v = pnum(pt[p.id]); if(!isNaN(v)) o[p.id] = v; }); return o; }).filter(o => Object.keys(o).length);
     if(!pontos.length){ f.err = 'Preencha as medidas de pelo menos um ponto.'; return render(); }
-    const n = {id:S.seq.ql++, data:f.data||today(), talhao:t.id, cultura:t.cultura, plantioId:f.plantioId ? +f.plantioId : null, avaliador:String(f.avaliador).trim(), pontos, obs:String(f.obs).trim()};
+    const n = {id:proxNum('ql'), data:f.data||today(), talhao:t.id, cultura:t.cultura, plantioId:f.plantioId ? +f.plantioId : null, avaliador:String(f.avaliador).trim(), pontos, obs:String(f.obs).trim()};
     S.qualidades.push(n); save();
     const r = resumoQual(n);
     A.pg('11202', {id:n.id, msg: r.fora ? 'Avaliação salva: '+r.fora+' item(ns) fora do padrão no '+t.nome+'.' : 'Avaliação salva: tudo no padrão no '+t.nome+'.'});
@@ -200,7 +200,7 @@ Object.assign(A, {
     if(!String(f.material).trim()){ f.err = 'O que foi transportado?'; return render(); }
     if(!(q>0)){ f.err = 'Digite a quantidade transportada.'; return render(); }
     if(!String(f.placa).trim()){ f.err = 'Digite a placa do caminhão.'; return render(); }
-    const n = {id:S.seq.tr++, data:f.data||today(), origem:f.origem, origemTxt:String(f.origemTxt).trim(), destino:f.destino, material:String(f.material).trim(), produtoId:null, qtd:+q.toFixed(3), un:f.un||'t', placa:String(f.placa).trim().toUpperCase(), motorista:String(f.motorista).trim(), saida:f.saida, chegada:f.chegada, ticket:String(f.ticket).trim(), obs:String(f.obs).trim()};
+    const n = {id:proxNum('tr'), data:f.data||today(), origem:f.origem, origemTxt:String(f.origemTxt).trim(), destino:f.destino, material:String(f.material).trim(), produtoId:null, qtd:+q.toFixed(3), un:f.un||'t', placa:String(f.placa).trim().toUpperCase(), motorista:String(f.motorista).trim(), saida:f.saida, chegada:f.chegada, ticket:String(f.ticket).trim(), obs:String(f.obs).trim()};
     S.transportes.push(n); save();
     const msg = 'Viagem '+code('TR',n.id)+' registrada: '+fmt(q,3)+' '+n.un+' para o '+tal(n.destino).nome+'.';
     if(outra){ ui.tr = novoTransp(n.destino); ui.tr.data = n.data; ui.lf.msg = msg; render(); window.scrollTo(0,0); }

@@ -92,7 +92,7 @@ function painelApp(){
 // ================= Menu curto =================
 const MENU_APP = [
   ['Lançado', [['21201','Abastecimentos'],['12203','Insumos usados'],['13201','Colheitas'],['12201','Ordens de serviço'],['01201','Minha agenda']]],
-  ['Consultar', [['31202','Estoque'],['21202','Revisões das máquinas'],['21203','Quebras e consertos'],['21301','Painel de máquinas'],['14305','Mapa de calor'],['32302','Termômetro dos insumos'],['11301','Chuva'],['71301','Lucro por talhão','gestor'],['41201','Contas a pagar','gestor'],['32202','Aprovar compras','gestor'],['32204','Cotações','gestor']]]
+  ['Consultar', [['31202','Estoque'],['21202','Revisões das máquinas'],['21203','Quebras e consertos'],['21301','Painel de máquinas'],['14305','Mapa de calor'],['32302','Termômetro dos insumos'],['11306','Histórico do clima'],['11301','Chuva'],['71301','Lucro por talhão','gestor'],['41201','Contas a pagar','gestor'],['32202','Aprovar compras','gestor'],['32204','Cotações','gestor']]]
 ];
 { const _side = renderSide; renderSide = function(){
   _side(); const s = $('side'), app = modoApp(); document.body.classList.toggle('modo-app', app);

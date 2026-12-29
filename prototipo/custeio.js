@@ -148,7 +148,7 @@ Object.assign(A, {
     if(!(q>0)) return erro('Digite a quantidade usada.');
     if(!f.data || f.data>today()) return erro('Confira a data.');
     if(q > disp(p)+0.0001) return erro('No estoque só tem '+fmt(disp(p),2)+' '+p.un+' de '+p.nome+' livre. Confira a quantidade ou lance a entrada antes.');
-    const n = {id:S.seq.us++, data:f.data, talhao:t.id, produtoId:p.id, qtd:q, obs:String(f.obs).trim()};
+    const n = {id:proxNum('us'), data:f.data, talhao:t.id, produtoId:p.id, qtd:q, obs:String(f.obs).trim()};
     S.usos.push(n); p.saldo = +(p.saldo - q).toFixed(3); S.movs.push({data:n.data, produtoId:p.id, tipo:'Saída (uso no talhão)', qtd:q, ref:code('UI',n.id)+' · '+t.nome}); save();
     const msg = fmt(q,2)+' '+p.un+' de '+p.nome+' lançados no '+t.nome+'.';
     if(outro){ A.pg('12203', {novo:true, talhao:t.id, msg}); ui.us.data = n.data; render(); } else A.pg('12203', {msg});
@@ -168,7 +168,7 @@ Object.assign(A, {
     if(!t) return erro('Escolha o talhão.');
     if(!(q>0)) return erro('Digite quanto foi colhido.');
     if(!f.data || f.data>today()) return erro('Confira a data.');
-    S.colheitas.push({id:S.seq.ch++, data:f.data, talhao:t.id, qtd:q, final:!!f.final, ticket:String(f.ticket).trim(), obs:String(f.obs).trim()});
+    S.colheitas.push({id:proxNum('ch'), data:f.data, talhao:t.id, qtd:q, final:!!f.final, ticket:String(f.ticket).trim(), obs:String(f.obs).trim()});
     if(f.final) t.situacao = 'Colhido'; else if(t.situacao!=='Colhido') t.situacao = 'Em colheita';
     save(); A.pg('13201', {msg:fmt(q,2)+' '+unProd(t.cultura)+' colhidas no '+t.nome+'.'+(f.final?' Talhão encerrado: o lucro já aparece na pág. 71301.':'')});
   },
@@ -181,7 +181,7 @@ Object.assign(A, {
     if(!f.tipo) return erro('Escolha o tipo de gasto.');
     if(!(v>0)) return erro('Digite o valor.');
     if(!f.data || f.data>today()) return erro('Confira a data.');
-    S.gastosTal.push({id:S.seq.gt++, data:f.data, talhao:t.id, tipo:f.tipo, desc:String(f.desc).trim(), valor:+v.toFixed(2)}); save();
+    S.gastosTal.push({id:proxNum('gt'), data:f.data, talhao:t.id, tipo:f.tipo, desc:String(f.desc).trim(), valor:+v.toFixed(2)}); save();
     A.pg('71201', {msg:brl(v)+' lançados no '+t.nome+'.'});
   },
   gtExcluir(id){ if(ui.cuDel!=='gt'+id){ ui.cuDel = 'gt'+id; return render(); } S.gastosTal = S.gastosTal.filter(x=>x.id!==id); save(); A.pg('71201', {msg:'Gasto excluído.'}); },

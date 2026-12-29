@@ -240,6 +240,7 @@ window.vRelAgenda = function(P){
 // ---------- Pág. 01101 Atualizações do aplicativo ----------
 // Novidades: acrescente aqui no topo a cada publicação que o usuário percebe.
 const NOVIDADES = [
+  ['v27', 'Dois aparelhos podem lançar ao mesmo tempo, até sem internet, sem repetir número nem perder saldo de estoque. A aprovação de compra e de serviço também é conferida no banco. Novo: cópia de segurança (pág. 81103) e histórico do clima da região, com chuva, temperatura e umidade dos últimos 30 anos (pág. 11306).'],
   ['v26', 'Entrar com e-mail e senha: cada pessoa com a própria conta, e o gestor libera e escolhe o perfil. Os dados da empresa ficam iguais em todos os aparelhos.'],
   ['v25', 'Gestão de Segurança: cadastro de usuários, perfis de acesso e troca de usuário. O Início chama você pelo nome.'],
   ['v24', 'Nova marca do MeuIAgro: o M feito de duas folhas, mais simples e fácil de ler no celular. Ícone novo do aplicativo.'],

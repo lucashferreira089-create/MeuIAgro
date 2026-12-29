@@ -15,7 +15,7 @@ const SY = {cli:null, sessao:null, empresas:[], empresa:null, membros:[], status
 const SYNC_KEY = 'meuiagro-sync';
 const SO_LOCAL = ['relSalvos','metDemo','fazV2','mapaV1','seq','agenda'];         // chaves que ficam só neste aparelho (seq é recalculado; agenda é pessoal)
 const CAMPOS_LOCAIS = {colaboradores:['eu']};                   // campos que ficam só neste aparelho
-const SEQ_PRE = {an:'analises', os:'os'}, SEQ_POS = {oc:'ocs', nf:'nfs', tit:'titulos', pl:'plantios', ql:'qualidades', tr:'transportes', as:'amSolo', af:'amFoliar'};
+const SEQ_PRE = {an:'analises', os:'os'}, SEQ_POS = {oc:'ocs', nf:'nfs', tit:'titulos', pl:'plantios', ql:'qualidades', tr:'transportes', as:'amSolo', af:'amFoliar', ct:'cotas', us:'usos', ch:'colheitas', gt:'gastosTal', ab:'abast', rv:'revisoes', qb:'quebras'};
 let SM = (() => { try{ return JSON.parse(localStorage.getItem(SYNC_KEY)) || {}; }catch(e){ return {}; } })();
 SM.base = SM.base || {};
 const salvarSM = () => { try{ localStorage.setItem(SYNC_KEY, JSON.stringify(SM)); }catch(e){} };
@@ -44,14 +44,55 @@ function registrosDoEstado(){
 }
 function recalcularSeq(){
   S.seq = S.seq || {};
-  const maxNum = arr => (arr||[]).reduce((m,x) => Math.max(m, +x.id || 0), 0);
+  const maxNum = arr => (arr||[]).reduce((m,x) => +x.id < 1000000 ? Math.max(m, +x.id) : m, 0);
   Object.entries(SEQ_PRE).forEach(([k,c]) => S.seq[k] = Math.max(S.seq[k]||0, maxNum(S[c])));
   Object.entries(SEQ_POS).forEach(([k,c]) => S.seq[k] = Math.max(S.seq[k]||1, maxNum(S[c]) + 1));
   let n = S.seq.n || 100, mat = S.seq.mat || 0;
-  Object.keys(S).forEach(k => { if(Array.isArray(S[k])) S[k].forEach(x => { const m = x && typeof x.id==='string' && x.id.match(/^[A-Z]+(\d+)$/); if(m) n = Math.max(n, +m[1]); }); });
-  (S.produtos||[]).forEach(p => { const m = String(p.id).match(/^M(\d+)$/); if(m) mat = Math.max(mat, +m[1]); });
+  Object.keys(S).forEach(k => { if(Array.isArray(S[k])) S[k].forEach(x => { const m = x && typeof x.id==='string' && x.id.match(/^[A-Z]+(\d+)$/); if(m && +m[1] < 1000000) n = Math.max(n, +m[1]); }); });
+  (S.produtos||[]).forEach(p => { const m = String(p.id).match(/^M(\d+)$/); if(m && +m[1] < 1000000) mat = Math.max(mat, +m[1]); });
   S.seq.n = n; S.seq.mat = mat;
 }
+// ================= Números reservados =================
+// Cada aparelho guarda uma faixa de números por série (reservar_numeros no banco) e gasta dela
+// mesmo sem internet. Fica em chave própria e é relida a cada uso, porque pode haver duas abas.
+const NUM_KEY = 'meuiagro-numeros', FAIXA = 20, FAIXA_MIN = 8;
+const lerNum = () => { try{ const n = JSON.parse(localStorage.getItem(NUM_KEY)); return n && n.empresa===SM.empresaId ? n : {empresa:SM.empresaId, s:{}}; }catch(e){ return {empresa:SM.empresaId, s:{}}; } };
+const gravarNum = n => { try{ localStorage.setItem(NUM_KEY, JSON.stringify(n)); }catch(e){} };
+const sobra = f => (f||[]).reduce((t,x) => t + x[1] - x[0] + 1, 0);
+{ const _prox = proxNum; proxNum = function(k){
+  if(!SY.membro) return _prox(k);
+  const n = lerNum(), f = n.s[k] || [];
+  if(!f.length) return 1000000 + Math.floor(Math.random()*8000000);   // faixa acabou sem internet: número alto, sem risco de repetir
+  const v = f[0][0]++; if(f[0][0] > f[0][1]) f.shift();
+  n.s[k] = f; gravarNum(n); return v;
+}; }
+async function reservarNumeros(){
+  if(!SY.empresa || !navigator.onLine || SY.reservando) return;
+  const n = lerNum(), pedido = {}; recalcularSeq();
+  Object.keys(SEQ_PRE).concat(Object.keys(SEQ_POS), ['n','mat']).forEach(k => { if(sobra(n.s[k]) < FAIXA_MIN) pedido[k] = {qtd:FAIXA, min:Math.min(900000, (S.seq[k]||0) + (SERIE_ANTES.includes(k)?1:0)) || 1}; });
+  if(!Object.keys(pedido).length) return;
+  SY.reservando = true;
+  try{
+    const {data, error} = await SY.cli.rpc('reservar_numeros', {p_empresa:SY.empresa.id, p_pedido:pedido}); if(error) throw error;
+    const g = lerNum(); Object.keys(data||{}).forEach(k => (g.s[k] = g.s[k] || []).push(data[k])); gravarNum(g);
+  } finally { SY.reservando = false; }
+}
+
+// ================= Saldo do estoque pelos movimentos =================
+// Dois aparelhos podem mexer no mesmo material. O saldo é sempre a base do material mais a soma dos
+// movimentos, que são registros separados e nunca se apagam. Tipo novo de movimento entra em efeitoMov.
+function efeitoMov(t){
+  if(/^(Entrada|Estorno|Saldo inicial)/.test(t)) return [1,0];
+  if(t==='Reserva') return [0,1];
+  if(/^Reserva liberada/.test(t)) return [0,-1];
+  if(/^Saída \(aplicação/.test(t)) return [-1,-1];
+  return /^Saída/.test(t) ? [-1,0] : [0,0];
+}
+const r3 = x => +(+x).toFixed(3);
+function somaMovs(){ const m = {}; (S.movs||[]).forEach(x => { const e = efeitoMov(x.tipo), q = +x.qtd || 0, s = m[x.produtoId] = m[x.produtoId] || [0,0]; s[0] += e[0]*q; s[1] += e[1]*q; }); return m; }
+function basesEstoque(){ if(!(S.produtos||[]).some(p => p.saldoBase==null)) return; const m = somaMovs(); S.produtos.forEach(p => { if(p.saldoBase==null){ const s = m[p.id] || [0,0]; p.saldoBase = r3((p.saldo||0) - s[0]); p.reservaBase = r3((p.reservado||0) - s[1]); } }); }
+function recalcularSaldos(){ basesEstoque(); const m = somaMovs(); (S.produtos||[]).forEach(p => { const s = m[p.id] || [0,0]; p.saldo = r3(p.saldoBase + s[0]); p.reservado = Math.max(0, r3((p.reservaBase||0) + s[1])); }); }
+
 function aplicarLinhas(linhas){
   if(!linhas.length) return 0;
   let mudou = 0;
@@ -76,7 +117,7 @@ function aplicarLinhas(linhas){
     if(i>=0) arr[i] = novo; else arr.push(novo);
     SM.base[k] = h; mudou++;
   });
-  if(mudou){ recalcularSeq(); _salvarLocal(); }
+  if(mudou){ recalcularSeq(); if(linhas.some(r => r.colecao==='movs' || r.colecao==='produtos')) recalcularSaldos(); _salvarLocal(); }
   SY.aplicando = false;
   salvarSM();
   return mudou;
@@ -97,6 +138,21 @@ async function carregarRegras(){
 }
 
 // ================= Enviar e buscar =================
+const linhaBanco = ({_k,_h,...r}) => r;
+const igual = (a, b) => { const o = x => x && typeof x==='object' ? Array.isArray(x) ? x.map(o) : Object.keys(x).sort().reduce((r,k) => (r[k] = o(x[k]), r), {}) : x; return JSON.stringify(o(a))===JSON.stringify(o(b)); };
+// Devolve os que já estavam no banco por mim mesmo (envio repetido): esses podem ser atualizados.
+// Se o código foi usado por outra pessoa, vale o dela e o meu vira aviso na tela Conta.
+async function enviarNovos(novos){
+  const {data, error} = await SY.cli.from('registros').upsert(novos.map(linhaBanco), {onConflict:'empresa_id,colecao,id', ignoreDuplicates:true}).select('colecao,id'); if(error) throw error;
+  const ok = new Set((data||[]).map(r => chaveReg(r.colecao, r.id))), batidos = novos.filter(r => !ok.has(r._k)), meus = [], delas = [];
+  for(const c of [...new Set(batidos.map(r => r.colecao))]){
+    const l = batidos.filter(r => r.colecao===c), {data:d, error:e} = await SY.cli.from('registros').select('colecao,id,dados,apagado,atualizado_por').eq('empresa_id', SY.empresa.id).eq('colecao', c).in('id', l.map(r => r.id)); if(e) throw e;
+    l.forEach(r => { const x = (d||[]).find(y => y.id===r.id); if(!x || x.atualizado_por===SY.sessao.user.id) return meus.push(r); r._h = null; delas.push(x);
+      if(c!=='_meta' && !igual(x.dados, r.dados)) (SM.avisos = SM.avisos || []).push({c, id:r.id, n:String(r.dados.nome || r.dados.desc || r.dados.codigo || ''), dados:r.dados}); });
+  }
+  if(delas.length) SY.depois = (SY.depois||[]).concat(delas);
+  return meus;
+}
 async function enviar(){
   if(!SY.empresa || !SY.cli || SY.enviando) return;
   if(!navigator.onLine){ SY.status = 'offline'; contarPend(); return atualizarSide(); }
@@ -109,11 +165,14 @@ async function enviar(){
   try{
     for(let i = 0; i < linhas.length; i += 300){
       const lote = linhas.slice(i, i+300);
-      const {error} = await SY.cli.from('registros').upsert(lote.map(({_k,_h,...r}) => r), {onConflict:'empresa_id,colecao,id'});
-      if(error) throw error;
+      // registro novo nunca passa por cima de um que já existe; só o que já era conhecido é atualizado
+      const novos = lote.filter(r => !r.apagado && SM.base[r._k]===undefined), ja = lote.filter(r => !novos.includes(r));
+      if(novos.length) ja.push(...await enviarNovos(novos));
+      if(ja.length){ const {error} = await SY.cli.from('registros').upsert(ja.map(linhaBanco), {onConflict:'empresa_id,colecao,id'}); if(error) throw error; }
       lote.forEach(r => { if(r._h) SM.base[r._k] = r._h; else delete SM.base[r._k]; });
       salvarSM();
     }
+    if(SY.depois){ const d = SY.depois; SY.depois = null; aplicarLinhas(d); }
     SY.pend = 0; SY.status = 'ok'; SY.ultimo = new Date(); SY.erro = '';
   }catch(e){ SY.status = navigator.onLine ? 'erro' : 'offline'; SY.erro = (e && e.message) || 'Falha ao enviar'; }
   SY.enviando = false; atualizarSide();
@@ -141,6 +200,7 @@ async function ciclo(){
     if(await acessoMudou()) return;
     await enviar();
     const n = aplicarLinhas(await buscar(false));
+    await reservarNumeros();
     SY.ultimo = new Date(); if(SY.status!=='erro') SY.status = 'ok';
     if(n) render(); else atualizarSide();
   }catch(e){ SY.status = 'erro'; SY.erro = e.message || String(e); atualizarSide(); }
@@ -157,19 +217,19 @@ async function primeiraLigacao(){
     SM.base = {}; SM.ultimoPull = null;
     const remotas = await buscar(true);
     if(remotas.length || !gestorConta()) Object.keys(S).forEach(k => { if(!SO_LOCAL.includes(k) && Array.isArray(S[k])) S[k] = []; });
-    aplicarLinhas(remotas);
+    aplicarLinhas(remotas); basesEstoque();
     codigosMovs(); SY.aplicando = true; _salvarLocal(); SY.aplicando = false;
     SM.empresaId = SY.empresa.id; guardarMembro();
     ui.perfil = SY.membro.perfil; try{ localStorage.setItem('meuiagro-perfil', ui.perfil); }catch(e){}
     ui.chat = [];
   } finally { SY.carregando = false; }
-  await enviar();
+  await enviar(); await reservarNumeros();
   render();
 }
 // Copia de quem é a pessoa e o que ela abre, para o app funcionar sem internet
 function guardarMembro(){ SM.membro = SY.membro; SM.empresaNome = SY.empresa && SY.empresa.nome; salvarSM(); }
 // Tira do aparelho os dados da empresa e volta à demonstração
-function limparAparelho(){ SM = {base:{}}; salvarSM(); SY.membro = null; SY.regras = null; SY.empresa = null; SY.empresas = []; SY.membros = []; SY.aplicando = true; S = seedDemo(); _salvarLocal(); SY.aplicando = false; ui.perfil = 'tecnico'; ui.chat = []; }
+function limparAparelho(){ try{ localStorage.removeItem(NUM_KEY); }catch(e){} SM = {base:{}}; salvarSM(); SY.membro = null; SY.regras = null; SY.empresa = null; SY.empresas = []; SY.membros = []; SY.aplicando = true; S = seedDemo(); _salvarLocal(); SY.aplicando = false; ui.perfil = 'tecnico'; ui.chat = []; }
 function ouvirAoVivo(){
   if(SY.canal){ SY.cli.removeChannel(SY.canal); SY.canal = null; }
   SY.canal = SY.cli.channel('registros-'+SY.empresa.id)
@@ -203,7 +263,7 @@ async function usarEmpresa(e){
   SY.empresa = {id:e.id, nome:e.nome, papel:e.papel}; SY.membro = e.membro;
   await carregarRegras(); await carregarMembros();
   if(gestorConta()){ const {data} = await SY.cli.rpc('codigo_convite', {p_empresa:e.id}); SY.empresa.codigo_convite = data || ''; }
-  if(!mesma || mudouAcesso(antes, e.membro)) await primeiraLigacao(); else { guardarMembro(); await enviar(); aplicarLinhas(await buscar(false)); SY.ultimo = new Date(); }
+  if(!mesma || mudouAcesso(antes, e.membro)) await primeiraLigacao(); else { guardarMembro(); await enviar(); aplicarLinhas(await buscar(false)); await reservarNumeros(); basesEstoque(); _salvarLocal(); await enviar(); SY.ultimo = new Date(); }
   ouvirAoVivo();
   render();
 }
@@ -243,7 +303,7 @@ async function iniciarSync(){
 { const _reset = A.reset; A.reset = function(){ if(SY.empresa){ alert('Com a empresa conectada, restaurar os dados de demonstração fica desligado: ele apagaria os dados reais de todos. Para testar do zero, saia da conta primeiro (Conta → Sair).'); return; } return _reset.call(A); }; }
 // Toda gravação local agenda o envio
 const _salvarLocal = save;
-save = function(){ codigosMovs(); const r = _salvarLocal(); if(!SY.aplicando && SY.empresa) agendarEnvio(); return r; };
+save = function(){ codigosMovs(); if(SY.membro) basesEstoque(); const r = _salvarLocal(); if(!SY.aplicando && SY.empresa) agendarEnvio(); return r; };
 
 // ================= Ações da tela =================
 Object.assign(ui, {conta:{modo:'entrar', email:'', senha:'', nome:'', empresaNome:'', codigo:'', msg:'', err:'', ocupado:false}});
@@ -269,6 +329,7 @@ Object.assign(A, {
   cnVerificar(){ acao(async c => { await carregarEmpresas(); if(SY.espera && !SY.empresa) c.msg = 'Ainda não foi liberado.'; }); },
   cnSincronizar(){ acao(async () => { await ciclo(); if(SY.status==='erro') throw new Error(SY.erro); ui.conta.msg = 'Tudo sincronizado.'; }); },
   cnNovoCodigo(){ acao(async () => { const {data, error} = await SY.cli.rpc('novo_codigo_convite', {p_empresa:SY.empresa.id}); if(error) throw error; SY.empresa.codigo_convite = data; ui.conta.msg = 'Código novo gerado. O antigo não vale mais.'; }); },
+  cnAvisosOk(){ SM.avisos = []; salvarSM(); render(); },
   cnSair(){ acao(async () => { if(SY.empresa){ await enviar(); contarPend(); if(SY.pend) throw new Error('Há '+SY.pend+' lançamento(s) deste aparelho que ainda não foram enviados. Conecte à internet, toque em Sincronizar agora e depois saia.'); } if(SY.canal){ SY.cli.removeChannel(SY.canal); SY.canal = null; } await SY.cli.auth.signOut(); SY.sessao = null; SY.espera = null; limparAparelho(); SY.status = 'desligado'; }); }
 });
 function meuNome(){ if(SY.membro && SY.membro.nome) return SY.membro.nome; const m = SY.sessao && SY.sessao.user && SY.sessao.user.user_metadata; return (m && m.nome) || ui.conta.nome.trim() || (SY.sessao && SY.sessao.user.email) || ''; }
@@ -278,7 +339,7 @@ const STATUS_TXT = {desligado:'Sem conta', conectando:'Conectando…', ok:'Sincr
 function statusLinha(){
   if(!podeSync()) return '';
   const cor = {ok:'#2E9A1E', enviando:'#C98A1B', conectando:'#C98A1B', offline:'#6A5317', erro:'#B3261E', desligado:'#8A958C'}[SY.status];
-  return '<span class="sy-dot" style="background:'+cor+'"></span>'+esc(STATUS_TXT[SY.status]||'')+(SY.empresa?' · '+esc(SY.empresa.nome):'')+(SY.pend && SY.status!=='ok'?' · '+SY.pend+' pendente(s)':'');
+  return '<span class="sy-dot" style="background:'+cor+'"></span>'+esc(STATUS_TXT[SY.status]||'')+(SY.empresa?' · '+esc(SY.empresa.nome):'')+((SM.avisos||[]).length?' · <b>ver aviso</b>':'')+(SY.pend && SY.status!=='ok'?' · '+SY.pend+' pendente(s)':'');
 }
 function vConta(){
   const c = ui.conta;
@@ -312,6 +373,7 @@ function vConta(){
       '<div class="row" style="margin-top:14px"><button class="btn" '+dis+' onclick="A.cnSair()">Sair da conta</button></div></div>';
   }
   const e = SY.empresa;
+  if((SM.avisos||[]).length) h += '<div class="card stack" style="margin-bottom:14px"><h2 style="font-size:18px">Lançamento que precisa ser refeito</h2><p style="margin:0">Outra pessoa já tinha usado o mesmo código. Ficou valendo o dela. Lance de novo:</p><ul style="margin:0;padding-left:20px">'+SM.avisos.map(a => '<li>'+esc((CRUD[a.c] ? CRUD[a.c].title : a.c)+' '+a.id+(a.n ? ' · '+a.n : ''))+'</li>').join('')+'</ul><button class="btn" style="align-self:flex-start" onclick="A.cnAvisosOk()">Já refiz</button></div>';
   if(SY.carregando) h += '<div class="note n-info" style="margin-bottom:12px"><span class="spin d"></span>Trazendo os dados da empresa…</div>';
   h += '<div class="card stack" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><span class="mut" style="font-size:13px">Empresa</span><br><b style="font-size:20px">'+esc(e.nome)+'</b></div><span class="badge b-ok">'+esc(PERFIL_NOME[SY.membro.perfil])+'</span></div>'+
     '<div class="kv"><div><span>Você</span><b>'+esc(email)+'</b></div><div><span>Situação</span><b>'+statusLinha()+'</b></div><div><span>Última sincronização</span><b>'+(SY.ultimo?SY.ultimo.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—')+'</b></div><div><span>Pendentes neste aparelho</span><b>'+SY.pend+'</b></div></div>'+

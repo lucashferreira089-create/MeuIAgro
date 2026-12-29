@@ -33,9 +33,10 @@ meuiagro/
 │   ├── indicadores.js             Indicadores (01302, link #indicadores), painel de máquinas (21301) e mapa de calor (14305)
 │   ├── insumos.js                 Termômetro dos insumos (32302)
 │   ├── mapa.js                    Desenho real dos talhões no mapa (11109): cantos no toque, onde estou, KML/KMZ/GeoJSON; usado no mapa de calor
+│   ├── clima.js                   Histórico do clima da região: 30 anos de chuva, temperatura e umidade (11306)
 │   ├── motivos.js                 O motivo do lucro, do prejuízo e do gasto da máquina; quebras e consertos (21203)
 │   ├── modo-app.js                Celular simples: painel do Início, lançamentos e menu curto
-│   ├── seguranca.js               Gestão de Segurança (8): usuários (81101), perfis de acesso (81102), trocar usuário (81201)
+│   ├── seguranca.js               Gestão de Segurança (8): usuários (81101), perfis de acesso (81102), cópia de segurança (81103), trocar usuário (81201)
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
@@ -85,7 +86,11 @@ Projeto **MeuIAgro** (São Paulo, plano grátis). O banco é criado por `supabas
 - Em Authentication → URL Configuration, o Site URL é o endereço do app.
 - Plano grátis: pausa com uma semana de pouco uso, sem download de backup, e e-mail de confirmação só para quem é da organização no Supabase (para outras pessoas é preciso ligar um SMTP).
 
-Limites conhecidos: a aprovação de compra e de serviço é regra das telas, não do banco. OS, ordem, nota, conta e apontamentos têm número em sequência feito no aparelho: dois aparelhos lançando ao mesmo tempo ou sem internet podem repetir o número, e um registro substitui o outro. O saldo do material vale pela última gravação. Resolver antes de usar com clientes.
+**Vários aparelhos ao mesmo tempo:** cada aparelho reserva faixas de números (`reservar_numeros`, tabela `numeros`) e gasta delas até sem internet, por isso a sequência pode ter buracos. Registro novo nunca passa por cima de um existente: se o código já foi usado, vale o primeiro e a tela Conta avisa. O saldo do material é a base (`saldoBase`, `reservaBase`) mais a soma dos movimentos. A aprovação de compra e de OS é conferida por gatilho no banco, que devolve o registro à situação certa.
+
+**Cópia de segurança** (81103): arquivo JSON com os dados do aparelho do gestor. Ainda não há tela para restaurar.
+
+Limites conhecidos: se duas pessoas mudarem o mesmo registro ao mesmo tempo, vale a última gravação. O código do material (`grupo.0001`) e os códigos de família e grupo são contados no aparelho.
 
 ## Organização do sistema (numeração de páginas)
 
@@ -111,7 +116,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **11 Lavoura**
   - Manutenções: 11101 safras · 11102 culturas · 11103 variedades · 11104 fazendas (código único, tipo própria/arrendada/parceria/comodato/sede, proprietário, endereço, cidade, coordenadas) · 11105 talhões (código único dentro da fazenda, variedade predominante + outras variedades, plantio, estágio de corte e ciclo da cana, situação, viveiro) · 11106 pontos meteorológicos (pluviômetro ou estação, sempre ligados a uma fazenda) · 11107 equipes de plantio · 11108 padrões de qualidade do plantio
   - Processos (apontamentos de campo): 11201 plantio · 11202 qualidade do plantio · 11203 lançamento meteorológico (só chuva no pluviômetro; todas as medidas na estação) · 11204 transporte do plantio
-  - Relatórios: 11301 precipitação · 11302 plantio (andamento, muda/ha, rendimento das equipes) · 11303 qualidade do plantio · 11304 transporte do plantio · 11305 meteorológico das estações (resumo, balanço de água, alertas de geada, calor, molhamento e vento)
+  - Relatórios: 11301 precipitação · 11302 plantio (andamento, muda/ha, rendimento das equipes) · 11303 qualidade do plantio · 11304 transporte do plantio · 11305 meteorológico das estações (resumo, balanço de água, alertas de geada, calor, molhamento e vento) · 11306 histórico do clima da região (NASA POWER, pelo serviço `/api/clima`)
 - **14 Controle de Análises**
   - Manutenções: 14101 espécies de pragas · 14102 recomendações praga × defensivo · 14103 responsáveis técnicos · 14104 atualização pelo Agrofit · 14105 laboratórios · 14106 faixas de interpretação do solo · 14107 faixas adequadas na folha · 14108 calagem e adubação por cultura
   - Processos: 14201 análise de pragas (com foto, recomendação e geração de OS) · 14202 análise de solo (coleta → laudo → V%/CTC, classes, calagem, gessagem, NPK e OS de calagem/gessagem) · 14203 análise foliar (coleta → laudo → deficiência/excesso e o que fazer)

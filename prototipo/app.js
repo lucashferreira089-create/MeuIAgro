@@ -140,7 +140,11 @@ function nivel(a){
   return a.indice >= p.nc ? '<span class="badge b-red">Atingiu nível de controle</span>' : '<span class="badge b-ok">Abaixo do nível de controle</span>';
 }
 const pend = () => S.os.filter(o=>o.status==='Aguardando aprovação').length;
-const newId = p => p + (++S.seq.n);
+// Próximo número de uma série. Sem conta, conta neste aparelho; com conta, sync.js troca
+// por números reservados no banco. Nunca use S.seq direto ao criar registro.
+const SERIE_ANTES = ['an','os','mat','n'];
+let proxNum = k => SERIE_ANTES.includes(k) ? (S.seq[k] = (S.seq[k]||0) + 1) : ((S.seq[k] = (S.seq[k]||1) + 1) - 1);
+const newId = p => p + proxNum('n');
 
 // ================= IA (identificação por foto) =================
 let sampleFn = null, aiImages = false, aiChecked = false;
@@ -419,8 +423,7 @@ const A = {
   salvarAnalise(){
     const w = ui.wiz, p = praga(w.pragaId), am = numIn(w.amostras), en = numIn(w.encontrado);
     const ind = +(p.tipo==='pct' ? en/am*100 : en/am).toFixed(2);
-    S.seq.an++;
-    const a = {id:S.seq.an, data:w.data||today(), talhoes:w.talhoes.slice(), cultura:tal(w.talhoes[0]).cultura, pragaId:w.pragaId, ia:w.ia, foto:w.foto, amostras:am, encontrado:en, indice:ind, obs:w.obs, status:'Aguardando recomendação', osId:null};
+    const a = {id:proxNum('an'), data:w.data||today(), talhoes:w.talhoes.slice(), cultura:tal(w.talhoes[0]).cultura, pragaId:w.pragaId, ia:w.ia, foto:w.foto, amostras:am, encontrado:en, indice:ind, obs:w.obs, status:'Aguardando recomendação', osId:null};
     S.analises.push(a);
     if(!save()){ a.foto = null; save(); }
     ui.wiz = null; A.abrirRec(a.id);
@@ -448,8 +451,7 @@ const A = {
     if(!A.podeOS()) return;
     const r = ui.rec, a = S.analises.find(x=>x.id===r.id), p = prod(r.sel);
     const dose = recsAprov(a.pragaId).find(x=>x.material===r.sel).dose, area = areaOf(a.talhoes), total = +(dose*area).toFixed(3);
-    S.seq.os++;
-    const os = {id:S.seq.os, analiseId:a.id, tipo:'TS1', criadaEm:today(), talhoes:a.talhoes.map(id=>({id, area:tal(id).area, qtd:+(dose*tal(id).area).toFixed(3)})), produtoId:p.id, dose, total, area, agronomo:r.agr, status:'Aguardando aprovação', hist:[{data:today(), txt:'OS criada pela análise '+code('AN',a.id)+' e enviada para aprovação'}]};
+    const os = {id:proxNum('os'), analiseId:a.id, tipo:'TS1', criadaEm:today(), talhoes:a.talhoes.map(id=>({id, area:tal(id).area, qtd:+(dose*tal(id).area).toFixed(3)})), produtoId:p.id, dose, total, area, agronomo:r.agr, status:'Aguardando aprovação', hist:[{data:today(), txt:'OS criada pela análise '+code('AN',a.id)+' e enviada para aprovação'}]};
     S.os.push(os);
     p.reservado = +(p.reservado + total).toFixed(3);
     S.movs.push({data:today(), produtoId:p.id, tipo:'Reserva', qtd:total, ref:code('OS',os.id)});
@@ -522,8 +524,7 @@ const A = {
   },
   salvarMat(){
     const m = ui.mat, g = grupo(m.grp), seqG = S.produtos.filter(p=>p.grupo===g.id).length + 1;
-    S.seq.mat++;
-    const id = 'M'+S.seq.mat, attrs = {}; g.attrs.forEach(a=>attrs[a]=(m.attrs[a]||'').trim());
+    const id = 'M'+proxNum('mat'), attrs = {}; g.attrs.forEach(a=>attrs[a]=(m.attrs[a]||'').trim());
     const sd = numIn(m.saldo)||0;
     S.produtos.push({id, grupo:g.id, codigo:g.id+'.'+String(seqG).padStart(4,'0'), nome:(m.nome||'').trim() || (g.nome+' '+(attrs[g.attrs[0]]||'')), un:m.un.trim(), saldo:sd, reservado:0, attrs});
     if(sd>0) S.movs.push({data:today(), produtoId:id, tipo:'Saldo inicial', qtd:sd, ref:'Cadastro'});

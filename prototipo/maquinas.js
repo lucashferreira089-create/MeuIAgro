@@ -151,7 +151,7 @@ Object.assign(A, {
     if(f.origem==='tanque' && !p) return erro('Cadastre o combustível no estoque ou marque "Posto".');
     if(p && l > disp(p)+0.0001) return erro('O tanque tem só '+fmt(disp(p),1)+' L de '+p.nome+'. Lance a entrada antes ou marque "Posto".');
     if(f.origem==='posto' && !(v>0)) return erro('Digite quanto pagou no posto.');
-    const n = {id:S.seq.ab++, data:f.data, maquina:m.id, medidor:med, litros:l, produtoId:p?p.id:null, valor:p?null:+v.toFixed(2), talhao:f.talhao||'', obs:String(f.obs).trim()};
+    const n = {id:proxNum('ab'), data:f.data, maquina:m.id, medidor:med, litros:l, produtoId:p?p.id:null, valor:p?null:+v.toFixed(2), talhao:f.talhao||'', obs:String(f.obs).trim()};
     S.abast.push(n);
     if(p){ p.saldo = +(p.saldo - l).toFixed(3); S.movs.push({data:n.data, produtoId:p.id, tipo:'Saída (abastecimento)', qtd:l, ref:code('AB',n.id)+' · '+m.nome}); }
     save();
@@ -174,7 +174,7 @@ Object.assign(A, {
     if(!(med>0)) return erro('Digite o horímetro ou km da revisão.');
     if(!f.data || f.data>today()) return erro('Confira a data.');
     const e = conferirMedidor(m, med, f.data); if(e) return erro(e);
-    S.revisoes.push({id:S.seq.rv++, data:f.data, maquina:m.id, medidor:med, desc:String(f.desc).trim()||'Revisão'}); save();
+    S.revisoes.push({id:proxNum('rv'), data:f.data, maquina:m.id, medidor:med, desc:String(f.desc).trim()||'Revisão'}); save();
     const r = revisao(m);
     A.pg('21202', {msg:'Revisão do '+m.nome+' registrada.'+(r?' A próxima é com '+fmt(r.prox,0)+' '+m.med+'.':'')});
   }

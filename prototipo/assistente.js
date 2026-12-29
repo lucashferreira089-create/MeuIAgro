@@ -118,7 +118,7 @@ function relChuva(per){
     kpis:[{l:'Média dos pontos', v:mmFmt(med)}, {l:'Maior chuva no dia', v:maior?mmFmt(maior.mm):'—', s:maior?dbr(maior.data):''}, {l:'Pontos com leitura', v:String(linhas.length)}],
     grafico: linhas.length ? {titulo:'Acumulado por ponto', itens:linhas.map(x=>({l:x.p.nome, v:x.tot, txt:mmFmt(x.tot), cor:'#2F6FA3'}))} : null,
     tabela: linhas.length ? {cols:['Ponto','Fazenda','Acumulado','Dias com chuva'], linhas:linhas.map(x=>[x.p.nome, fazNome(x.p.prop), mmFmt(x.tot), String(x.dias)])} : null,
-    links:[linkPg('11301','Relatório de precipitação'), linkPg('11203','Lançar leitura')]};
+    links:[linkPg('11301','Relatório de precipitação'), linkPg('11203','Lançar leitura'), linkPg('11306','Comparar com o normal da região')]};
 }
 function relClima(per){
   const est = RAIN.ready && RAIN.postos.find(p=>p.tipo==='estacao');
@@ -131,7 +131,7 @@ function relClima(per){
     resumo: ls.length ? 'Temperatura entre '+(tn.length?fmt(Math.min(...tn),1):'—')+' e '+(tx.length?fmt(Math.max(...tx),1):'—')+' °C, umidade média de '+(ur.length?fmt(ur.reduce((a,b)=>a+b,0)/ur.length,0)+'%':'—')+', chuva de '+mmFmt(chuva)+(et0?' e evapotranspiração de '+fmt(et0,1)+' mm (balanço '+fmt(chuva-et0,1)+' mm)':'')+'.'+(alertas.length?' Alertas: '+alertas.join(', ')+'.':' Sem alertas.') : 'Nenhuma leitura da estação em '+per.rotulo+'.',
     kpis:[{l:'Máxima / mínima', v:(tx.length?fmt(Math.max(...tx),1):'—')+' / '+(tn.length?fmt(Math.min(...tn),1):'—')+' °C'}, {l:'Chuva', v:mmFmt(chuva)}, {l:'Balanço de água', v:et0?fmt(chuva-et0,1)+' mm':'—', cls:et0&&chuva-et0<0?'neg':''}],
     grafico: ls.length ? {titulo:'Temperatura máxima por dia', itens:ls.map(c=>({l:dCurta(c.data), v:(c.met||{}).tmax||0, txt:(c.met||{}).tmax!=null?fmt(c.met.tmax,1)+' °C':'—', cor:(c.met||{}).tmax>=35?'#B3261E':'#C98A1B'}))} : null,
-    links:[linkPg('11305','Relatório meteorológico')]};
+    links:[linkPg('11305','Relatório meteorológico'), linkPg('11306','Histórico do clima da região')]};
 }
 function relPlantio(){
   const ts = talhoesSafra(), tot = ts.reduce((s,t)=>s+t.area,0), pl = ts.reduce((s,t)=>s+plantadoEm(t.id,t.safra),0);

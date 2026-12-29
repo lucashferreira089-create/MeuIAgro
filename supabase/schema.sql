@@ -7,6 +7,7 @@
 --   membros    quem faz parte de cada empresa: papel (dono/membro), perfil
 --              (gestor/agronomo/tecnico) e se está liberado (ativo)
 --   regras     de qual gestão é cada coleção e o que precisa para ler e gravar
+--   numeros    faixas de numeração reservadas pelos aparelhos
 --   registros  todos os dados do app, um registro por linha
 --              (coleção + id + dados em JSON); "apagado" marca exclusões
 --
@@ -232,6 +233,94 @@ do $$ declare f text; begin
   end loop;
   execute 'revoke all on function public.registros_carimbo() from public, anon, authenticated';
 end $$;
+
+-- ================= Numeração sem repetir =================
+-- Cada aparelho reserva uma faixa de números e gasta dela, mesmo sem internet.
+-- Sobram buracos na sequência; repetição, não.
+create table if not exists public.numeros (
+  empresa_id uuid not null references public.empresas(id) on delete cascade,
+  serie text not null,
+  proximo bigint not null,
+  primary key (empresa_id, serie)
+);
+alter table public.numeros enable row level security;
+revoke all on public.numeros from anon, authenticated;   -- só pela função
+
+-- p_pedido: {"os":{"qtd":20,"min":4}} → {"os":[4,23]}
+create or replace function public.reservar_numeros(p_empresa uuid, p_pedido jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare s text; q int; m bigint; col text; fim bigint; r jsonb := '{}';
+begin
+  if not exists (select 1 from public.minhas_empresas() e where e = p_empresa) then raise exception 'Sem acesso a esta empresa'; end if;
+  if (select count(*) from jsonb_object_keys(p_pedido)) > 40 then raise exception 'Pedido grande demais'; end if;
+  for s in select k from jsonb_object_keys(p_pedido) k order by k loop
+    if s !~ '^[a-z]{1,4}$' then raise exception 'Série inválida'; end if;
+    q := least(greatest((p_pedido -> s ->> 'qtd')::int, 1), 100);
+    m := least(greatest((p_pedido -> s ->> 'min')::bigint, 1), 900000);
+    col := case s when 'an' then 'analises' when 'os' then 'os' when 'oc' then 'ocs' when 'nf' then 'nfs' when 'tit' then 'titulos'
+      when 'pl' then 'plantios' when 'ql' then 'qualidades' when 'tr' then 'transportes' when 'as' then 'amSolo' when 'af' then 'amFoliar'
+      when 'ct' then 'cotas' when 'us' then 'usos' when 'ch' then 'colheitas' when 'gt' then 'gastosTal' when 'ab' then 'abast'
+      when 'rv' then 'revisoes' when 'qb' then 'quebras' end;
+    if col is not null then
+      m := greatest(m, coalesce((select max(g.id::bigint) from public.registros g where g.empresa_id = p_empresa and g.colecao = col and g.id ~ '^[0-9]{1,6}$'), 0) + 1);
+    end if;
+    insert into public.numeros as n (empresa_id, serie, proximo) values (p_empresa, s, m + q)
+      on conflict (empresa_id, serie) do update set proximo = greatest(n.proximo, m) + q returning proximo into fim;
+    r := r || jsonb_build_object(s, jsonb_build_array(fim - q, fim - 1));
+  end loop;
+  return r;
+end $$;
+
+-- ================= Aprovação conferida no banco =================
+-- Quem não é gestor não libera compra acima do limite, e só agrônomo ou gestor
+-- aprova OS. Em vez de recusar o envio (que travaria a fila do aparelho), o banco
+-- devolve o registro à situação certa e o aparelho recebe a correção.
+create or replace function public.total_compra(d jsonb) returns numeric
+language sql immutable set search_path = '' as $$
+  select coalesce(round(sum(case when jsonb_typeof(i -> 'qtd') = 'number' and jsonb_typeof(i -> 'preco') = 'number'
+    then (i ->> 'qtd')::numeric * (i ->> 'preco')::numeric else 0 end), 2), 0)
+  from jsonb_array_elements(case when jsonb_typeof(d -> 'itens') = 'array' then d -> 'itens' else '[]'::jsonb end) i;
+$$;
+create or replace function public.registros_aprovacao() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare a jsonb; d jsonb := new.dados; perf text; lim numeric; tot numeric; sit text := new.dados ->> 'status';
+begin
+  if auth.uid() is null or new.apagado or d is null or exists (select 1 from public.empresas_que_gerencio() e where e = new.empresa_id) then return new; end if;
+  if tg_op = 'UPDATE' then a := old.dados;
+  elsif exists (select 1 from public.registros r where r.empresa_id = new.empresa_id and r.colecao = new.colecao and r.id = new.id) then return new;  -- vai virar UPDATE
+  end if;
+
+  if new.colecao = 'os' then
+    select m.perfil into perf from public.membros m where m.empresa_id = new.empresa_id and m.user_id = auth.uid();
+    if perf = 'agronomo' or sit not in ('Aprovada','Em execução','Concluída') or coalesce(a ->> 'status', '') in ('Aprovada','Em execução','Concluída') then return new; end if;
+    if a is null and exists (select 1 from public.registros r where r.empresa_id = new.empresa_id and r.colecao = 'tiposServico' and r.id = d ->> 'tipo' and r.dados -> 'exigeAprov' = 'false'::jsonb) then return new; end if;
+    new.dados := coalesce(a, d || '{"status":"Aguardando aprovação"}');
+    return new;
+  end if;
+
+  lim := coalesce((select (r.dados -> 'v' ->> 'limiteAprov')::numeric from public.registros r where r.empresa_id = new.empresa_id and r.colecao = '_meta' and r.id = 'cfg'), 2000);
+  tot := public.total_compra(d);
+  if tot <= lim then
+    if a is null or public.total_compra(a) <= lim or a ->> 'status' in ('Aguardando nota','Recebida') then return new; end if;
+  end if;
+  if a is not null and a ->> 'tipo' is distinct from d ->> 'tipo' then new.dados := a; return new; end if;
+  if d ->> 'tipo' = 'imediata' then
+    if sit = 'Cancelada' then return new; end if;
+    if a is null or (public.total_compra(a) <= lim and tot > lim) then new.dados := d || '{"conf":"pendente"}';
+    elsif a ->> 'conf' is distinct from d ->> 'conf' then new.dados := d || jsonb_build_object('conf', a -> 'conf'); end if;
+    return new;
+  end if;
+  if sit in ('Aguardando nota','Recebida') and not (coalesce(a ->> 'status', '') in ('Aguardando nota','Recebida') and tot <= greatest(public.total_compra(a), lim)) then
+    new.dados := case when a is null or a ->> 'status' = 'Rascunho' then d || '{"status":"Aguardando aprovação"}' else a end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists registros_aprovacao on public.registros;
+create trigger registros_aprovacao before insert or update on public.registros
+  for each row when (new.colecao in ('os','ocs')) execute function public.registros_aprovacao();
+
+revoke all on function public.reservar_numeros(uuid, jsonb), public.total_compra(jsonb), public.registros_aprovacao() from public, anon, authenticated;
+grant execute on function public.reservar_numeros(uuid, jsonb) to authenticated;
 
 -- Atualização ao vivo: quando um técnico lança, os outros celulares recebem
 do $$ begin

@@ -71,7 +71,7 @@ Object.assign(A, {
     }
     if(!itens.length) return erro('Coloque pelo menos um item.');
     if(f.forn.length<2) return erro('Escolha pelo menos duas revendas para comparar.');
-    const c = {id:S.seq.ct++, data:today(), entrega:f.entrega, itens, status:'Aberta', escolhida:null, ocId:null, obs:'', props:f.forn.map(id=>({fornecedor:id, precos:[], frete:0, prazo:'', pag:{n:1, intervalo:30, forma:'Boleto'}}))};
+    const c = {id:proxNum('ct'), data:today(), entrega:f.entrega, itens, status:'Aberta', escolhida:null, ocId:null, obs:'', props:f.forn.map(id=>({fornecedor:id, precos:[], frete:0, prazo:'', pag:{n:1, intervalo:30, forma:'Boleto'}}))};
     S.cotas.push(c); save(); A.pg('32204', {id:c.id, msg:'Cotação criada. Agora mande a lista para cada revenda e anote o que responderem.'});
   },
   ctAbrirP(i){ const c = S.cotas.find(x=>x.id===ui.ctId), p = c.props[i]; ui.ctP = {i, precos:c.itens.map((_,k)=>vin(p.precos[k])), frete:vin(p.frete||''), prazo:p.prazo||'', n:p.pag.n, intervalo:p.pag.intervalo, forma:p.pag.forma, err:''}; render(); },

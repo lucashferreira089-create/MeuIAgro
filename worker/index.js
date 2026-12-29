@@ -4,6 +4,7 @@
 // lê os indicadores do CEPEA/Esalq (boi, milho, soja, açúcar, etanol, café)
 // e o açúcar em Nova York, e devolve tudo num JSON pequeno para o app.
 // /api/mapa: chave da foto de satélite (variável ARCGIS_KEY no painel da Cloudflare).
+// /api/clima: histórico do clima da região (clima.js).
 // /api/insumos: preço dos adubos e relação de troca (insumos.js).
 // /api/whatsapp/*: envio e recebimento pelo WhatsApp oficial (whatsapp.js).
 // Guarda o resultado por 1 hora para não pesar no site do CEPEA. Se a fonte
@@ -13,6 +14,7 @@
 
 import { whatsapp } from './whatsapp.js';
 import { insumos, futuro } from './insumos.js';
+import { clima } from './clima.js';
 
 const UA = 'Mozilla/5.0 (compatible; MeuIAgro/1.0; cotacoes)';
 const UMA_HORA = 60 * 60 * 1000;
@@ -125,6 +127,7 @@ export default {
     }
     // chave da foto de satélite (Esri). Ela vai para o navegador de todo jeito: a proteção é limitar o endereço do site no painel da Esri.
     if(url.pathname === '/api/mapa') return json({chave: env.ARCGIS_KEY || ''}, {'cache-control':'no-store'});
+    if(url.pathname === '/api/clima') return clima(url, ctx);
     if(url.pathname === '/api/insumos') return insumos(json);
     if(url.pathname === '/api/futuro') return futuro(json);
     if(url.pathname.startsWith('/api/whatsapp/')) return whatsapp(request, env, ctx, url.pathname);

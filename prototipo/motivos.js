@@ -47,7 +47,7 @@ Object.assign(A, {
     if(isNaN(c) || c<0) return erro('Confira o valor do conserto.');
     if(isNaN(h) || h<0) return erro('Confira as horas parada.');
     if(!f.data || f.data>today()) return erro('Confira a data.');
-    S.quebras.push({id:S.seq.qb++, data:f.data, maquina:m.id, causa:f.causa, desc:String(f.desc).trim(), custo:+c.toFixed(2), parada:h, talhao:f.talhao||''}); save();
+    S.quebras.push({id:proxNum('qb'), data:f.data, maquina:m.id, causa:f.causa, desc:String(f.desc).trim(), custo:+c.toFixed(2), parada:h, talhao:f.talhao||''}); save();
     A.pg('21203', {msg:'Quebra do '+m.nome+' registrada.'});
   },
   qbExcluir(id){ if(ui.qbDel!==id){ ui.qbDel = id; return render(); } S.quebras = S.quebras.filter(x=>x.id!==id); save(); A.pg('21203', {msg:'Registro excluído.'}); }

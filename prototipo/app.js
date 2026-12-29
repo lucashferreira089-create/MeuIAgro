@@ -125,7 +125,13 @@ const recsAprov = pid => S.recs.filter(r=>r.praga===pid && r.st==='aprovado');
 const pragasAprov = c => S.pragas.filter(p=>p.st==='aprovado' && p.culturas.includes(c));
 const descPDM = (g, attrs) => g.pdm + g.attrs.map(a => '; ' + a.toUpperCase() + ': ' + String((attrs||{})[a]||'—').toUpperCase()).join('');
 const num = v => parseFloat(String(v).replace(/\./g,'').replace(',','.'));
-const numIn = v => parseFloat(String(v).replace(',','.'));
+// número digitado do jeito brasileiro: "1.234,56", "12.200" (milhar) ou "4.5"
+function lerNumero(v){
+  if(typeof v==='number') return v; v = String(v==null?'':v).trim().replace(/\s/g,''); if(!v) return NaN;
+  if(v.includes(',') || /^[1-9]\d{0,2}(\.\d{3})+$/.test(v)) v = v.replace(/\./g,'').replace(',','.');
+  return parseFloat(v);
+}
+const numIn = lerNumero;
 const badgeMap = {'Aguardando recomendação':'b-warn','OS aguardando aprovação':'b-warn','OS aprovada':'b-blue','Aplicação concluída':'b-ok','Monitorar':'b-grey','Aguardando aprovação':'b-warn','Aprovada':'b-blue','Em execução':'b-blue','Concluída':'b-ok','Cancelada':'b-grey','Reprovada':'b-red','aprovado':'b-ok','pendente':'b-warn'};
 const statusBadge = s => '<span class="badge '+(badgeMap[s]||'b-grey')+'">'+esc(s==='aprovado'?'Aprovado':s==='pendente'?'Pendente':s)+'</span>';
 function nivel(a){

@@ -28,6 +28,7 @@ meuiagro/
 │   ├── cotacao.js                 Cotação com fornecedores (32204) e aviso de preço-alvo (51101)
 │   ├── indicadores.js             Indicadores (01302, link #indicadores), painel de máquinas (21301) e mapa de calor (14305)
 │   ├── insumos.js                 Termômetro dos insumos (32302)
+│   ├── motivos.js                 O motivo do lucro, do prejuízo e do gasto da máquina; quebras e consertos (21203)
 │   ├── modo-app.js                Celular simples: painel do Início, lançamentos e menu curto
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
@@ -113,6 +114,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.
 - **Modo app (celular)** — no celular o Início é um painel (avisos, dinheiro e talhões para o gestor; serviços do dia para o campo) com os lançamentos mais usados; o menu é curto. O sistema inteiro fica na web, e no celular em "Abrir o sistema completo".
 - **21 Frota e máquinas** — 21101 máquinas · 21201 abastecimento (horímetro + litros, baixa do diesel) · 21202 revisões · 21301 consumo de cada máquina contra o histórico dela.
+- **O motivo** — no talhão, a diferença para a média dos outros já colhidos é repartida em reais por hectare (produção, colheita, insumo, diesel, consertos…) e fecha a conta; na máquina, separa consumo e preço do diesel. Mostra também os registros que podem explicar: quebra (21203), praga, solo, idade do canavial.
 - **12203 Uso de insumo no talhão** (baixa no estoque) · **13 Colheita** — 13201 lançamento · 13301 produtividade.
 - **71 Custo por talhão** — 71101 preço de venda · 71102 preço de custo (média das notas ou digitado) · 71201 gasto direto · 71301 lucro por talhão (R$/ha, preço de empate, a conta aberta, CSV). Despesas gerais do contas a pagar são divididas por hectare; insumos e combustíveis não, porque já entram pelo uso.
 - **32204 Cotação com fornecedores** — mesma lista para várias revendas (link do WhatsApp), comparação pelo total com frete, e a escolhida vira ordem de compra.

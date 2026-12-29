@@ -921,6 +921,26 @@ main.tema-ind>*{max-width:1180px}
 .in-ms u{position:absolute;left:14%;right:14%;border-radius:4px}.in-ms u.p{bottom:50%;background:#6F8F7C}.in-ms u.n{top:50%;background:#6F8F7C}.in-ms .bom u{background:var(--lima)}.in-ms .hj small{color:#fff;font-weight:700;text-decoration:underline}
 @media (max-width:900px){.in-pg2{grid-template-columns:1fr}}
 @media (max-width:620px){.in-plano{padding:14px 12px}.in-ph h2{font-size:20px}.in-tl small{font-size:12px}.in-gr td{font-size:14px;padding:2px}.in-ms small{font-size:11px}.in-aj label{width:100%;justify-content:space-between}}
+
+/* ---- O motivo: por que deu lucro, prejuízo ou gastou mais ---- */
+.mv{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;padding:18px;border-radius:16px;background:#0C2418;border:1px solid #2F5B43;color:#EEF5EC}
+.mv.vermelho{border-color:#A8432F}.mv.verde{border-color:#5B9B45}.mv.amarelo{border-color:#A6751F}
+.mv h2{font-size:21px}.mv h3{font-size:16px;margin:0}.mv p{margin:0}.mv .mv-p{font-size:17px;line-height:1.45}
+.mv .sobe{color:#FF8E7D}.mv .cai{color:#9BE15D}.mv small{display:block;color:#A9C2B0;font-size:13px;font-weight:400}
+.mv-b{display:flex;flex-direction:column;gap:10px}
+.mv-b>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:15px}
+.mv-b i{position:relative;height:16px;background:linear-gradient(#A9C2B0,#A9C2B0) 50% 50%/1px 100% no-repeat}
+.mv-b u{position:absolute;top:1px;height:14px}.mv-b .p u{left:50%;background:#9BE15D;border-radius:0 4px 4px 0}.mv-b .n u{right:50%;background:#FF7A66;border-radius:4px 0 0 4px}
+.mv-b b{text-align:right;white-space:nowrap}.mv-b .p b{color:#9BE15D}.mv-b .n b{color:#FF8E7D}
+.mv-t{color:#A9C2B0;font-size:14px}.mv-t b{color:#fff}.mv-v{font-size:14px;color:#A9C2B0}
+.mv-r{display:flex;flex-direction:column;gap:8px}
+.mv-r button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:10px 12px;border-radius:12px;border:1px solid #2F5B43;background:#06180F;color:#EEF5EC;text-align:left;font-size:15px}
+.mv-r em{font-style:normal;font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;background:#33270F;color:#FFD694}
+.mv.mq{padding:14px 0 0;border:none;border-top:1px solid var(--ln);border-radius:0;background:none;margin:0}
+.mp-det .mv{margin:12px 0 0;padding:14px;background:#0C2418}.mp-det .mv .linkbtn{color:#9BE15D}
+.mv-c{font-size:14px;color:#FFD694;text-align:left}
+.pa-lin small{display:block;color:var(--mut);font-size:13px}
+@media (max-width:620px){.mv{padding:14px}.mv-b>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.mv-b i{grid-column:1/-1;grid-row:2}.mv-b b{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
@@ -968,6 +988,7 @@ main.tema-ind>*{max-width:1180px}
 <script src="cotacao.js"></script>
 <script src="indicadores.js"></script>
 <script src="insumos.js"></script>
+<script src="motivos.js"></script>
 <script src="modo-app.js"></script>
 </body>
 </html>

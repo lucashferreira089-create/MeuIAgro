@@ -24,6 +24,7 @@ LANCAR.unshift(
   ['21201', 'Abastecer', 'horímetro e litros', '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M7 7h4"/><path d="M14 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3"/>', {novo:true}],
   ['12203', 'Usar insumo', 'adubo, semente, calcário', '<path d="M6 8h12l1 11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 8l1-4h6l1 4M9 14h6"/>', {novo:true}],
   ['13201', 'Colheita', 'quanto saiu do talhão', '<path d="M12 21V8"/><path d="M12 8c-2 0-3-2-3-4 2 0 3 2 3 4zM12 8c2 0 3-2 3-4-2 0-3 2-3 4zM12 14c-3 0-4-2-4-4 3 0 4 2 4 4zM12 14c3 0 4-2 4-4-3 0-4 2-4 4z"/>', {novo:true}],
+  ['21203', 'Máquina quebrou', 'conserto e horas parada', '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5l3 3 5.7-5.7a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.5-.5-.5-2.5z"/>', {novo:true}],
   ['71201', 'Gasto do talhão', 'diária, frete, serviço', '<circle cx="12" cy="12" r="9"/><path d="M15 9c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .8-3 2.200 0 3 6 1.5 6 4.500 0 1.400-1.300 2.300-3 2.300-1.400 0-2.600-.6-3.200-1.600M12 6v12"/>', {novo:true}]
 );
 
@@ -54,7 +55,7 @@ function painelApp(){
   if(ui.perfil==='gestor'){
     const sem = t => S.titulos.filter(x=>x.tipo===t && !x.baixa && diasAte(x.venc)>=0 && diasAte(x.venc)<=7);
     h += '<section class="pa-sec"><h2>Dinheiro</h2><div class="pa-din"><button type="button" class="tot" onclick="A.pg(\'41301\')"><span>Saldo hoje</span><b>'+brl(saldoHoje())+'</b></button><button type="button" onclick="A.pg(\'41201\')"><span>A pagar em 7 dias</span><b>'+brl0(somaVal(sem('pagar')))+'</b></button><button type="button" onclick="A.pg(\'41202\')"><span>A receber em 7 dias</span><b>'+brl0(somaVal(sem('receber')))+'</b></button></div></section>';
-    h += '<section class="pa-sec"><h2>Talhões colhidos</h2><div class="pa-tal">'+[['verde','Lucro'],['amarelo','Apertado'],['vermelho','Prejuízo']].map(x=>'<button type="button" class="'+x[0]+'" onclick="A.pg(\'71301\',{st:\''+x[0]+'\'})"><b>'+n(x[0])+'</b><span>'+x[1]+'</span></button>').join('')+'</div>'+ruins.map(r=>'<button type="button" class="pa-lin" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><span>'+esc(r.t.nome)+'</span><b class="neg">'+brl0(r.lucroHa)+'/ha</b></button>').join('')+'</section>';
+    h += '<section class="pa-sec"><h2>Talhões colhidos</h2><div class="pa-tal">'+[['verde','Lucro'],['amarelo','Apertado'],['vermelho','Prejuízo']].map(x=>'<button type="button" class="'+x[0]+'" onclick="A.pg(\'71301\',{st:\''+x[0]+'\'})"><b>'+n(x[0])+'</b><span>'+x[1]+'</span></button>').join('')+'</div>'+ruins.map(r=>'<button type="button" class="pa-lin" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><span>'+esc(r.t.nome)+(motivoCurto(r,l)?'<small>'+esc(motivoCurto(r,l).replace(/ \(.*$/,''))+'</small>':'')+'</span><b class="neg">'+brl0(r.lucroHa)+'/ha</b></button>').join('')+'</section>';
   } else {
     const os = S.os.filter(o=>['Aprovada','Em execução'].includes(o.status)), hj = [['abastecimento','abast'],['uso de insumo','usos'],['colheita','colheitas']].map(x=>S[x[1]].filter(a=>a.data===today()).length).reduce((a,b)=>a+b,0);
     h += '<section class="pa-sec"><h2>Hoje no campo</h2><button type="button" class="pa-lin" onclick="A.pg(\'12201\')"><span>Serviços liberados para fazer</span><b>'+os.length+'</b></button><button type="button" class="pa-lin" onclick="A.barraLancar()"><span>Lançamentos feitos hoje</span><b>'+hj+'</b></button></section>';
@@ -69,7 +70,7 @@ function painelApp(){
 // ================= Menu curto =================
 const MENU_APP = [
   ['Lançado', [['21201','Abastecimentos'],['12203','Insumos usados'],['13201','Colheitas'],['12201','Ordens de serviço'],['01201','Minha agenda']]],
-  ['Consultar', [['31202','Estoque'],['21202','Revisões das máquinas'],['21301','Painel de máquinas'],['14305','Mapa de calor'],['32302','Termômetro dos insumos'],['11301','Chuva'],['71301','Lucro por talhão','gestor'],['41201','Contas a pagar','gestor'],['32202','Aprovar compras','gestor'],['32204','Cotações','gestor']]]
+  ['Consultar', [['31202','Estoque'],['21202','Revisões das máquinas'],['21203','Quebras e consertos'],['21301','Painel de máquinas'],['14305','Mapa de calor'],['32302','Termômetro dos insumos'],['11301','Chuva'],['71301','Lucro por talhão','gestor'],['41201','Contas a pagar','gestor'],['32202','Aprovar compras','gestor'],['32204','Cotações','gestor']]]
 ];
 { const _side = renderSide; renderSide = function(){
   _side(); const s = $('side'), app = modoApp(); document.body.classList.toggle('modo-app', app);

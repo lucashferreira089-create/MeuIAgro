@@ -90,7 +90,7 @@ function baseCusto(){
   const s = byId('safras', safraAtual()) || {inicio:'0000-01-01', fim:'9999-12-31'}, na = dt => dt && dt>=s.inicio && dt<=s.fim;
   const ts = S.talhoes.filter(t => t.safra===s.id && !t.viveiro), ha = ts.reduce((x,t)=>x+(+t.area||0),0);
   const itens = {}, falta = {};
-  ts.forEach(t => { itens[t.id] = {insumos:0, diesel:0, gastos:0, det:[]}; falta[t.id] = new Set(); });
+  ts.forEach(t => { itens[t.id] = {insumos:0, diesel:0, gastos:0, consertos:0, det:[]}; falta[t.id] = new Set(); });
   const mat = (tid, pid, qtd, campo, data, ref) => {
     if(!itens[tid] || !na(data) || !(qtd>0)) return;
     const c = precoCusto(pid), p = prod(pid)||{nome:'Material', un:''};
@@ -110,29 +110,20 @@ function baseCusto(){
     } else { dieselGeral += v||0; if(v==null) dieselSemPreco = true; }
   });
   S.gastosTal.filter(g=>na(g.data)).forEach(g => { if(!itens[g.talhao]) return; itens[g.talhao].gastos += g.valor; itens[g.talhao].det.push({data:g.data, desc:g.tipo+(g.desc?' · '+g.desc:''), ref:code('GT',g.id), v:g.valor}); });
+  (S.quebras||[]).filter(q=>q.custo>0 && q.talhao && na(q.data)).forEach(q => { if(!itens[q.talhao]) return; itens[q.talhao].consertos += q.custo; itens[q.talhao].det.push({data:q.data, desc:'Conserto '+maq(q.maquina).nome+' · '+q.causa, ref:code('QB',q.id), v:q.custo}); });
   const gerais = S.titulos.filter(t => t.tipo==='pagar' && na(t.venc) && t.venc<=today() && rateia(t.categoria)).reduce((x,t)=>x+(t.baixa?t.baixa.valor:t.valor),0);
   return {s, ts, ha, itens, falta, gerais, dieselGeral, dieselSemPreco, rateioHa: ha ? (gerais+dieselGeral)/ha : 0, na};
 }
 function resultadoTalhao(t, B){
   const it = B.itens[t.id], ch = S.colheitas.filter(c=>c.talhao===t.id && B.na(c.data)), qtd = ch.reduce((x,c)=>x+c.qtd,0), fim = ch.some(c=>c.final);
-  const rateio = B.rateioHa*t.area, custo = it.insumos+it.diesel+it.gastos+rateio, preco = precoVenda(t.cultura);
+  const rateio = B.rateioHa*t.area, custo = it.insumos+it.diesel+it.gastos+it.consertos+rateio, preco = precoVenda(t.cultura);
   const receita = preco!=null ? qtd*preco : null, lucro = receita!=null ? receita-custo : null, falta = [...B.falta[t.id]];
   let st = !qtd ? 'andamento' : !fim ? 'colhendo' : preco==null || falta.length ? 'falta' : lucro<0 ? 'vermelho' : lucro/receita*100 < MARGEM_BOA ? 'amarelo' : 'verde';
-  return {t, it, qtd, fim, rateio, custo, custoHa:custo/t.area, preco, receita, lucro, lucroHa:lucro==null?null:lucro/t.area, prodHa:qtd/t.area, empate: fim && qtd ? custo/qtd : null, falta, st, lancou: it.det.length>0};
+  return {t, it, na:B.na, qtd, fim, rateio, custo, custoHa:custo/t.area, preco, receita, lucro, lucroHa:lucro==null?null:lucro/t.area, prodHa:qtd/t.area, empate: fim && qtd ? custo/qtd : null, falta, st, lancou: it.det.length>0};
 }
 function resultados(){ const B = baseCusto(); return {B, l:B.ts.map(t=>resultadoTalhao(t,B))}; }
 const ST_LUCRO = {verde:['b-ok','Lucro'], amarelo:['b-warn','Margem apertada'], vermelho:['b-red','Prejuízo'], falta:['b-grey','Falta preço'], colhendo:['b-blue','Colhendo'], andamento:['b-grey','Em andamento']};
 const lucroBadge = st => '<span class="badge '+ST_LUCRO[st][0]+'">'+ST_LUCRO[st][1]+'</span>';
-// frase que explica o prejuízo comparando com os outros talhões da mesma cultura já colhidos
-function porque(r, l){
-  const o = l.filter(x => x.fim && x!==r && x.t.cultura===r.t.cultura); if(!r.fim || o.length<2) return '';
-  const md = f => o.reduce((s,x)=>s+f(x),0)/o.length, un = unProd(r.t.cultura), dProd = r.prodHa - md(x=>x.prodHa), dCusto = r.custoHa - md(x=>x.custoHa), p = [];
-  if(Math.abs(dProd) >= 0.05*md(x=>x.prodHa)) p.push('produziu '+fmt(Math.abs(dProd),1)+' '+un+'/ha a '+(dProd<0?'menos':'mais'));
-  if(Math.abs(dCusto) >= 0.05*md(x=>x.custoHa)) p.push('custou '+brl0(Math.abs(dCusto))+'/ha a '+(dCusto>0?'mais':'menos'));
-  if(!p.length) return 'Ficou na média dos outros talhões de '+cult(r.t.cultura).nome.toLowerCase()+'.';
-  return 'Contra a média dos outros de '+cult(r.t.cultura).nome.toLowerCase()+' ('+o.length+'), '+p.join(' e ')+'.';
-}
-
 // ================= Estado e ações =================
 Object.assign(ui, {us:null, ch:null, gt:null, cuMsg:'', cuDel:'', luc:{faz:'', cult:'', st:'', id:null}, cmQ:''});
 { const _go = A.go;
@@ -204,8 +195,8 @@ Object.assign(A, {
   lucF(k, v){ ui.luc[k] = v; render(); },
   lucCSV(){
     const n = v => v==null ? '' : String(+v.toFixed(2)).replace('.',','), {l} = resultados();
-    baixarCSV('lucro-por-talhao.csv', [['Talhão','Cultura','Área (ha)','Colhido','Unidade','Produção/ha','Insumos (R$)','Diesel (R$)','Gastos diretos (R$)','Rateio geral (R$)','Custo total (R$)','Custo/ha (R$)','Receita (R$)','Lucro (R$)','Lucro/ha (R$)','Preço de empate (R$)','Situação']].concat(
-      lucFiltra(l).map(r => [r.t.nome, cult(r.t.cultura).nome, n(r.t.area), n(r.qtd), unProd(r.t.cultura), n(r.prodHa), n(r.it.insumos), n(r.it.diesel), n(r.it.gastos), n(r.rateio), n(r.custo), n(r.custoHa), r.qtd?n(r.receita):'', r.fim?n(r.lucro):'', r.fim?n(r.lucroHa):'', n(r.empate), ST_LUCRO[r.st][1]])));
+    baixarCSV('lucro-por-talhao.csv', [['Talhão','Cultura','Área (ha)','Colhido','Unidade','Produção/ha','Insumos (R$)','Diesel (R$)','Gastos diretos (R$)','Consertos (R$)','Rateio geral (R$)','Custo total (R$)','Custo/ha (R$)','Receita (R$)','Lucro (R$)','Lucro/ha (R$)','Preço de empate (R$)','Situação','Principal motivo']].concat(
+      lucFiltra(l).map(r => [r.t.nome, cult(r.t.cultura).nome, n(r.t.area), n(r.qtd), unProd(r.t.cultura), n(r.prodHa), n(r.it.insumos), n(r.it.diesel), n(r.it.gastos), n(r.it.consertos), n(r.rateio), n(r.custo), n(r.custoHa), r.qtd?n(r.receita):'', r.fim?n(r.lucro):'', r.fim?n(r.lucroHa):'', n(r.empate), ST_LUCRO[r.st][1], motivoCurto(r,l)])));
   }
 });
 function baixarCSV(nome, linhas){
@@ -284,25 +275,25 @@ function rLucro(P){
   if(ui.luc.id) return vLucroTal(P, l.find(r=>r.t.id===ui.luc.id), l, B);
   const f = ui.luc, v = lucFiltra(l), ok = v.filter(r=>['verde','amarelo','vermelho'].includes(r.st)), tot = ok.reduce((s,r)=>s+r.lucro,0), neg = ok.filter(r=>r.lucro<0), n = st => v.filter(r=>r.st===st).length;
   const sel = (k,t,ops) => '<label class="f">'+t+'<select class="i" onchange="A.lucF(\''+k+'\',this.value)">'+ops.map(o=>'<option value="'+o[0]+'" '+(f[k]===o[0]?'selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
-  let h = pageHead(P, 'Safra '+esc(B.s.codigo||'')+': o que cada talhão deu depois de pagar tudo. Toque no talhão para ver a conta.', '<button class="btn" onclick="A.lucCSV()">Baixar para Excel (CSV)</button>');
+  let h = pageHead(P, 'Safra '+esc(B.s.codigo||'')+': o que cada talhão deu depois de pagar tudo. Toque no talhão para ver o motivo e a conta.', '<button class="btn" onclick="A.lucCSV()">Baixar para Excel (CSV)</button>');
   h += '<div class="grid4" style="margin-bottom:14px"><div class="card mini destaque"><span>Resultado dos já colhidos</span><b>'+brl0(tot)+'</b><small>'+ok.length+' talhão(ões)</small></div><div class="card mini'+(neg.length?' alerta-red':'')+'"><span>Prejuízo encontrado</span><b>'+brl0(neg.reduce((s,r)=>s+r.lucro,0))+'</b><small>'+neg.length+' talhão(ões)</small></div><div class="card mini"><span>Lucro · apertado · prejuízo</span><b>'+n('verde')+' · '+n('amarelo')+' · '+n('vermelho')+'</b><small>apertado: margem abaixo de '+MARGEM_BOA+'%</small></div><div class="card mini"><span>Despesas gerais por hectare</span><b>'+brl(B.rateioHa)+'</b><small>divididas em '+fmt(B.ha,0)+' ha</small></div></div>';
   h += '<div class="card" style="margin-bottom:14px"><div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'+sel('faz','Fazenda',[['','Todas']].concat(S.propriedades.filter(p=>B.ts.some(t=>t.prop===p.id)).map(p=>[p.id,p.nome])))+sel('cult','Cultura',[['','Todas']].concat(S.culturas.map(c=>[c.id,c.nome])))+sel('st','Situação',[['','Todas'],['colhidos','Só os colhidos']].concat(Object.keys(ST_LUCRO).map(k=>[k,ST_LUCRO[k][1]])))+'</div></div>';
   if(n('falta')) h += '<div class="note n-warn" style="margin-bottom:14px">'+n('falta')+' talhão(ões) sem resultado porque falta preço. Preencha na <a href="#p71101" onclick="event.preventDefault();A.pg(\'71101\')">pág. 71101</a> (venda) ou <a href="#p71102" onclick="event.preventDefault();A.pg(\'71102\')">71102</a> (materiais).</div>';
   if(!v.length) return h+'<div class="card empty">Nenhum talhão neste filtro.</div>';
-  h += '<div class="lucro-tab card"><div class="tbox"><table><thead><tr><th>Talhão</th><th>Situação</th><th class="n">Produção/ha</th><th class="n">Custo/ha</th><th class="n">Lucro/ha</th><th class="n">Lucro total</th><th class="n">Empata com</th></tr></thead><tbody>'+v.map(r=>'<tr class="click" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><td><button class="linkbtn" style="text-align:left"><b>'+esc(r.t.nome)+'</b></button><br><span class="mut" style="font-size:13px">'+esc(cult(r.t.cultura).nome)+' · '+fmt(r.t.area,1)+' ha</span></td><td>'+lucroBadge(r.st)+'</td><td class="n">'+(r.qtd?fmt(r.prodHa,1)+' '+unProd(r.t.cultura):'—')+'</td><td class="n">'+brl0(r.custoHa)+'</td><td class="n"><b class="'+(r.lucro<0?'neg':'pos')+'">'+(r.fim && r.lucroHa!=null?brl0(r.lucroHa):'—')+'</b></td><td class="n">'+(r.fim && r.lucro!=null?brl0(r.lucro):'—')+'</td><td class="n">'+(r.empate!=null?brl(r.empate)+'/'+unProd(r.t.cultura):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
-  h += '<div class="lucro-cards lista">'+v.map(r=>'<button class="linha luc-'+r.st+'" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><span class="l2"><b>'+esc(r.t.nome)+'</b>'+lucroBadge(r.st)+'</span><span class="l2"><span class="mut">'+(r.fim?'Lucro por ha':'Custo até agora/ha')+'</span><b class="'+(r.fim&&r.lucro<0?'neg':'')+'">'+(r.fim?(r.lucroHa!=null?brl0(r.lucroHa):'—'):brl0(r.custoHa))+'</b></span></button>').join('')+'</div>';
+  h += '<div class="lucro-tab card"><div class="tbox"><table><thead><tr><th>Talhão</th><th>Situação</th><th class="n">Produção/ha</th><th class="n">Custo/ha</th><th class="n">Lucro/ha</th><th class="n">Lucro total</th><th class="n">Empata com</th></tr></thead><tbody>'+v.map(r=>'<tr class="click" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><td><button class="linkbtn" style="text-align:left"><b>'+esc(r.t.nome)+'</b></button><br><span class="mut" style="font-size:13px">'+esc(cult(r.t.cultura).nome)+' · '+fmt(r.t.area,1)+' ha</span>'+(motivoCurto(r,l)?'<br><span class="mv-c">'+esc(motivoCurto(r,l))+'</span>':'')+'</td><td>'+lucroBadge(r.st)+'</td><td class="n">'+(r.qtd?fmt(r.prodHa,1)+' '+unProd(r.t.cultura):'—')+'</td><td class="n">'+brl0(r.custoHa)+'</td><td class="n"><b class="'+(r.lucro<0?'neg':'pos')+'">'+(r.fim && r.lucroHa!=null?brl0(r.lucroHa):'—')+'</b></td><td class="n">'+(r.fim && r.lucro!=null?brl0(r.lucro):'—')+'</td><td class="n">'+(r.empate!=null?brl(r.empate)+'/'+unProd(r.t.cultura):'—')+'</td></tr>').join('')+'</tbody></table></div></div>';
+  h += '<div class="lucro-cards lista">'+v.map(r=>'<button class="linha luc-'+r.st+'" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><span class="l2"><b>'+esc(r.t.nome)+'</b>'+lucroBadge(r.st)+'</span><span class="l2"><span class="mut">'+(r.fim?'Lucro por ha':'Custo até agora/ha')+'</span><b class="'+(r.fim&&r.lucro<0?'neg':'')+'">'+(r.fim?(r.lucroHa!=null?brl0(r.lucroHa):'—'):brl0(r.custoHa))+'</b></span>'+(motivoCurto(r,l)?'<span class="mv-c">'+esc(motivoCurto(r,l))+'</span>':'')+'</button>').join('')+'</div>';
   return h;
 }
 function vLucroTal(P, r, l, B){
   if(!r) return '<div class="card empty">Talhão não encontrado nesta safra.</div>';
-  const un = unProd(r.t.cultura), lin = (a,b,c) => '<div class="venc-l"><span>'+a+'</span><span class="n '+(c||'')+'">'+b+'</span></div>', pq = porque(r,l);
+  const un = unProd(r.t.cultura), lin = (a,b,c) => '<div class="venc-l"><span>'+a+'</span><span class="n '+(c||'')+'">'+b+'</span></div>';
   let h = subCrumb(P, r.t.nome)+'<div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>'+esc(r.t.nome)+'</h1><p>'+esc(cult(r.t.cultura).nome)+' · '+fmt(r.t.area,2)+' ha · '+lucroBadge(r.st)+'</p></div><button class="btn" onclick="A.pg(\'71301\')">Voltar</button></div>';
   h += '<div class="grid3" style="margin-bottom:14px"><div class="card mini"><span>'+(r.fim?'Lucro por hectare':'Custo até agora por hectare')+'</span><b class="'+(r.fim&&r.lucro<0?'neg':'')+'">'+(r.fim?(r.lucroHa==null?'—':brl(r.lucroHa)):brl(r.custoHa))+'</b></div><div class="card mini"><span>Produção</span><b>'+(r.qtd?fmt(r.prodHa,1)+' '+un+'/ha':'—')+'</b><small>'+(r.qtd?fmt(r.qtd,1)+' '+un+(r.fim?' no total':' até agora'):'ainda não colhido')+'</small></div><div class="card mini"><span>Empata vendendo a</span><b>'+(r.empate!=null?brl(r.empate):'—')+'</b><small>'+(r.preco!=null?'preço usado: '+brl(r.preco)+'/'+un:'sem preço de venda')+'</small></div></div>';
   if(r.falta.length) h += '<div class="note n-warn" style="margin-bottom:14px"><b>Custo incompleto.</b> Falta o preço de: '+esc(r.falta.map(id=>(prod(id)||{nome:'combustível'}).nome).join(', '))+'. <button class="linkbtn" onclick="A.pg(\'71102\')">Preencher</button></div>';
-  if(pq) h += '<div class="note n-info" style="margin-bottom:14px">'+esc(pq)+'</div>';
-  h += '<div class="grid2"><div class="card"><h2 style="font-size:18px;margin-bottom:8px">A conta</h2>'+lin('Vendeu'+(r.qtd&&r.preco!=null?' · '+fmt(r.qtd,1)+' '+un+' × '+brl(r.preco):''), r.qtd&&r.receita!=null?brl(r.receita):'—')+lin('Insumos','− '+brl(r.it.insumos))+lin('Diesel','− '+brl(r.it.diesel))+lin('Gastos do talhão','− '+brl(r.it.gastos))+lin('Parte das despesas gerais','− '+brl(r.rateio))+lin('<b>'+(!r.fim?'Gasto até agora':r.lucro<0?'Prejuízo':'Sobrou')+'</b>','<b>'+(r.fim?(r.lucro==null?'—':brl(r.lucro)):brl(r.custo))+'</b>', r.fim&&r.lucro<0?'neg':'')+'</div>';
+  h += blocoMotivo(r,l);
+  h += '<div class="grid2"><div class="card"><h2 style="font-size:18px;margin-bottom:8px">A conta</h2>'+lin('Vendeu'+(r.qtd&&r.preco!=null?' · '+fmt(r.qtd,1)+' '+un+' × '+brl(r.preco):''), r.qtd&&r.receita!=null?brl(r.receita):'—')+lin('Insumos','− '+brl(r.it.insumos))+lin('Diesel','− '+brl(r.it.diesel))+lin('Gastos do talhão','− '+brl(r.it.gastos))+(r.it.consertos?lin('Consertos de máquina','− '+brl(r.it.consertos)):'')+lin('Parte das despesas gerais','− '+brl(r.rateio))+lin('<b>'+(!r.fim?'Gasto até agora':r.lucro<0?'Prejuízo':'Sobrou')+'</b>','<b>'+(r.fim?(r.lucro==null?'—':brl(r.lucro)):brl(r.custo))+'</b>', r.fim&&r.lucro<0?'neg':'')+'</div>';
   h += '<div class="card"><h2 style="font-size:18px;margin-bottom:8px">O que foi lançado</h2>'+(r.it.det.length?r.it.det.slice().sort((a,b)=>a.data<b.data?1:-1).map(d=>lin('<span class="mut">'+dbr(d.data)+' · '+d.ref+'</span><br>'+esc(d.desc), d.v==null?'<span class="badge b-warn">sem preço</span>':brl(d.v))).join(''):'<p class="mut">Nada lançado neste talhão ainda.</p>')+'</div></div>';
-  return h+'<div class="row" style="margin-top:14px"><button class="btn" onclick="A.pg(\'12203\',{novo:true,talhao:\''+r.t.id+'\'})">+ Insumo</button><button class="btn" onclick="A.pg(\'71201\',{novo:true,talhao:\''+r.t.id+'\'})">+ Gasto</button><button class="btn" onclick="A.pg(\'13201\',{novo:true,talhao:\''+r.t.id+'\'})">+ Colheita</button></div>';
+  return h+'<div class="row" style="margin-top:14px"><button class="btn" onclick="A.pg(\'12203\',{novo:true,talhao:\''+r.t.id+'\'})">+ Insumo</button><button class="btn" onclick="A.pg(\'71201\',{novo:true,talhao:\''+r.t.id+'\'})">+ Gasto</button><button class="btn" onclick="A.pg(\'13201\',{novo:true,talhao:\''+r.t.id+'\'})">+ Colheita</button><button class="btn" onclick="A.pg(\'21203\',{novo:true,talhao:\''+r.t.id+'\'})">+ Quebra</button></div>';
 }
 function rProdutividade(P){
   const {l} = resultados(), v = l.filter(r=>r.qtd>0).sort((a,b)=>b.prodHa-a.prodHa), g = {};

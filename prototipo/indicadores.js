@@ -71,6 +71,7 @@ function detMaq({m,c,r}){
     const u = t[t.length-1], ex = (u.porUn-c.hist)*u.and, pr = u.a.valor>0 ? u.a.valor/u.a.litros : (precoCusto(u.a.produtoId)||{}).preco;
     h += '<p class="dk-rec">Foram <b>'+fmt(ex,0)+' litros a mais</b> no último tanque'+(pr?', cerca de <b>'+brl0(ex*pr)+'</b>':'')+'. Vale olhar bicos, filtro de ar, pneus e vazamento.</p>';
   }
+  h += motivoMaqHtml(m,c,r);
   if(r){
     const p = Math.max(0, Math.min(100, (1 - r.falta/m.revCada)*100));
     h += '<div class="dk-rev"><div><span>Próxima revisão</span><b>'+(r.vencida?'Vencida há '+fmt(-r.falta,0)+' '+m.med:'Faltam '+fmt(r.falta,0)+' '+m.med)+'</b></div><span class="tr"><i class="'+(r.vencida?'red':r.perto?'alto':'')+'" style="width:'+p+'%"></i></span><small>'+(r.vencida?'Pare a máquina para revisar.':r.dias!=null?(r.dias===0?'No ritmo atual, já deve estar na hora.':'No ritmo atual, em cerca de '+r.dias+(r.dias===1?' dia.':' dias.')):'Lance mais abastecimentos para estimar o dia.')+'</small></div>';
@@ -117,7 +118,7 @@ function detMapa(t, i, pr, NV){
   let h = '<div class="mp-det" id="mpDet"><div class="cab"><b>'+esc(t.nome)+'</b><button type="button" aria-label="Fechar" onclick="A.mpSet(\'sel\',null)">Fechar</button></div><small>'+esc(cult(t.cultura).nome)+' · '+fmt(t.area,1)+' ha · '+NV[i.nv]+'</small>';
   if(pr){
     h += i.l.length ? i.l.map(x=>'<button type="button" class="ln" onclick="A.pg(\'14201\',{view:\'analise\',id:'+x.a.id+'})"><span><b>'+esc(x.p.nome)+'</b><br>'+fmt(x.a.indice,2)+' '+esc(x.p.unidade)+' · limite '+fmt(x.p.nc,2)+'<br>'+dbr(x.a.data)+' · '+esc(x.a.status)+'</span><span aria-hidden="true">›</span></button>').join('') : '<p>Nenhuma análise nos últimos '+DIAS_CALOR+' dias.</p>';
-  } else h += '<button type="button" class="ln" onclick="A.pg(\'71301\',{id:\''+t.id+'\'})"><span><b>'+(i.r.fim?(i.r.lucroHa!=null?brl(i.r.lucroHa)+' por hectare':'Sem preço para calcular'):'Gastou '+brl(i.r.custoHa)+' por hectare até agora')+'</b><br>Ver a conta</span><span aria-hidden="true">›</span></button>';
+  } else h += '<button type="button" class="ln" onclick="A.pg(\'71301\',{id:\''+t.id+'\'})"><span><b>'+(i.r.fim?(i.r.lucroHa!=null?brl(i.r.lucroHa)+' por hectare':'Sem preço para calcular'):'Gastou '+brl(i.r.custoHa)+' por hectare até agora')+'</b><br>Ver a conta completa</span><span aria-hidden="true">›</span></button>'+blocoMotivo(i.r, resultados().l);
   return h+'</div>';
 }
 

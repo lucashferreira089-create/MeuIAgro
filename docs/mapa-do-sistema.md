@@ -61,7 +61,7 @@ Código G M T SS: gestão, módulo, tipo (1 manutenção, 2 processo, 3 relatór
 - **61 Colaboradores e técnicos** — 61101 Cadastro (WhatsApp) · 61102 WhatsApp automático (envio pela API oficial da Meta via `/api/whatsapp/*` no Cloudflare)
 - **Fora dos módulos** — 00001 Assistente "Ok, MeuIAgro" · 00002 Conta e sincronização
 - **13 Colheita** — 13201 Colheita · 13301 Produtividade
-- **21 Frota e máquinas** — 21101 Máquinas · 21201 Abastecimento · 21202 Revisões · 21301 Consumo e revisões
+- **21 Frota e máquinas** — 21101 Máquinas · 21201 Abastecimento · 21202 Revisões · 21203 Quebras e consertos · 21301 Consumo e revisões
 - **71 Custo por talhão** — 71101 Preço de venda · 71102 Preço de custo · 71201 Gasto direto · 71301 Lucro por talhão
 - **32302 Termômetro dos insumos** — mercado de adubo (Comex Stat, Banco Central, Banco Mundial)
 - **Indicadores** — 01302 Painel de indicadores (`/#indicadores`) · 14305 Mapa de calor dos talhões

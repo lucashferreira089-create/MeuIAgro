@@ -20,7 +20,7 @@ const isoPlus = (iso, n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.g
 const diasAte = iso => Math.round((new Date(iso+'T12:00:00') - new Date(today()+'T12:00:00')) / 864e5);
 const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const dCurta = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return +d+' '+MESES[+m-1]; };
-const pnum = v => { v = String(v==null?'':v).trim(); if(!v) return NaN; return v.includes(',') ? parseFloat(v.replace(/\./g,'').replace(',','.')) : parseFloat(v); };
+const pnum = lerNumero;   // app.js
 const vin = v => v===''||v==null||isNaN(v) ? '' : String(v).replace('.',',');
 const forn = id => byId('fornecedores',id) || {nome:'—', doc:''};
 const cli = id => byId('clientes',id) || {nome:'—'};

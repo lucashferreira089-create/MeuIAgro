@@ -309,7 +309,7 @@ h2.sec{font-size:18px;margin:18px 0 10px}
 .card.mini small{font-size:12px;color:var(--mut)}
 a.card.mini:hover{border-color:var(--g)}
 .card.mini.destaque{background:var(--gd);border-color:var(--gd);color:#fff}
-.card.mini.destaque span{color:#CFE0CC}
+.card.mini.destaque span,.card.mini.destaque small{color:#CFE0CC}
 .card.mini.alerta-red{border-color:#E8B4AF;background:#FFF8F7}
 .card.mini.alerta-red b{color:var(--red)}
 .card.mini.alerta-warn{border-color:var(--warnb);background:var(--warn)}
@@ -685,6 +685,55 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 @media (max-width:900px){:not(.card)>.acao-fixa{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
 
 .tbox,.tab,.chips,.modbar{position:relative}
+
+/* ---- Lucro por talhão: tabela na web, cartões no celular ---- */
+.lucro-cards{display:none}
+.linha.luc-verde{box-shadow:inset 5px 0 0 var(--g)}.linha.luc-amarelo{box-shadow:inset 5px 0 0 #C98A1B}.linha.luc-vermelho{box-shadow:inset 5px 0 0 var(--red)}
+@media (max-width:900px){.lucro-tab{display:none}.lucro-cards{display:flex}}
+
+/* ---- Modo app (celular): painel do Início e menu curto ---- */
+.ma-troca{margin:18px 6px 0;padding-top:14px;border-top:1px solid #CFE3B0}
+.ma-troca .btn{width:100%}
+.ma-troca p{margin:8px 2px 0;font-size:13px;color:#4A5A42}
+@media (max-width:900px){
+ body.modo-app .modbar{display:none}
+ body.modo-app.is-home .side{position:fixed;top:0 !important;bottom:0;left:0;z-index:60;width:min(300px,84vw);height:100vh;height:100dvh;padding:16px 14px 100px;transform:translateX(-100%);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+ body.modo-app.is-home .side.open{transform:none}
+ body.modo-app.is-home .scrim.open{display:block;inset:0;z-index:58}
+ body.modo-app .side .item,body.modo-app.is-home .side .item,body.modo-app.is-home .side .home-item{min-height:46px;font-size:16px;padding:10px 12px}
+ body.modo-app .side h4,body.modo-app.is-home .side h4{font-size:12px;margin:18px 6px 4px}
+ body.modo-app.is-home main.home{background:var(--bg);min-height:100vh;min-height:100dvh}
+ .pa{display:flex;flex-direction:column;gap:18px;padding:calc(env(safe-area-inset-top,0px) + 64px) 14px 20px}
+ .pa-oi{font-size:26px}
+ .pa-perfil{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-top:-6px;background:#E9E7DC;border-radius:14px}
+ .pa-perfil button{min-height:44px;border:none;border-radius:11px;background:none;font-weight:600;font-size:15px;color:#4A4F45}
+ .pa-perfil button.on{background:#fff;color:var(--gd);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+ .pa-lanca{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pa-lanca button{display:flex;align-items:center;gap:10px;min-height:68px;padding:12px 14px;border:none;border-radius:16px;background:var(--g);color:#fff;text-align:left;font-size:16px}
+ .pa-lanca button svg{flex:none;width:28px;height:28px}
+ .pa-lanca button:last-child{background:#fff;color:var(--gd);border:1px solid var(--line2)}
+ .pa-lanca button:active{background:var(--gd)}
+ .pa-lanca button:last-child:active{background:var(--gl)}
+ .pa-sec{display:flex;flex-direction:column;gap:8px}
+ .pa-sec h2{font-size:18px}
+ .pa-av,.pa-lin{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;text-align:left;font-size:15px;color:var(--tx)}
+ .pa-av.red{background:var(--redl);border-color:#E8B4AF;color:var(--red);font-weight:600}
+ .pa-av.warn{background:var(--warn);border-color:var(--warnb);color:var(--warnt);font-weight:600}
+ .pa-av.ok{background:var(--gl);border-color:#BFD8C0;color:#23452B;font-weight:600}
+ .pa-lin b{white-space:nowrap}
+ .pa-din{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pa-din button{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:left;color:var(--tx)}
+ .pa-din span{font-size:13px;color:var(--mut)}
+ .pa-din b{font-family:'Space Grotesk',sans-serif;font-size:21px}
+ .pa-din .tot{grid-column:1/-1;background:var(--gd);border-color:var(--gd);color:#fff}
+ .pa-din .tot span{color:#CFE0CC}.pa-din .tot b{font-size:28px}
+ .pa-tal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .pa-tal button{display:flex;flex-direction:column;align-items:center;min-height:76px;justify-content:center;border-radius:14px;border:1px solid;font-size:14px}
+ .pa-tal b{font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:1.1}
+ .pa-tal .verde{background:var(--gl);border-color:#BFD8C0;color:#23452B}
+ .pa-tal .amarelo{background:#F6E9C8;border-color:var(--warnb);color:#6A5317}
+ .pa-tal .vermelho{background:var(--redl);border-color:#E8B4AF;color:var(--red)}
+}
 </style>
 </head>
 <body>
@@ -727,5 +776,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 <script src="sync.js"></script>
 <script src="celular.js"></script>
 <script src="geral.js"></script>
+<script src="maquinas.js"></script>
+<script src="custeio.js"></script>
+<script src="cotacao.js"></script>
+<script src="modo-app.js"></script>
 </body>
 </html>

@@ -60,7 +60,11 @@ Código G M T SS: gestão, módulo, tipo (1 manutenção, 2 processo, 3 relatór
 - **01 Geral (Agenda e aplicativo)** — 01101 Atualizações do aplicativo · 01201 Minha agenda (Siri, WhatsApp, "feito 2") · 01301 Agenda: feitos e pendentes
 - **61 Colaboradores e técnicos** — 61101 Cadastro (WhatsApp) · 61102 WhatsApp automático (envio pela API oficial da Meta via `/api/whatsapp/*` no Cloudflare)
 - **Fora dos módulos** — 00001 Assistente "Ok, MeuIAgro" · 00002 Conta e sincronização
-- **Ainda não começados** — 13 Colheita · 21 Frota e máquinas · 51 Vendas e contratos (só a 51101 Cotações acompanhadas, que alimenta o "Hoje no agro" da tela inicial com os indicadores do CEPEA via `/api/cotacoes`, o serviço `worker/index.js` no Cloudflare) · 71 Custo por talhão e safra
+- **13 Colheita** — 13201 Colheita · 13301 Produtividade
+- **21 Frota e máquinas** — 21101 Máquinas · 21201 Abastecimento · 21202 Revisões · 21301 Consumo e revisões
+- **71 Custo por talhão** — 71101 Preço de venda · 71102 Preço de custo · 71201 Gasto direto · 71301 Lucro por talhão
+- **Também novos** — 12203 Uso de insumo · 32204 Cotação com fornecedores
+- **Ainda não começados** — 51 Vendas e contratos (só a 51101 Cotações acompanhadas, que alimenta o "Hoje no agro" da tela inicial com os indicadores do CEPEA via `/api/cotacoes`, o serviço `worker/index.js` no Cloudflare)
 
 ## Base de demonstração
 
@@ -70,7 +74,7 @@ Código G M T SS: gestão, módulo, tipo (1 manutenção, 2 processo, 3 relatór
 
 1. **Supabase** — criar projeto, colar `supabase/schema.sql`, mandar URL e chave anon.
 2. **Revisão do agrícola** — tela por tela.
-3. **Módulos em breve** — Colheita, Frota, Vendas, Custeio.
+3. **Módulos em breve** — Vendas e contratos.
 4. **Precisa de servidor** — WhatsApp automático, Siri respondendo em voz, IA livre no app instalado.
 
 ## Custos hoje

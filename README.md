@@ -23,6 +23,10 @@ meuiagro/
 │   ├── vendor/                    Biblioteca do Supabase (cópia local, funciona offline)
 │   ├── geral.js                   Gestão Geral (0): Minha agenda (Siri/WhatsApp), atualizações do app, relatório da agenda
 │   ├── celular.js                 Barra de baixo no celular (Início · Lançar · Assistente · Menu)
+│   ├── maquinas.js                Módulo 21: máquinas, abastecimento, revisões e consumo
+│   ├── custeio.js                 Uso de insumo (12203), colheita (13) e custo/lucro por talhão (71)
+│   ├── cotacao.js                 Cotação com fornecedores (32204) e aviso de preço-alvo (51101)
+│   ├── modo-app.js                Celular simples: painel do Início, lançamentos e menu curto
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
@@ -105,6 +109,12 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **12 Tratos e Serviços** — tipos de serviço, ordens de serviço, aprovação pelo agrônomo, relatório de OS.
 - **31 Estoque** — famílias, grupos e PDM, materiais, entrada, consulta, posição e movimentações.
 - **32 Compras** — fornecedores, ordens de compra (normal ou imediata), aprovação pelo gestor acima de R$ 2.000 (limite ajustável), entrada de nota fiscal por XML da NF-e ou digitada, com conferência contra a ordem; ao confirmar, os itens entram no estoque e as parcelas em contas a pagar. Relatório de compras.
+- **Modo app (celular)** — no celular o Início é um painel (avisos, dinheiro e talhões para o gestor; serviços do dia para o campo) com os lançamentos mais usados; o menu é curto. O sistema inteiro fica na web, e no celular em "Abrir o sistema completo".
+- **21 Frota e máquinas** — 21101 máquinas · 21201 abastecimento (horímetro + litros, baixa do diesel) · 21202 revisões · 21301 consumo de cada máquina contra o histórico dela.
+- **12203 Uso de insumo no talhão** (baixa no estoque) · **13 Colheita** — 13201 lançamento · 13301 produtividade.
+- **71 Custo por talhão** — 71101 preço de venda · 71102 preço de custo (média das notas ou digitado) · 71201 gasto direto · 71301 lucro por talhão (R$/ha, preço de empate, a conta aberta, CSV). Despesas gerais do contas a pagar são divididas por hectare; insumos e combustíveis não, porque já entram pelo uso.
+- **32204 Cotação com fornecedores** — mesma lista para várias revendas (link do WhatsApp), comparação pelo total com frete, e a escolhida vira ordem de compra.
+- **Preço-alvo** (51101) — avisa no app quando a cotação chega no preço que a pessoa quer.
 - **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
 - **Assistente "Ok, MeuIAgro"** (pág. 00001 e botão flutuante em todas as telas) — pedido por voz ou texto vira um painel (movimentações financeiras, contas a pagar/receber, vendas, fluxo de caixa, chuva, clima, plantio, estoque, compras, análises, resumo do dia); os números vêm do sistema e a IA só entende o pedido e responde perguntas livres. Painel pode ser salvo, ouvido e enviado no WhatsApp.
 - **Hoje no agro** (letreiro girando no topo da tela inicial; tocar abre o painel com detalhes) — tempo de onde a pessoa está (Open-Meteo; a localização do celular é lida uma vez ao abrir o app e o GPS desliga em seguida; sem permissão, cidade aproximada pelo IP em `/api/local`; mostra o nome da fazenda se estiver a até 15 km de uma do cadastro), dólar e euro (AwesomeAPI, com reserva pelo Cloudflare) e as cotações acompanhadas (51101): boi, milho, soja, açúcar cristal, etanol e café vêm sozinhos dos indicadores Cepea/Esalq pelo serviço do app no Cloudflare (`/api/cotacoes`), açúcar de Nova York pela bolsa; o que não tem indicador (ATR, praça, cooperativa) é digitado. Guarda os últimos valores para quando estiver sem internet; só busca no app instalado/site, não dentro do claude.ai.

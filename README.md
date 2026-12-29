@@ -27,7 +27,7 @@ meuiagro/
 │   ├── custeio.js                 Uso de insumo (12203), colheita (13) e custo/lucro por talhão (71)
 │   ├── cotacao.js                 Cotação com fornecedores (32204) e aviso de preço-alvo (51101)
 │   ├── indicadores.js             Indicadores (01302, link #indicadores), painel de máquinas (21301) e mapa de calor (14305)
-│   ├── insumos.js                 Mercado de Insumos (32302)
+│   ├── insumos.js                 Termômetro dos insumos (32302)
 │   ├── modo-app.js                Celular simples: painel do Início, lançamentos e menu curto
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
@@ -117,7 +117,7 @@ Exemplos: `11201` Apontamento de plantio · `12202` Aprovação de OS (agrônomo
 - **71 Custo por talhão** — 71101 preço de venda · 71102 preço de custo (média das notas ou digitado) · 71201 gasto direto · 71301 lucro por talhão (R$/ha, preço de empate, a conta aberta, CSV). Despesas gerais do contas a pagar são divididas por hectare; insumos e combustíveis não, porque já entram pelo uso.
 - **32204 Cotação com fornecedores** — mesma lista para várias revendas (link do WhatsApp), comparação pelo total com frete, e a escolhida vira ordem de compra.
 - **Indicadores** — 01302 painel com link próprio (`/#indicadores`) para abrir no computador · 21301 painel de máquinas · 14305 mapa de calor dos talhões (pragas pela última análise em 90 dias, ou lucro). O mapa é ilustrativo: tamanho pela área, posição não é a do terreno.
-- **Mercado de Insumos** (32302) — ureia, fosfatado e potássio: preço em reais, quantas sacas pagam 1 tonelada contra o costume, projeção do Banco Mundial, efeito do dólar na compra e o que a pessoa pagou nas notas. Dados de `/api/insumos` (`worker/insumos.js`: Comex Stat + Banco Central) ou, sem eles, da tabela do Banco Mundial em `insumos.js`.
+- **Termômetro dos insumos** (32302) — ureia, fosfatado e potássio: preço em reais, quantas sacas pagam 1 tonelada contra o costume, projeção do Banco Mundial, efeito do dólar na compra e o que a pessoa pagou nas notas. Dados de `/api/insumos` (`worker/insumos.js`: Comex Stat + Banco Central) ou, sem eles, da tabela do Banco Mundial em `insumos.js`.
 - **Preço-alvo** (51101) — avisa no app quando a cotação chega no preço que a pessoa quer.
 - **41 Financeiro** — contas (caixa e bancos), categorias, clientes, contas a pagar e a receber com parcelas e baixa com um toque, painel do módulo, fluxo de caixa por semana/mês e relatório por categoria.
 - **Assistente "Ok, MeuIAgro"** (pág. 00001 e botão flutuante em todas as telas) — pedido por voz ou texto vira um painel (movimentações financeiras, contas a pagar/receber, vendas, fluxo de caixa, chuva, clima, plantio, estoque, compras, análises, resumo do dia); os números vêm do sistema e a IA só entende o pedido e responde perguntas livres. Painel pode ser salvo, ouvido e enviado no WhatsApp.

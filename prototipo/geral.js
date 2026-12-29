@@ -240,7 +240,7 @@ window.vRelAgenda = function(P){
 // ---------- Pág. 01101 Atualizações do aplicativo ----------
 // Novidades: acrescente aqui no topo a cada publicação que o usuário percebe.
 const NOVIDADES = [
-  ['v20', 'Mercado de Insumos: se a ureia, o fosfatado e o potássio estão caros ou baratos, quantas sacas pagam uma tonelada, e a conta de comprar hoje ou esperar, olhando o dólar e a saca na época da colheita.'],
+  ['v20', 'Termômetro dos insumos: se a ureia, o fosfatado e o potássio estão caros ou baratos, quantas sacas pagam uma tonelada, e a conta de comprar hoje ou esperar, olhando o dólar e a saca na época da colheita.'],
   ['v19', 'Celular mais simples, para lançar e olhar rápido. Novos: abastecimento e revisão de máquinas, uso de insumo, colheita, lucro por talhão, cotação com revendas, aviso de preço-alvo e o painel de Indicadores, com máquinas e mapa de calor. Relatórios com visual novo.'],
   ['v18', 'Nova marca do MeuIAgro: mapa do Brasil dourado com cana, soja e os ícones do campo. Ícone novo do aplicativo no celular.'],
   ['v17', 'Gestão Geral: Minha agenda com Siri e WhatsApp, e esta tela de atualizações.'],

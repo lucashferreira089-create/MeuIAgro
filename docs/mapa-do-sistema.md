@@ -51,7 +51,7 @@ flowchart LR
 
 Código G M T SS: gestão, módulo, tipo (1 manutenção, 2 processo, 3 relatório), sequência.
 
-- **11 Lavoura** — 11101 Safras · 11102 Culturas · 11103 Variedades · 11104 Fazendas · 11105 Talhões · 11106 Pontos meteorológicos · 11107 Equipes de plantio · 11108 Padrões de qualidade · 11201 Plantio · 11202 Qualidade do plantio · 11203 Lançamento meteorológico · 11204 Transporte do plantio · 11301 Precipitação · 11302 Plantio · 11303 Qualidade · 11304 Transporte · 11305 Meteorológico
+- **11 Lavoura** — 11101 Safras · 11102 Culturas · 11103 Variedades · 11104 Fazendas · 11105 Talhões · 11106 Pontos meteorológicos · 11109 Desenho dos talhões · 11107 Equipes de plantio · 11108 Padrões de qualidade · 11201 Plantio · 11202 Qualidade do plantio · 11203 Lançamento meteorológico · 11204 Transporte do plantio · 11301 Precipitação · 11302 Plantio · 11303 Qualidade · 11304 Transporte · 11305 Meteorológico
 - **12 Tratos e Serviços** — 12101 Tipos de serviço · 12201 Ordens de serviço · 12202 Aprovação de OS · 12301 OS por situação
 - **14 Controle de Análises** — 14101 Pragas · 14102 Recomendações · 14103 Responsáveis técnicos · 14104 Agrofit · 14105 Laboratórios · 14106 Faixas do solo · 14107 Faixas na folha · 14108 Calagem e adubação · 14201 Análise de pragas · 14202 Análise de solo · 14203 Análise foliar · 14301 a 14304 relatórios
 - **31 Estoque** — 31101 Famílias · 31102 Grupos e PDM · 31103 Materiais · 31201 Entrada · 31202 Consulta · 31301 Posição · 31302 Movimentações

@@ -3,6 +3,7 @@
 // Entrega os arquivos do app (pasta prototipo) e responde /api/cotacoes:
 // lê os indicadores do CEPEA/Esalq (boi, milho, soja, açúcar, etanol, café)
 // e o açúcar em Nova York, e devolve tudo num JSON pequeno para o app.
+// /api/mapa: chave da foto de satélite (variável ARCGIS_KEY no painel da Cloudflare).
 // /api/insumos: preço dos adubos e relação de troca (insumos.js).
 // /api/whatsapp/*: envio e recebimento pelo WhatsApp oficial (whatsapp.js).
 // Guarda o resultado por 1 hora para não pesar no site do CEPEA. Se a fonte
@@ -122,6 +123,8 @@ export default {
       if(request.method === 'OPTIONS') return new Response(null, {headers:CORS});
       return cotacoes(ctx);
     }
+    // chave da foto de satélite (Esri). Ela vai para o navegador de todo jeito: a proteção é limitar o endereço do site no painel da Esri.
+    if(url.pathname === '/api/mapa') return json({chave: env.ARCGIS_KEY || ''}, {'cache-control':'no-store'});
     if(url.pathname === '/api/insumos') return insumos(json);
     if(url.pathname === '/api/futuro') return futuro(json);
     if(url.pathname.startsWith('/api/whatsapp/')) return whatsapp(request, env, ctx, url.pathname);

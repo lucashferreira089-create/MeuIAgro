@@ -240,6 +240,7 @@ window.vRelAgenda = function(P){
 // ---------- Pág. 01101 Atualizações do aplicativo ----------
 // Novidades: acrescente aqui no topo a cada publicação que o usuário percebe.
 const NOVIDADES = [
+  ['v23', 'Talhão com o desenho de verdade no mapa: marque os cantos, marque onde você está ou traga o arquivo pronto. O mapa de calor usa esse desenho.'],
   ['v22', 'O motivo: toque no talhão ou na máquina e veja por que deu lucro, prejuízo ou gastou mais. Tela inicial nova no celular, mais limpa. Novo lançamento: quebras e consertos. Corrigido: valor digitado com ponto de milhar, como 12.200.'],
   ['v21', 'Termômetro dos insumos: preços, dólar e bolsa de Chicago passam a atualizar sozinhos.'],
   ['v20', 'Termômetro dos insumos: se a ureia, o fosfatado e o potássio estão caros ou baratos, quantas sacas pagam uma tonelada, e a conta de comprar hoje ou esperar, olhando o dólar e a saca na época da colheita.'],

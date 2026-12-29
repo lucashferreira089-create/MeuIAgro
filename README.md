@@ -4,6 +4,10 @@
 
 > Status: **protótipo navegável** com dados fictícios + propostas de telas. Ainda não há backend.
 
+## Foto de satélite
+
+O mapa dos talhões usa a foto da Esri (ArcGIS Location Platform). Crie a conta e uma chave que só leia mapas de fundo, limite o uso ao endereço do site e grave a chave como `ARCGIS_KEY` nas variáveis do Worker, no painel da Cloudflare. Sem a chave aparece o mapa de ruas do OpenStreetMap.
+
 ## Estrutura
 
 ```
@@ -28,6 +32,7 @@ meuiagro/
 │   ├── cotacao.js                 Cotação com fornecedores (32204) e aviso de preço-alvo (51101)
 │   ├── indicadores.js             Indicadores (01302, link #indicadores), painel de máquinas (21301) e mapa de calor (14305)
 │   ├── insumos.js                 Termômetro dos insumos (32302)
+│   ├── mapa.js                    Desenho real dos talhões no mapa (11109): cantos no toque, onde estou, KML/KMZ/GeoJSON; usado no mapa de calor
 │   ├── motivos.js                 O motivo do lucro, do prejuízo e do gasto da máquina; quebras e consertos (21203)
 │   ├── modo-app.js                Celular simples: painel do Início, lançamentos e menu curto
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp

@@ -11,7 +11,7 @@
 // Localização só quando a pessoa toca no botão (uma leitura por toque).
 // =====================================================================
 PAGES.push({pg:'11109', n:'Desenho dos talhões', view:'vDesenho'});
-Object.assign(ui, {dsF:'', ds:null, dsImp:null, dsMsg:'', dsErr:''});
+Object.assign(ui, {dsF:'', ds:null, dsImp:null, dsMsg:'', dsErr:'', mapaCheia:false});
 
 // ---------- Contas no terreno (metros, projeção local) ----------
 const GEO = {
@@ -65,7 +65,7 @@ function desenhosExemplo(d){
 if(ehBaseDemo(S) && !S.mapaV1){ desenhosExemplo(S); save(); }
 
 // ================= O mapa (um só, reaproveitado entre as telas) =================
-const MAPA = {m:null, div:null, camada:null, fundo:null, chave:undefined, tipo:'foto', foco:'', erros:0, bons:0, carregando:null};
+const MAPA = {m:null, div:null, camada:null, fundo:null, chave:undefined, tipo:'foto', foco:'', segura:false, erros:0, bons:0, carregando:null};
 function carregarLeaflet(){
   return MAPA.carregando = MAPA.carregando || new Promise((ok, falha) => {
     const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet.css'; document.head.appendChild(c);
@@ -77,15 +77,17 @@ function fundoMapa(){
   MAPA.fundo = foto
     ? L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+encodeURIComponent(MAPA.chave), {maxNativeZoom:18, maxZoom:20, attribution:'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, Vantor, Earthstar Geographics'})
     : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxNativeZoom:19, maxZoom:20, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
-  MAPA.fundo.on('tileerror', () => { MAPA.erros++; avisoFundo(); }).on('tileload', () => { MAPA.bons++; avisoFundo(); }).addTo(MAPA.m);
+  MAPA.fundo.on('tileerror', () => { MAPA.erros++; avisoFundo(); }).on('tileload', () => { MAPA.bons++; if(MAPA.bons===1 && pedidoMapa) pintarMapa(); avisoFundo(); }).addTo(MAPA.m);
   avisoFundo();
 }
 function avisoFundo(){
   const e = $('mapaAviso'); if(!e) return;
-  e.textContent = MAPA.erros>2 && !MAPA.bons ? 'O fundo do mapa não carregou aqui. Confira a internet. Os desenhos continuam aparecendo.' : MAPA.chave==='' ? 'Falta ligar a foto de satélite. Por enquanto aparece o mapa de ruas.' : '';
+  e.textContent = MAPA.erros>2 && !MAPA.bons ? (/claude/.test(location.hostname) ? 'Nesta prévia a foto de satélite não aparece. Ela só abre no app.' : 'O fundo do mapa não carregou. Confira a internet.') : MAPA.chave==='' ? 'Falta ligar a foto de satélite. Por enquanto aparece o mapa de ruas.' : '';
   e.hidden = !e.textContent; const b = $('mapaTipo'); if(b){ b.hidden = !MAPA.chave; b.textContent = MAPA.tipo==='foto' ? 'Ver ruas' : 'Ver foto'; }
 }
-const caixaMapa = cls => '<div class="mapa '+(cls||'')+'"><div id="mapaT" class="mapa-t" role="application" aria-label="Mapa dos talhões"><p>Abrindo o mapa…</p></div><button type="button" class="mapa-b" id="mapaTipo" hidden onclick="A.mapaTipo()">Ver ruas</button></div><p class="mapa-av" id="mapaAviso" hidden></p>';
+// O mapa fica parado dentro da tela (o dedo rola a página). Só mexe em tela cheia ou desenhando.
+const temFoto = () => MAPA.tipo==='foto' && !!MAPA.chave && MAPA.bons>0;
+const caixaMapa = (cls, cartao) => '<div class="mapa '+(cls||'')+(ui.mapaCheia?' cheia':'')+'">'+(cls==='grande'?'':'<button type="button" class="mapa-b abre" onclick="A.mapaCheia()">'+(ui.mapaCheia?'Fechar':'Tela cheia')+'</button>')+(cartao||'')+'<div id="mapaT" class="mapa-t" role="application" aria-label="Mapa dos talhões"><p>Abrindo o mapa…</p></div><button type="button" class="mapa-b" id="mapaTipo" hidden onclick="A.mapaTipo()">Ver ruas</button></div><p class="mapa-av" id="mapaAviso" hidden></p>';
 // o = {foco, ate:[pts], poligonos:[{t,cor,on}], toque(id), desenha:bool}
 let pedidoMapa = null;
 function montarMapa(){
@@ -99,14 +101,16 @@ function montarMapa(){
     MAPA.m.on('zoomend', () => MAPA.div.classList.toggle('longe', MAPA.m.getZoom()<13));
   } else if(MAPA.div.parentNode!==al) al.replaceChildren(MAPA.div);
   MAPA.m.invalidateSize({animate:false}); avisoFundo();
-  if(MAPA.foco!==o.foco){ MAPA.foco = o.foco; if(o.ate.length>1) MAPA.m.fitBounds(o.ate, {padding:[22,22], maxZoom:17, animate:false}); else if(o.ate.length) MAPA.m.setView(o.ate[0], 15, {animate:false}); }
+  const livre = !!o.desenha || ui.mapaCheia, alvo = o.foco+(ui.mapaCheia?'+':''); ['dragging','touchZoom','scrollWheelZoom','boxZoom','keyboard'].forEach(k => MAPA.m[k] && MAPA.m[k][livre?'enable':'disable']()); MAPA.div.classList.toggle('parado', !livre);
+  if(MAPA.segura){ MAPA.segura = false; MAPA.foco = alvo; }
+  if(MAPA.foco!==alvo){ MAPA.foco = alvo; if(o.ate.length>1) MAPA.m.fitBounds(o.ate, {paddingTopLeft:[22,o.desenha?22:60], paddingBottomRight:[22,o.desenha?22:104], maxZoom:17, animate:false}); else if(o.ate.length) MAPA.m.setView(o.ate[0], 15, {animate:false}); }
   MAPA.div.classList.toggle('longe', MAPA.m.getZoom()<13); pintarMapa();
 }
 function pintarMapa(){
-  const o = pedidoMapa, g = MAPA.camada; g.clearLayers();
+  const o = pedidoMapa, g = MAPA.camada, foto = temFoto(); if(!o) return; g.clearLayers(); MAPA.div.classList.toggle('claro', !foto);
   o.poligonos.forEach(x => {
-    const p = L.polygon(x.t.contorno, {color:x.on?'#fff':o.desenha?'#D5E6D0':x.cor, weight:x.on?4:2.5, fillColor:x.cor, fillOpacity:o.desenha?.12:x.on?.62:.45, interactive:!o.desenha, dashArray:x.t.contornoEx&&!x.on?'7 5':null}).addTo(g);
-    p.bindTooltip('T'+esc(x.t.codigo||''), {permanent:true, direction:'center', className:'mapa-n'}); if(o.toque && !o.desenha) p.on('click', () => o.toque(x.t.id));
+    const p = L.polygon(x.t.contorno, {color:x.on?(foto?'#fff':'#17321F'):foto?'#fff':x.vazio||o.desenha?'#7C8F74':x.cor, weight:x.on?4.5:2, fillColor:x.vazio?'#fff':x.cor, fillOpacity:o.desenha?.12:x.vazio?(foto?.08:.55):x.on?.7:.5, interactive:!o.desenha, dashArray:x.t.contornoEx&&!x.on?'6 5':null}).addTo(g);
+    p.bindTooltip('T'+esc(x.t.codigo||''), {permanent:true, direction:'center', className:'mapa-n'}); if(o.toque && !o.desenha) p.on('click', () => { MAPA.segura = true; o.toque(x.t.id); });
   });
   if(!o.desenha || !ui.ds) return;
   const pts = ui.ds.pts, n = pts.length;
@@ -118,11 +122,13 @@ function pintarMapa(){
 { const _r = render; render = function(){ pedidoMapa = null; _r(); if($('mapaT')) montarMapa(); }; }
 
 // ================= 11109 · Desenho dos talhões =================
-{ const _go = A.go; A.go = function(r, o={}){ if(r==='p11109'){ ui.ds = null; ui.dsImp = null; ui.dsErr = ''; if(o.faz) ui.dsF = o.faz; if(o.talhao && tal(o.talhao)){ ui.dsF = tal(o.talhao).prop; abrirDs(o.talhao); } } return _go.call(A, r, o); }; }
+{ const _go = A.go; A.go = function(r, o={}){ ui.mapaCheia = false; if(r==='p11109'){ ui.ds = null; ui.dsImp = null; ui.dsErr = ''; if(o.faz) ui.dsF = o.faz; if(o.talhao && tal(o.talhao)){ ui.dsF = tal(o.talhao).prop; abrirDs(o.talhao); } } return _go.call(A, r, o); }; }
 function abrirDs(id){ const t = tal(id); ui.ds = {t:id, pts:temDesenho(t) && !t.contornoEx ? t.contorno.map(p => p.slice()) : [], area:false, err:''}; }
 const fazDs = () => byId('propriedades', ui.dsF) || S.propriedades.find(f => S.talhoes.some(t => t.prop===f.id)) || S.propriedades.find(f => f.tipo!=='sede');
 const centroFaz = f => f && +f.lat && +f.lng ? [[+f.lat, +f.lng]] : [];
 Object.assign(A, {
+  mapaCheia(){ ui.mapaCheia = !ui.mapaCheia; render(); if(!ui.mapaCheia){ const e = $('mapaT'); if(e) e.scrollIntoView({block:'center'}); } },
+  mapaDetalhe(){ ui.mapaCheia = false; render(); const e = $('mpDet'); if(e) e.scrollIntoView({block:'center'}); },
   mapaTipo(){ MAPA.tipo = MAPA.tipo==='foto' ? 'ruas' : 'foto'; fundoMapa(); },
   dsFaz(v){ ui.dsF = v; ui.ds = null; ui.dsImp = null; ui.dsMsg = ''; render(); },
   dsAbrir(id){ abrirDs(id); ui.dsMsg = ''; render(); window.scrollTo(0,0); },
@@ -174,11 +180,11 @@ function vDesenho(P){
   pedidoMapa = {foco:'ds'+f.id+(d?d.t:''), ate:proprio.length?proprio:todos.length?todos:centroFaz(f), desenha:!!d, toque:id => A.dsAbrir(id), poligonos:outros.map(t => ({t, cor:'#7FD36B', on:false}))};
   if(d){
     const t = tal(d.t); setTimeout(painelDs, 0);
-    return '<div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>'+esc(t.nome)+'</h1><p>Toque nos cantos do talhão. Errou? Arraste o canto.</p></div><button class="btn" onclick="A.dsFechar()">Voltar</button></div>'+caixaMapa('grande')+
+    return '<div class="ds-tela"><div class="head"><div><span class="pgcode">Pág. '+P.pg+'</span><h1>'+esc(t.nome)+'</h1><p>Toque nos cantos do talhão. Errou? Arraste o canto.</p></div><button class="btn" onclick="A.dsFechar()">Voltar</button></div>'+caixaMapa('grande')+
       '<div class="card ds-painel"><div class="ds-info" id="dsInfo" aria-live="polite"></div><div class="note n-red" id="dsErrD" role="alert" hidden></div>'+
       '<div class="row"><button class="btn" id="dsVoltar" onclick="A.dsVoltar()">Desfazer</button><button class="btn" id="dsLimpar" onclick="A.dsLimpar()">Começar de novo</button><button class="btn" onclick="A.dsAqui(true)">Marcar onde estou</button></div>'+
       '<label class="ds-area" id="dsAreaL" hidden><input type="checkbox" '+(d.area?'checked':'')+' onchange="A.dsArea(this.checked)"> <span>Usar a área do desenho no cadastro. Isso muda o custo por hectare.</span></label>'+
-      '<div class="row"><button class="btn pri" id="dsSalvar" onclick="A.dsSalvar()">Salvar desenho</button>'+(temDesenho(t)?'<button class="btn" onclick="A.dsApagar()">'+(d.apagar?'Confirmar: apagar':'Apagar desenho')+'</button>':'')+'</div></div>';
+      '<div class="row"><button class="btn pri" id="dsSalvar" onclick="A.dsSalvar()">Salvar desenho</button>'+(temDesenho(t)?'<button class="btn" onclick="A.dsApagar()">'+(d.apagar?'Confirmar: apagar':'Apagar desenho')+'</button>':'')+'</div></div></div>';
   }
   let h = pageHead(P, 'O formato certo de cada talhão, em cima do mapa.')+msgOk(ui.dsMsg)+'<div class="note n-red" id="dsErr" role="alert" style="margin-bottom:14px" '+(ui.dsErr?'':'hidden')+'>'+esc(ui.dsErr)+'</div>';
   if(ui.dsImp) return h+'<div class="card stack"><h2 style="font-size:19px">'+ui.dsImp.length+(ui.dsImp.length===1?' desenho no arquivo':' desenhos no arquivo')+'</h2><p style="margin:0">Diga qual é o talhão de cada um na '+esc(f.nome)+'.</p>'+ui.dsImp.map((x,i) => '<label class="f"><span>'+esc(x.nome||'Sem nome')+' <span class="h">'+fmt(GEO.ha(x.pts),2)+' ha</span></span><select class="i" onchange="A.dsImpSet('+i+',this.value)"><option value="">Não usar</option>'+ts.map(t => '<option value="'+t.id+'" '+(x.t===t.id?'selected':'')+'>T'+esc(t.codigo)+' · '+fmt(t.area,2)+' ha</option>').join('')+'</select></label>').join('')+'<div class="row"><button class="btn pri" onclick="A.dsImpSalvar()">Salvar desenhos</button><button class="btn" onclick="A.dsImpSair()">Cancelar</button></div></div>';
@@ -225,8 +231,10 @@ const COR_MAPA = {alto:'#FF4B2E',vermelho:'#FF4B2E',medio:'#FFC23A',amarelo:'#FF
 function mapaCalorTerreno(fs, inf, f, pr, NV){
   const alvo = fs.find(x => f.sel && x.ts.some(t => t.id===f.sel)) || fs.find(x => x.ts.some(temDesenho)), com = fs.flatMap(x => x.ts.filter(temDesenho)); if(!alvo || !com.length) return '';
   const pts = alvo.ts.filter(temDesenho).flatMap(t => t.contorno);
-  pedidoMapa = {foco:MAPA.foco.startsWith('mp') && f.sel ? MAPA.foco : 'mp'+f.camada+alvo.p.id, ate:pts, toque:id => A.mpSet('sel', id), poligonos:com.map(t => ({t, cor:COR_MAPA[inf[t.id].nv]||'#9DB8A6', on:f.sel===t.id}))};
-  return '<h2 class="mapa-h">'+esc(alvo.p.nome)+(alvo.p.municipio?' <small>'+esc(alvo.p.municipio)+'</small>':'')+'</h2>'+caixaMapa()+(f.sel && inf[f.sel] && temDesenho(tal(f.sel)) ? detMapa(tal(f.sel), inf[f.sel], pr, NV) : '<p class="mp-nota" style="margin-top:10px">Toque no talhão para ver o motivo.'+(!f.faz&&fs.length>1?' Para ver outra fazenda, escolha acima.':'')+'</p>')+
+  const st = f.sel && inf[f.sel] && temDesenho(tal(f.sel)) ? tal(f.sel) : null, si = st && inf[st.id];
+  const cartao = st ? '<div class="mapa-card"><i style="background:'+(COR_MAPA[si.nv]||'#9DB8A6')+'"></i><span><b>'+esc(st.nome)+'</b><small>'+NV[si.nv]+(pr ? (si.l[0]?' · '+esc(si.l[0].p.nome):'') : si.r.fim && si.r.lucroHa!=null ? ' · '+brl0(si.r.lucroHa)+'/ha' : '')+'</small></span><button type="button" onclick="A.mapaDetalhe()">Ver mais</button></div>' : '';
+  pedidoMapa = {foco:'mp'+alvo.p.id, ate:pts, toque:id => A.mpSet('sel', id), poligonos:com.map(t => ({t, cor:COR_MAPA[inf[t.id].nv]||'#9DB8A6', vazio:['nada','andamento','falta'].includes(inf[t.id].nv), on:f.sel===t.id}))};
+  return '<h2 class="mapa-h">'+esc(alvo.p.nome)+(alvo.p.municipio?' <small>'+esc(alvo.p.municipio)+'</small>':'')+'</h2>'+caixaMapa('', cartao)+(f.sel && inf[f.sel] && temDesenho(tal(f.sel)) ? detMapa(tal(f.sel), inf[f.sel], pr, NV) : '<p class="mp-nota" style="margin-top:10px">Toque no talhão para ver o motivo.'+(!f.faz&&fs.length>1?' Para ver outra fazenda, escolha acima.':'')+'</p>')+
     (com.some(t => t.contornoEx)?'<p class="mp-nota" style="margin-top:6px">Linha tracejada é desenho de exemplo, não segue o terreno.</p>':'')+'<div class="row" style="margin-top:12px"><button type="button" class="btn" onclick="A.pg(\'11109\',{faz:\''+alvo.p.id+'\'})">Desenhar talhões</button></div>';
 }
 

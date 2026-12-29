@@ -22,7 +22,7 @@ Object.assign(ui, {mqSel:null, mp:{camada:'pragas', faz:'', praga:'', sel:null},
 { const _go = A.go; A.go = function(r, opts={}){ if(r==='p01302') ui.inMsg = ''; if(r==='p14305' && opts.camada) ui.mp = {camada:opts.camada, faz:'', praga:'', sel:null}; if(r==='p21301' && opts.maquina) ui.mqSel = opts.maquina; return _go.call(A, r, opts); }; }
 Object.assign(A, {
   mqVer(id){ ui.mqSel = id; render(); if(telaEstreita()){ const e = $('mqDet'); if(e) e.scrollIntoView({block:'start', behavior:'auto'}); } },
-  mpSet(k, v){ ui.mp[k] = v; if(k!=='sel') ui.mp.sel = null; render(); if(k==='sel' && v && telaEstreita()){ const e = $('mpDet'); if(e) e.scrollIntoView({block:'center'}); } },
+  mpSet(k, v){ ui.mp[k] = v; if(k!=='sel') ui.mp.sel = null; render(); if(k==='sel' && v && telaEstreita() && !$('mapaT')){ const e = $('mpDet'); if(e) e.scrollIntoView({block:'center'}); } },
   async inCopiar(){ try{ await navigator.clipboard.writeText(linkIndicadores()); ui.inMsg = 'Link copiado.'; }catch(e){ ui.inMsg = 'Não deu para copiar. Segure o dedo no endereço para selecionar.'; } render(); }
 });
 

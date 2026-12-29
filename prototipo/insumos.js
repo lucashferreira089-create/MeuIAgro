@@ -1,5 +1,5 @@
 // =====================================================================
-// MeuIAgro — TERMÔMETRO DOS INSUMOS (32302)
+// MeuIAgro — MERCADO DE INSUMOS (32302)
 // Mostra se o adubo está caro ou barato PARA QUEM PLANTA: quantas sacas
 // pagam uma tonelada, contra o costume dos últimos anos.
 //
@@ -167,7 +167,7 @@ Object.assign(A, {
 { const _go = A.go; A.go = function(r, opts={}){ if(r==='p32302' && opts.adubo) ui.ins.sel = opts.adubo; const x = _go.call(A, r, opts); if(r==='p32302') buscarInsumos(); return x; }; }
 const dolarBase = () => { const d = MC.dolar && MC.dolar.usd && +MC.dolar.usd.v, M = mercadoIns(); return +(d>0 ? d : M.dolar[mesBase(M)]).toFixed(2); };
 
-PAGES.push({pg:'32302', n:'Termômetro dos insumos', view:'rInsumos'});
+PAGES.push({pg:'32302', n:'Mercado de Insumos', view:'rInsumos'});
 
 // ================= Desenhos =================
 // ponteiro: esquerda barato, meio normal, direita caro (de −30% a +30%)

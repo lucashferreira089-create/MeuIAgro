@@ -61,15 +61,24 @@ function insumosValidos(d){
 function mercadoIns(){
   if(!insumosValidos(INS.dados)) return BM;
   const s = INS.dados.series;
-  return {fonte:'br', nomeFosf:'MAP', series:{ureia:s.ureia, fosf:s.map, kcl:s.kcl, soja:s.soja, milho:s.milho}, dolar:INS.dados.dolar};
+  return {fonte:'br', nomeFosf:'MAP', series:{ureia:s.ureia, fosf:s.map, kcl:s.kcl, soja:s.soja, milho:s.milho}, dolar:INS.dados.dolar, dolarFonte:INS.dados.dolarFonte};
+}
+async function focusDireto(ind){
+  const q = '$top=30&$orderby='+encodeURIComponent('Data desc')+'&$filter='+encodeURIComponent("Indicador eq '"+ind+"'")+'&$format=json&$select=Data,DataReferencia,Mediana,baseCalculo';
+  const l = (await (await fetch('https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?'+q, {signal:AbortSignal.timeout(12000)})).json()).value.filter(x=>x.baseCalculo===0 && x.Mediana>0), data = l.map(x=>x.Data).sort().pop(), valor = {};
+  l.filter(x=>x.Data===data).forEach(x=>{ valor[x.DataReferencia+'-12'] = x.Mediana; }); if(Object.keys(valor).length<2) throw new Error('focus'); return {data, valor};
 }
 async function buscarInsumos(forcar){
   if(!podeBuscar() || buscandoIns || (!forcar && INS.tent && Date.now()-INS.tent < 6*60*60*1000)) return;
   buscandoIns = true; INS.tent = Date.now();
   try{ const r = await fetch('/api/insumos', {cache:'no-store'}), j = await r.json(); if(insumosValidos(j)){ INS = Object.assign({}, INS, {dados:j, em:Date.now()}); try{ localStorage.setItem(INS_KEY, JSON.stringify(INS)); }catch(e){} } }
   catch(e){}
-  try{ const r = await fetch('/api/futuro', {cache:'no-store'}), j = await r.json(); if(futuroValido(j)){ INS = Object.assign({}, INS, {fut:j, emFut:Date.now()}); try{ localStorage.setItem(INS_KEY, JSON.stringify(INS)); }catch(e){} } }
+  try{ const r = await fetch('/api/futuro', {cache:'no-store'}), j = await r.json(); if(futuroValido(j)){ const v = INS.fut || {}; INS = Object.assign({}, INS, {fut:{futuros:j.futuros||v.futuros, dolar:j.dolar||v.dolar, selic:j.selic||v.selic}, emFut:Date.now()}); try{ localStorage.setItem(INS_KEY, JSON.stringify(INS)); }catch(e){} } }
   catch(e){}
+  // o Banco Central recusa o nosso servidor às vezes; o aparelho tenta direto
+  if(!(INS.fut && INS.fut.dolar && INS.fut.selic) || INS.fut.dolar.data < isoPlus(today(),-10)){
+    try{ const [d, s] = await Promise.all(['Câmbio','Selic'].map(focusDireto)); INS = Object.assign({}, INS, {fut:Object.assign({}, INS.fut, {dolar:d, selic:s})}); try{ localStorage.setItem(INS_KEY, JSON.stringify(INS)); }catch(e){} }catch(e){}
+  }
   buscandoIns = false; if(ui.route==='p32302') render();
 }
 
@@ -208,7 +217,7 @@ function rInsumos(P){
   h += '<div class="in-3" role="group" aria-label="Adubos">'+rs.map(r=>'<button type="button" class="in-ad '+r.nv+(r.a.id===sel.a.id?' on':'')+'" aria-pressed="'+(r.a.id===sel.a.id)+'" onclick="A.insSel(\''+r.a.id+'\')"><span class="tp"><i>'+r.a.letra+'</i><span><b>'+r.a.nome+'</b><small>'+(r.a.id==='fosf'?M.nomeFosf+' · ':'')+r.a.sub+'</small></span></span>'+relogio(r)+'<span class="st">'+NV_INS[r.nv]+'</span><span class="pr"><b>'+brl0(r.rs)+'</b><small>por tonelada</small></span><span class="vr"><span>mês '+setaVar(r.dMes)+'</span><span>ano '+setaVar(r.dAno)+'</span></span></button>').join('')+'</div>';
   h += planoIns(M, sel, mo);
   h += '<div class="dk-2 in-2"><div class="dk-det" id="insDet">'+detIns(M,sel,mo)+'</div><div class="in-col"><div class="dk-det"><h2 class="in-h">No seu bolso</h2><label class="in-qt"><span>Vou comprar (toneladas)</span><input inputmode="decimal" value="'+esc(vin(ui.ins.t))+'" oninput="A.insT(this.value)"></label><div id="insBolso">'+bolsoIns()+'</div></div>'+fatosIns()+pagouIns()+'</div></div>';
-  h += '<p class="mp-nota">'+(M.fonte==='br'?'Fonte: Comex Stat (governo federal), preço médio de importação no porto, com frete marítimo, e dólar médio do Banco Central. Soja e milho: preço médio de exportação.':'Fonte: Banco Mundial, preços internacionais em dólar, convertidos pelo dólar médio do Banco Central. Soja e milho: cotação internacional.')+' Costume: média '+(mo.hist?(M.anos?'de 2023 a 2025':'dos 3 anos anteriores'):'dos 12 meses anteriores, no seu preço de venda atual')+'. Não é preço de revenda: na loja entram frete, mistura, margem e prazo.</p></div>';
+  h += '<p class="mp-nota">'+(M.fonte==='br'?'Fonte: Comex Stat (governo federal), preço médio de importação no porto, com frete marítimo, e dólar médio do mês ('+(M.dolarFonte==='yahoo'?'Yahoo Finanças':'Banco Central')+'). Soja e milho: preço médio de exportação.':'Fonte: Banco Mundial, preços internacionais em dólar, convertidos pelo dólar médio do Banco Central. Soja e milho: cotação internacional.')+' Costume: média '+(mo.hist?(M.anos?'de 2023 a 2025':'dos 3 anos anteriores'):'dos 12 meses anteriores, no seu preço de venda atual')+'. Não é preço de revenda: na loja entram frete, mistura, margem e prazo.</p></div>';
   return h;
 }
 const nSac = (v, mo) => fmt(v,1)+' '+(mo.un==='toneladas'?'t':'sc');

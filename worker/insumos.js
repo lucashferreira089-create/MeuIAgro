@@ -3,7 +3,9 @@
 // Fontes públicas, sem chave:
 //   Comex Stat (MDIC): valor e peso do que o Brasil importou (ureia, MAP,
 //   KCl) e exportou (soja, milho, açúcar), mês a mês. Preço = valor ÷ peso.
-//   Banco Central (SGS 3698): dólar médio de venda do mês.
+//   Banco Central (SGS 3698): dólar médio de venda do mês. O Banco Central
+//   recusa parte dos pedidos da Cloudflare (403); aí o dólar sai da média
+//   mensal dos fechamentos diários do Yahoo. dolarFonte diz qual foi usada.
 // Importação em CIF (com frete e seguro até o porto); exportação em FOB.
 // São médias mensais no porto: não é preço de revenda.
 // =====================================================================
@@ -14,6 +16,7 @@ const EXPORTA = {'120190':'soja', '100590':'milho', '170114':'acucar'};
 const ANOS = 5, VALE = 12 * 60 * 60 * 1000;
 const mesISO = d => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
 
+const NAV = {'user-agent':'Mozilla/5.0 (compatible; MeuIAgro/1.0; cotacoes)', accept:'application/json'};
 const espera = ms => new Promise(r => setTimeout(r, ms));
 async function pedir(url, op, vezes = 2){
   let erro;
@@ -45,21 +48,32 @@ export function lerComex(resp, codigos, valor){
 export function lerDolar(l){
   const o = {}; (Array.isArray(l) ? l : []).forEach(x => { const m = String(x.data).match(/^\d{2}\/(\d{2})\/(\d{4})$/), v = parseFloat(x.valor); if(m && v > 0) o[m[2] + '-' + m[1]] = v; }); return o;
 }
+// média dos fechamentos do dia, mês a mês, só de meses completos
+export function dolarYahoo(j, ate){
+  const x = j.chart.result[0], c = x.indicators.quote[0].close, g = {}, o = {};
+  x.timestamp.forEach((t, i) => { if(c[i] > 0) (g[mesISO(new Date(t*1000))] = g[mesISO(new Date(t*1000))] || []).push(c[i]); });
+  Object.entries(g).forEach(([m, l]) => { if(m <= ate && l.length >= 12) o[m] = +(l.reduce((a, b) => a + b, 0) / l.length).toFixed(4); });
+  return o;
+}
+async function dolarMeses(ano, ate){
+  try{
+    const o = lerDolar(await pedir('https://api.bcb.gov.br/dados/serie/bcdata.sgs.3698/dados?formato=json&dataInicial=01/01/' + ano + '&dataFinal=31/12/' + ate.slice(0, 4), {headers:NAV}, 1));
+    if(o[ate] && Object.keys(o).length >= 24) return {fonte:'bcb', valor:o};
+  }catch(e){}
+  return {fonte:'yahoo', valor:dolarYahoo(await pedir('https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=1d&range=5y', {headers:NAV}), ate)};
+}
 const corpo = (flow, cods, metrica, from, to) => ({method:'POST', headers:{'content-type':'application/json', accept:'application/json'},
   body:JSON.stringify({flow, monthDetail:true, period:{from, to}, filters:[{filter:'subHeading', values:Object.keys(cods)}], details:['subHeading'], metrics:[metrica, 'metricKG']})});
 
 export async function montarInsumos(){
   const h = new Date(), from = (h.getUTCFullYear() - ANOS) + '-01', to = mesISO(new Date(Date.UTC(h.getUTCFullYear(), h.getUTCMonth() - 1, 1)));
-  const [imp, dol] = await Promise.all([pedir(API, corpo('import', IMPORTA, 'metricCIF', from, to)), pedir('https://api.bcb.gov.br/dados/serie/bcdata.sgs.3698/dados/ultimos/20?formato=json', {}).catch(() => null)]);
-  // o Banco Central limita "ultimos"; o histórico vem por período
-  const d1 = '01/01/' + (h.getUTCFullYear() - ANOS), d2 = '31/12/' + h.getUTCFullYear();
-  const hist = await pedir('https://api.bcb.gov.br/dados/serie/bcdata.sgs.3698/dados?formato=json&dataInicial=' + d1 + '&dataFinal=' + d2, {}).catch(() => null);
+  const [imp, dol] = await Promise.all([pedir(API, corpo('import', IMPORTA, 'metricCIF', from, to)), dolarMeses(h.getUTCFullYear() - ANOS, to)]);
   await espera(1500);
   const exp = await pedir(API, corpo('export', EXPORTA, 'metricFOB', from, to));
-  const series = Object.assign(lerComex(imp, IMPORTA, 'metricCIF'), lerComex(exp, EXPORTA, 'metricFOB')), dolar = Object.assign(lerDolar(hist), lerDolar(dol));
+  const series = Object.assign(lerComex(imp, IMPORTA, 'metricCIF'), lerComex(exp, EXPORTA, 'metricFOB')), dolar = dol.valor;
   const falta = [...Object.values(IMPORTA), ...Object.values(EXPORTA)].filter(x => !series[x]);
   if(falta.length || !Object.keys(dolar).length) throw new Error('faltou ' + (falta.join(', ') || 'dólar') + ' · campos: ' + Object.keys(((exp.data || {}).list || imp.data?.list || [{}])[0] || {}).join(','));
-  return {atualizadoEm:new Date().toISOString(), series, dolar};
+  return {atualizadoEm:new Date().toISOString(), series, dolar, dolarFonte:dol.fonte};
 }
 
 let memoria = null, andando = null;
@@ -88,7 +102,7 @@ export function contratos(hoje){
   return out;
 }
 async function futuros(){
-  const l = contratos(new Date()), res = await Promise.allSettled(l.map(([, , s]) => pedir('https://query1.finance.yahoo.com/v8/finance/chart/' + s + '?range=5d&interval=1d', {headers:{'user-agent':'Mozilla/5.0 (compatible; MeuIAgro/1.0; cotacoes)'}}, 1)));
+  const l = contratos(new Date()), res = await Promise.allSettled(l.map(([, , s]) => pedir('https://query1.finance.yahoo.com/v8/finance/chart/' + s + '?range=5d&interval=1d', {headers:NAV}, 1)));
   const o = {soja:{}, milho:{}}; let data = '';
   res.forEach((r, i) => { const m = r.status === 'fulfilled' && r.value.chart && r.value.chart.result && r.value.chart.result[0].meta; if(m && m.regularMarketPrice > 0 && Date.now()/1000 - m.regularMarketTime < 10*86400){ o[l[i][0]][l[i][1]] = m.regularMarketPrice; const d = new Date(m.regularMarketTime*1000).toISOString().slice(0,10); if(d > data) data = d; } });
   return Object.assign(o, {data});
@@ -99,7 +113,7 @@ export function lerFocus(l){
 }
 async function focus(ind){
   const q = '$top=30&$orderby=' + encodeURIComponent('Data desc') + '&$filter=' + encodeURIComponent("Indicador eq '" + ind + "'") + '&$format=json&$select=Data,DataReferencia,Mediana,baseCalculo';
-  return lerFocus((await pedir('https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?' + q, {}, 1)).value);
+  return lerFocus((await pedir('https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?' + q, {headers:NAV}, 1)).value);
 }
 let memFut = null;
 export async function futuro(json){

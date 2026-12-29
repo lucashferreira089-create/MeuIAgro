@@ -240,6 +240,7 @@ window.vRelAgenda = function(P){
 // ---------- Pág. 01101 Atualizações do aplicativo ----------
 // Novidades: acrescente aqui no topo a cada publicação que o usuário percebe.
 const NOVIDADES = [
+  ['v24', 'Nova marca do MeuIAgro: o M feito de duas folhas, mais simples e fácil de ler no celular. Ícone novo do aplicativo.'],
   ['v23', 'Talhão com o desenho de verdade no mapa: marque os cantos, marque onde você está ou traga o arquivo pronto. O mapa de calor usa esse desenho.'],
   ['v22', 'O motivo: toque no talhão ou na máquina e veja por que deu lucro, prejuízo ou gastou mais. Tela inicial nova no celular, mais limpa. Novo lançamento: quebras e consertos. Corrigido: valor digitado com ponto de milhar, como 12.200.'],
   ['v21', 'Termômetro dos insumos: preços, dólar e bolsa de Chicago passam a atualizar sozinhos.'],

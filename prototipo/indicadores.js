@@ -25,7 +25,6 @@ Object.assign(A, {
   mpSet(k, v){ ui.mp[k] = v; if(k!=='sel') ui.mp.sel = null; render(); if(k==='sel' && v && telaEstreita()){ const e = $('mpDet'); if(e) e.scrollIntoView({block:'center'}); } },
   async inCopiar(){ try{ await navigator.clipboard.writeText(linkIndicadores()); ui.inMsg = 'Link copiado.'; }catch(e){ ui.inMsg = 'Não deu para copiar. Segure o dedo no endereço para selecionar.'; } render(); }
 });
-const telaEstreita = () => window.matchMedia('(max-width:900px)').matches;
 
 // ================= Desenhos das máquinas (traço próprio) =================
 const roda = (x,y,r) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.35).toFixed(1)+'"/>';
@@ -55,19 +54,21 @@ rMaquinas = function(P){
   const cs = l.map(m=>({m, c:consumo(m), r:revisao(m)}));
   const pior = cs.slice().sort((a,b)=>(b.c.dif??-999)-(a.c.dif??-999))[0], sel = cs.find(x=>x.m.id===ui.mqSel) || pior, fora = cs.filter(x=>x.c.dif>LIMITE_CONSUMO);
   h += '<div class="dk"><div class="dk-topo"><b>Oficina e frota</b><span class="'+(fora.length?'dk-alerta':'dk-bom')+'">'+(fora.length?fora.length+(fora.length===1?' máquina gastando':' máquinas gastando')+' acima do costume':'Consumo normal em todas')+'</span></div><div class="dk-2">';
-  h += '<div class="dk-lista" role="group" aria-label="Máquinas">'+cs.map(({m,c,r})=>'<button type="button" class="dk-lin'+(sel.m.id===m.id?' on':'')+(c.dif>LIMITE_CONSUMO?' alto':'')+'" aria-pressed="'+(sel.m.id===m.id)+'" onclick="A.mqVer(\''+m.id+'\')">'+desMaq(m.tipo)+'<span class="nm"><b>'+esc(m.nome)+'</b><small>'+(r&&r.vencida?'Revisão vencida':r&&r.perto?'Revisão perto':esc(tipoMaqNome(m.tipo)))+'</small></span><span class="od">'+mostrador(medAtual(m))+'<small>'+(m.med==='km'?'km rodados':'horas')+'</small></span><span class="cs"><b>'+consTxt(m,c.ult)+'</b><small>último</small></span>'+desvio(c.dif)+'</button>').join('')+'</div>';
+  h += '<div class="dk-lista" role="group" aria-label="Máquinas">'+cs.map(({m,c,r})=>'<button type="button" class="dk-lin'+(sel.m.id===m.id?' on':'')+(c.dif>LIMITE_CONSUMO?' alto':'')+'" aria-pressed="'+(sel.m.id===m.id)+'" onclick="A.mqVer(\''+m.id+'\')">'+desMaq(m.tipo)+'<span class="nm"><b>'+esc(m.nome)+'</b><small>'+(r&&r.vencida?'Revisão vencida':r&&r.perto?'Revisão perto':c.dif>LIMITE_CONSUMO?'Gastando a mais':telaEstreita()?'Tudo certo':esc(tipoMaqNome(m.tipo)))+'</small></span><span class="od">'+mostrador(medAtual(m))+'<small>'+(m.med==='km'?'km rodados':'horas')+'</small></span><span class="cs"><b>'+consTxt(m,c.ult)+'</b><small>último</small></span>'+desvio(c.dif)+'</button>').join('')+'</div>';
   return h+'<div class="dk-det" id="mqDet">'+detMaq(sel)+'</div></div></div>';
 };
 function detMaq({m,c,r}){
   const alto = c.dif>LIMITE_CONSUMO, t = c.trechos.slice(-8);
   let h = '<div class="dk-cab"><div><h2>'+esc(m.nome)+'</h2><small>'+(m.med==='km'?'Diesel por 100 km':'Diesel por hora')+'</small></div>'+desMaq(m.tipo)+'</div>';
   h += '<p class="dk-num '+(alto?'alto':'')+'">'+(c.dif==null?'—':(c.dif>0?'+':'')+fmt(c.dif,0)+'%')+'<small>'+(c.dif==null?'Faltam lançamentos para comparar':c.dif>0?'acima do costume dela':'em relação ao costume dela')+'</small></p>';
+  let gr = '';
   if(t.length>=2){
     const f = m.med==='km'?100:1, vs = t.map(x=>x.porUn*f), un = m.med==='km'?' L':' L/h', hist = c.hist!=null?c.hist*f:null, mx = Math.max(...vs, hist||0)*1.08;
-    h += '<div class="dk-graf" role="img" aria-label="Consumo nos últimos abastecimentos: '+vs.map(v=>fmt(v,1)).join(', ')+un+'">'+(hist!=null?'<span class="md" style="bottom:calc(22px + (100% - 44px)*'+(hist/mx).toFixed(3)+')"><em>costume '+fmt(hist,1)+'</em></span>':'')+
+    gr = '<div class="dk-graf" role="img" aria-label="Consumo nos últimos abastecimentos: '+vs.map(v=>fmt(v,1)).join(', ')+un+'">'+(hist!=null?'<span class="md" style="bottom:calc(22px + (100% - 44px)*'+(hist/mx).toFixed(3)+')"><em>costume '+fmt(hist,1)+'</em></span>':'')+
       vs.map((v,i)=>'<span class="cl"><b>'+fmt(v,1)+'</b><i class="'+(i===vs.length-1?(alto?'alto':'ult'):'')+'" style="height:calc((100% - 44px)*'+(v/mx).toFixed(3)+')"></i><small>'+dbr(t[i].a.data).slice(0,5)+'</small></span>').join('')+'</div>';
   }
-  if(alto){
+  h += dobra('Ver o consumo no gráfico', gr);
+  if(alto && !telaEstreita()){
     const u = t[t.length-1], ex = (u.porUn-c.hist)*u.and, pr = u.a.valor>0 ? u.a.valor/u.a.litros : (precoCusto(u.a.produtoId)||{}).preco;
     h += '<p class="dk-rec">Foram <b>'+fmt(ex,0)+' litros a mais</b> no último tanque'+(pr?', cerca de <b>'+brl0(ex*pr)+'</b>':'')+'. Vale olhar bicos, filtro de ar, pneus e vazamento.</p>';
   }

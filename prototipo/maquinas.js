@@ -12,6 +12,10 @@
 // Carregado depois do geral.js.
 // =====================================================================
 
+// No celular, o que é detalhe fica dobrado e abre ao tocar; na tela larga aparece direto.
+const telaEstreita = () => window.matchMedia('(max-width:900px)').matches;
+ui.dob = {};
+const dobra = (t, h) => !h ? '' : !telaEstreita() ? h : '<details class="dob"'+(ui.dob[t]?' open':'')+' ontoggle="ui.dob[\''+t+'\']=this.open"><summary>'+t+'</summary><div class="dob-c">'+h+'</div></details>';
 const maq = id => byId('maquinas', id) || {nome:'—', med:'h'};
 const TIPOS_MAQ = [['trator','Trator'],['colheitadeira','Colheitadeira'],['pulverizador','Pulverizador'],['caminhao','Caminhão'],['utilitario','Caminhonete / utilitário'],['motor','Motor / bomba'],['outro','Outro']];
 const tipoMaqNome = k => (TIPOS_MAQ.find(x => x[0]===k) || [k, k || '—'])[1];

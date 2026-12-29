@@ -1,7 +1,7 @@
 // =====================================================================
 // MeuIAgro — MODO APP (celular)
-// No celular o MeuIAgro é para lançar e olhar rápido: painel no Início,
-// lançamentos grandes e um menu curto. O sistema inteiro fica na web.
+// No celular o MeuIAgro é para lançar e olhar rápido: nove atalhos no Início,
+// o detalhe dobrado nas telas e um menu curto. O sistema inteiro fica na web.
 // Quem só tem celular não perde nada: "Abrir o sistema completo" no menu
 // traz de volta o menu com todas as gestões (a escolha fica no aparelho).
 //
@@ -44,23 +44,34 @@ function avisosApp(){
   return l;
 }
 
-// ================= Painel do Início =================
+// ================= Tela inicial: uma coisa de cada vez =================
+// Fundo da marca, ícones em três colunas; número só quando há algo pendente.
+// Cada perfil vê nove. O resto fica no Menu e no botão Lançar.
+const IC = {
+  maquina:'<circle cx="7" cy="17" r="3.5"/><circle cx="18" cy="18" r="2.5"/><path d="M10.5 17H15.5M4 13V6h7l2 6h6v3.5M8 6v6h5"/>',
+  mapa:'<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  lucro:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>', mercado:'<path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/>',
+  compra:'<path d="M6 7h14l-1.5 8h-11z"/><path d="M6 7L5 3H2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+  conta:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', agenda:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  mais:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  estoque:'<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>'
+};
+const lancIco = pg => (LANCAR.find(x=>x[0]===pg)||[])[3] || IC.mais, irLanc = pg => 'A.barraIr('+LANCAR.findIndex(x=>x[0]===pg)+')', irPg = (pg, o) => 'A.pg(\''+pg+'\''+(o?','+JSON.stringify(o):'')+')';
+function cartoesApp(){
+  const osF = S.os.filter(o=>['Aprovada','Em execução'].includes(o.status)).length, rec = S.analises.filter(a=>a.status==='Aguardando recomendação').length, mq = new Set(alertasMaq().map(a=>a.m.id)).size;
+  if(ui.perfil==='gestor') return [['Lucro por talhão',IC.lucro,irPg('71301',{st:''})],['Máquinas',IC.maquina,irPg('21301'),mq],['Mapa de calor',IC.mapa,irPg('14305',{camada:'pragas'})],['Mercado de Insumos',IC.mercado,irPg('32302')],
+    ['Aprovar compras',IC.compra,irPg('32202'),S.ocs.filter(o=>o.status==='Aguardando aprovação'||o.conf==='pendente').length],['Contas a pagar',IC.conta,irPg('41201'),S.titulos.filter(t=>t.tipo==='pagar'&&!t.baixa&&diasAte(t.venc)<0).length],['Estoque',IC.estoque,irPg('31202')],['Agenda',IC.agenda,irPg('01201')],['Indicadores',IC.mais,irPg('01302')]];
+  if(ui.perfil==='agronomo') return [['Análise de pragas',lancIco('14201'),irPg('14201'),rec],['Aprovar serviços',lancIco('12201'),irPg('12202'),pend()],['Mapa de calor',IC.mapa,irPg('14305',{camada:'pragas'})],['Análise de solo',lancIco('14202'),irPg('14202')],['Chuva e clima',lancIco('11203'),irPg('11203')],['Estoque',IC.estoque,irPg('31202')],['Lucro por talhão',IC.lucro,irPg('71301',{st:''})],['Agenda',IC.agenda,irPg('01201')],['Indicadores',IC.mais,irPg('01302')]];
+  return [['Abastecer',lancIco('21201'),irLanc('21201')],['Usar insumo',lancIco('12203'),irLanc('12203')],['Colheita',lancIco('13201'),irLanc('13201')],['Máquina quebrou',lancIco('21203'),irLanc('21203')],['Gasto do talhão',lancIco('71201'),irLanc('71201')],['Análise de pragas',lancIco('14201'),irLanc('14201')],['Chuva e clima',lancIco('11203'),irLanc('11203')],['Serviços',lancIco('12201'),irPg('12201'),osF],['Ver todos',IC.mais,'A.barraLancar()']];
+}
+Object.assign(A, {paAvisos(){ ui.paAv = !ui.paAv; render(); }});
 function painelApp(){
-  const h0 = new Date().getHours(), sauda = h0<12?'Bom dia':h0<18?'Boa tarde':'Boa noite', av = avisosApp(), {l} = resultados();
-  const n = st => l.filter(r=>r.st===st).length, ruins = l.filter(r=>r.st==='vermelho').sort((a,b)=>a.lucroHa-b.lucroHa).slice(0,3);
-  let h = '<div class="pa"><h1 class="pa-oi">'+sauda+'!</h1><div class="pa-perfil" role="group" aria-label="Quem está usando">'+[['tecnico','Campo'],['agronomo','Agrônomo'],['gestor','Gestor']].map(x=>'<button type="button" class="'+(ui.perfil===x[0]?'on':'')+'" aria-pressed="'+(ui.perfil===x[0])+'" onclick="A.perfil(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
-  h += '<div class="pa-lanca">'+LANCAR.slice(0,3).map((x,i)=>'<button type="button" onclick="A.barraIr('+i+')">'+ICO(x[3])+'<b>'+x[1]+'</b></button>').join('')+'<button type="button" onclick="A.barraLancar()">'+ICO('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')+'<b>Ver todos</b></button></div>';
-  if(av.length) h += '<section class="pa-sec"><h2>Precisa de atenção</h2>'+av.slice(0,6).map(a=>'<button type="button" class="pa-av '+a[0]+'" onclick="'+esc('A.pg(\''+a[2]+'\','+JSON.stringify(a[3]||{})+')')+'"><span>'+esc(a[1])+'</span><span aria-hidden="true">›</span></button>').join('')+'</section>';
-  h += '<section class="pa-sec"><h2>Indicadores</h2><div class="pa-ind"><button type="button" onclick="A.pg(\'21301\')">'+desMaq('trator')+'<b>Máquinas</b></button><button type="button" onclick="A.pg(\'14305\',{camada:\'pragas\'})"><i class="pa-calor" aria-hidden="true"></i><b>Mapa de calor</b></button>'+(() => { const M = mercadoIns(), rs = ADUBOS.map(a=>leitura(M,a,moedas()[0])); return '<button type="button" class="pa-ins" onclick="A.pg(\'32302\')"><b>Mercado de Insumos</b><span>'+rs.map(r=>'<i class="'+r.nv+'"><u>'+r.a.letra+'</u>'+NV_INS[r.nv]+'</i>').join('')+'</span></button>'; })()+'</div><button type="button" class="pa-lin" onclick="A.pg(\'01302\')"><span>Ver todos e abrir no computador</span><span aria-hidden="true">›</span></button></section>';
-  if(ui.perfil==='gestor'){
-    const sem = t => S.titulos.filter(x=>x.tipo===t && !x.baixa && diasAte(x.venc)>=0 && diasAte(x.venc)<=7);
-    h += '<section class="pa-sec"><h2>Dinheiro</h2><div class="pa-din"><button type="button" class="tot" onclick="A.pg(\'41301\')"><span>Saldo hoje</span><b>'+brl(saldoHoje())+'</b></button><button type="button" onclick="A.pg(\'41201\')"><span>A pagar em 7 dias</span><b>'+brl0(somaVal(sem('pagar')))+'</b></button><button type="button" onclick="A.pg(\'41202\')"><span>A receber em 7 dias</span><b>'+brl0(somaVal(sem('receber')))+'</b></button></div></section>';
-    h += '<section class="pa-sec"><h2>Talhões colhidos</h2><div class="pa-tal">'+[['verde','Lucro'],['amarelo','Apertado'],['vermelho','Prejuízo']].map(x=>'<button type="button" class="'+x[0]+'" onclick="A.pg(\'71301\',{st:\''+x[0]+'\'})"><b>'+n(x[0])+'</b><span>'+x[1]+'</span></button>').join('')+'</div>'+ruins.map(r=>'<button type="button" class="pa-lin" onclick="A.pg(\'71301\',{id:\''+r.t.id+'\'})"><span>'+esc(r.t.nome)+(motivoCurto(r,l)?'<small>'+esc(motivoCurto(r,l).replace(/ \(.*$/,''))+'</small>':'')+'</span><b class="neg">'+brl0(r.lucroHa)+'/ha</b></button>').join('')+'</section>';
-  } else {
-    const os = S.os.filter(o=>['Aprovada','Em execução'].includes(o.status)), hj = [['abastecimento','abast'],['uso de insumo','usos'],['colheita','colheitas']].map(x=>S[x[1]].filter(a=>a.data===today()).length).reduce((a,b)=>a+b,0);
-    h += '<section class="pa-sec"><h2>Hoje no campo</h2><button type="button" class="pa-lin" onclick="A.pg(\'12201\')"><span>Serviços liberados para fazer</span><b>'+os.length+'</b></button><button type="button" class="pa-lin" onclick="A.barraLancar()"><span>Lançamentos feitos hoje</span><b>'+hj+'</b></button></section>';
-  }
-  return h+'</div>';
+  const h0 = new Date().getHours(), sauda = h0<12?'Bom dia':h0<18?'Boa tarde':'Boa noite', av = avisosApp(), ab = ui.paAv && av.length>1;
+  let h = '<div class="pa"><img class="pa-logo" src="marca-topo.webp" width="476" height="120" alt="MeuIAgro"><div class="pa-topo"><h1>'+sauda+'!</h1><button type="button" class="pa-quem" onclick="A.barraMenu()" aria-label="Você está como '+esc(PERFIL_NOME[ui.perfil])+'. Tocar para trocar">'+({tecnico:'Campo',agronomo:'Agrônomo',gestor:'Gestor'})[ui.perfil]+'</button></div>';
+  if(ui.perfil==='gestor') h += '<button type="button" class="pa-saldo" onclick="A.pg(\'41301\')"><span>Saldo hoje</span><b>'+brl(saldoHoje())+'</b></button>';
+  const linha = a => '<button type="button" class="pa-av" onclick="'+esc('A.pg(\''+a[2]+'\','+JSON.stringify(a[3]||{})+')')+'"><i class="'+a[0]+'" aria-hidden="true"></i><span>'+esc(a[1])+'</span><span aria-hidden="true">›</span></button>';
+  if(av.length) h += '<section class="pa-avs" aria-label="Avisos">'+(ab?av:av.slice(0,1)).map(linha).join('')+(av.length>1?'<button type="button" class="pa-mais" aria-expanded="'+!!ab+'" onclick="A.paAvisos()">'+(ab?'Mostrar menos':'Ver mais '+(av.length-1)+(av.length===2?' aviso':' avisos'))+'</button>':'')+'</section>';
+  return h+'<div class="pa-g">'+cartoesApp().map(c=>'<button type="button" onclick="'+esc(c[2])+'"'+(c[3]?' aria-label="'+esc(c[0])+', '+c[3]+(c[3]===1?' pendência':' pendências')+'"':'')+'><span class="ic">'+ICO(c[1])+(c[3]?'<em>'+c[3]+'</em>':'')+'</span><b>'+c[0]+'</b></button>').join('')+'</div></div>';
 }
 { const _ini = vInicio; vInicio = function(){
   const h = _ini(); if(!modoApp()) return h;
@@ -77,7 +88,7 @@ const MENU_APP = [
   if(!telaCel.matches) return;
   if(!app){ s.insertAdjacentHTML('beforeend','<div class="ma-troca"><button class="btn" onclick="A.modo(false)">Voltar ao app simples</button></div>'); return; }
   const guarda = [...s.querySelectorAll('.home-item,.ia-item,.conta-item,.instalar')];
-  s.innerHTML = '<div id="maTopo"></div>'+MENU_APP.map(g=>'<h4>'+g[0]+'</h4><div class="sub">'+g[1].filter(x=>(!x[2]||x[2]===ui.perfil) && page(x[0])).map(x=>'<a href="#p'+x[0]+'" class="item'+(ui.route==='p'+x[0]?' on':'')+'" onclick="event.preventDefault();A.pg(\''+x[0]+'\')"><span>'+x[1]+'</span></a>').join('')+'</div>').join('')+
+  s.innerHTML = '<div class="ma-perfil" role="group" aria-label="Quem está usando">'+[['tecnico','Campo'],['agronomo','Agrônomo'],['gestor','Gestor']].map(x=>'<button type="button" class="'+(ui.perfil===x[0]?'on':'')+'" aria-pressed="'+(ui.perfil===x[0])+'" onclick="A.perfil(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div><div id="maTopo"></div>'+MENU_APP.map(g=>'<h4>'+g[0]+'</h4><div class="sub">'+g[1].filter(x=>(!x[2]||x[2]===ui.perfil) && page(x[0])).map(x=>'<a href="#p'+x[0]+'" class="item'+(ui.route==='p'+x[0]?' on':'')+'" onclick="event.preventDefault();A.pg(\''+x[0]+'\')"><span>'+x[1]+'</span></a>').join('')+'</div>').join('')+
     '<div class="ma-troca"><button class="btn" onclick="A.modo(true)">Abrir o sistema completo</button><p>Cadastros, relatórios e configurações. No computador é mais confortável.</p></div>';
   guarda.forEach(e => (e.classList.contains('instalar') ? s : $('maTopo')).appendChild(e)); }; }
 const trocouTela = () => { A.toggleSide(false); render(); };

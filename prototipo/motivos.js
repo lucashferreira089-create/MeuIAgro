@@ -122,10 +122,11 @@ function blocoMotivo(r, l){
     const sem = r.lucroHa-pr.v;
     h += '<p class="mv-p"><b>'+esc(pr.t)+'.</b> '+(pr.d?esc(pr.d[0].toUpperCase()+pr.d.slice(1))+'. ':'')+'Isso '+(pr.v<0?'tirou':'colocou')+' <b class="'+(pr.v<0?'sobe':'cai')+'">'+brl0(Math.abs(pr.v))+' por hectare</b>'+(ruim && !bom && sem>0?', mais que o prejuízo inteiro: na média, o talhão teria dado lucro.':!ruim && sem<0?'. Sem isso, teria dado prejuízo.':'.')+'</p>';
   } else h += '<p class="mv-p">'+(ruim?'Ele não ficou pior que os outros em nada importante: o problema é geral da cultura, com preço de '+brl(r.preco)+' e empate em '+brl(r.empate)+' por '+un+'.':'Ele ficou perto da média em tudo; a cultura toda está dando lucro com o preço de '+brl(r.preco)+' por '+un+'.')+'</p>';
+  let b = '';
   const v = m.itens.filter(x=>Math.abs(x.v)>=15).slice(0,6), mx = Math.max(...v.map(x=>Math.abs(x.v)),1), resto = m.dif - v.reduce((s,x)=>s+x.v,0);
-  h += '<div class="mv-b">'+v.map(x=>'<div class="'+(x.v<0?'n':'p')+'"><span>'+esc(x.t)+(x.k==='Insumos'&&x.v<0&&materialPesado(r,l)?'<small>'+esc(materialPesado(r,l))+'</small>':x.d?'<small>'+esc(x.d)+'</small>':'')+'</span><i><u style="width:'+(Math.abs(x.v)/mx*50).toFixed(1)+'%"></u></i><b>'+(x.v<0?'− ':'+ ')+brl0(Math.abs(x.v))+'</b></div>').join('')+(Math.abs(resto)>=1?'<div class="'+(resto<0?'n':'p')+'"><span>Outras diferenças pequenas</span><i></i><b>'+(resto<0?'− ':'+ ')+brl0(Math.abs(resto))+'</b></div>':'')+'</div>';
-  h += '<p class="mv-t">Média dos outros '+m.ps+': <b>'+brl0(m.mLuc)+'/ha</b> · este talhão: <b>'+brl0(r.lucroHa)+'/ha</b></p>';
-  return h+htmlPistas(pistasTalhao(r), ruim, r.st==='verde')+'</section>';
+  b += '<div class="mv-b">'+v.map(x=>'<div class="'+(x.v<0?'n':'p')+'"><span>'+esc(x.t)+(x.k==='Insumos'&&x.v<0&&materialPesado(r,l)?'<small>'+esc(materialPesado(r,l))+'</small>':x.d?'<small>'+esc(x.d)+'</small>':'')+'</span><i><u style="width:'+(Math.abs(x.v)/mx*50).toFixed(1)+'%"></u></i><b>'+(x.v<0?'− ':'+ ')+brl0(Math.abs(x.v))+'</b></div>').join('')+(Math.abs(resto)>=1?'<div class="'+(resto<0?'n':'p')+'"><span>Outras diferenças pequenas</span><i></i><b>'+(resto<0?'− ':'+ ')+brl0(Math.abs(resto))+'</b></div>':'')+'</div>';
+  b += '<p class="mv-t">Média dos outros '+m.ps+': <b>'+brl0(m.mLuc)+'/ha</b> · este talhão: <b>'+brl0(r.lucroHa)+'/ha</b></p>';
+  return h+dobra('Ver cada causa em reais', b)+dobra('Ver o que foi registrado', htmlPistas(pistasTalhao(r), ruim, r.st==='verde'))+'</section>';
 }
 function htmlPistas(l, ruim, bom){
   if(!l.length) return ruim ? '<p class="mv-v">Nenhuma quebra, praga acima do limite ou problema de solo foi lançado neste talhão. Se aconteceu algo, <button type="button" class="linkbtn" onclick="A.pg(\'21203\',{novo:true})">lance a quebra</button> ou <button type="button" class="linkbtn" onclick="A.novaAnalise()">a análise de praga</button> para aparecer aqui.</p>' : '';
@@ -162,8 +163,8 @@ function motivoMaqHtml(m, c, r){
   else {
     const d = x.agora-x.antes, sig = Math.abs(d)>=x.antes*0.05, li = [[x.cons>0?'Gastou mais diesel':'Gastou menos diesel', x.cons, m.med==='km'?fmt(1/x.uC,1)+' km/L contra '+fmt(1/x.hC,1):fmt(x.uC,1)+' L/h contra '+fmt(x.hC,1)], [x.preco>0?'O diesel subiu':x.preco<0?'O diesel baixou':'Preço do diesel igual', x.preco, brl(x.pU)+' o litro contra '+brl(x.pA)]].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), mx = Math.max(Math.abs(li[0][1]),1);
     const fora = sig ? li.filter(i=>Math.sign(i[1])===Math.sign(d))[0] : null;
-    h += '<p class="mv-p">'+(fora?'<b>'+fora[0]+'.</b> ':'<b>Diesel no normal.</b> ')+'Rodar custa <b>'+brl(x.agora)+'</b> '+x.un+'; o costume é '+brl(x.antes)+'.</p><div class="mv-b">'+li.map(i=>'<div class="'+(i[1]>0?'n':'p')+'"><span>'+i[0]+'<small>'+i[2]+'</small></span><i><u style="width:'+(Math.abs(i[1])/mx*50).toFixed(1)+'%"></u></i><b>'+(Math.abs(i[1])<0.005?'R$ 0,00':(i[1]>0?'+ ':'− ')+brl(Math.abs(i[1])))+'</b></div>').join('')+'</div>';
+    h += '<p class="mv-p">'+(fora?'<b>'+fora[0]+'.</b> ':'<b>Diesel no normal.</b> ')+'Rodar custa <b>'+brl(x.agora)+'</b> '+x.un+'; o costume é '+brl(x.antes)+'.</p>'+dobra('Ver cada causa em reais', '<div class="mv-b">'+li.map(i=>'<div class="'+(i[1]>0?'n':'p')+'"><span>'+i[0]+'<small>'+i[2]+'</small></span><i><u style="width:'+(Math.abs(i[1])/mx*50).toFixed(1)+'%"></u></i><b>'+(Math.abs(i[1])<0.005?'R$ 0,00':(i[1]>0?'+ ':'− ')+brl(Math.abs(i[1])))+'</b></div>').join('')+'</div>');
   }
   if(cq>0) h += '<p class="mv-t">Consertos nos últimos 60 dias: <b>'+brl0(cq)+'</b>'+(qs.some(q=>q.parada)?' e '+fmt(qs.reduce((s,q)=>s+(q.parada||0),0),0)+' h parada':'')+'</p>';
-  return h+htmlPistas(ps)+'<button type="button" class="btn sm" style="min-height:44px;align-self:flex-start" onclick="A.pg(\'21203\',{novo:true,maquina:\''+m.id+'\'})">+ Lançar quebra</button></div>';
+  return h+dobra('Ver o que foi registrado', htmlPistas(ps))+'<button type="button" class="btn sm" style="min-height:44px;align-self:flex-start" onclick="A.pg(\'21203\',{novo:true,maquina:\''+m.id+'\'})">+ Lançar quebra</button></div>';
 }

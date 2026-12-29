@@ -2,7 +2,7 @@
 // Arquivos do app: tenta a rede primeiro (para pegar a versão nova) e,
 // sem sinal, usa a cópia guardada. Imagens e fontes: usa a cópia guardada.
 // Ao publicar arquivos novos, aumente VERSAO para limpar as cópias antigas.
-const VERSAO = 'meuiagro-v25';
+const VERSAO = 'meuiagro-v26';
 const ARQUIVOS = [
   './', './index.html', './manifest.webmanifest',
   './app.js', './compras-financeiro.js', './lavoura.js', './analises.js', './meteorologia.js', './fazendas.js', './rh.js', './mercado.js', './assistente.js', './whatsapp.js', './pwa.js', './supabase-config.js', './sync.js', './celular.js', './geral.js', './maquinas.js', './custeio.js', './cotacao.js', './indicadores.js', './insumos.js', './motivos.js', './mapa.js', './modo-app.js', './seguranca.js', './vendor/leaflet.js', './vendor/leaflet.css', './vendor/supabase.js', './vendor/591.supabase.js',

@@ -42,7 +42,7 @@ GESTOES.find(g=>g.id==='rh').mods[0].n = 'Colaboradores e técnicos';
 CRUD.colaboradores = {title:'Colaborador', label:o=>o.nome, cols:['nome','funcao','whatsapp','fazendas','recebeRel','eu'], fields:[
   {k:'nome', l:'Nome', t:'text', req:true, wide:true, ph:'Ex.: João da Silva'},
   {k:'funcao', l:'Função', t:'opt', req:true, opts:FUNCOES},
-  {k:'whatsapp', l:'WhatsApp (com DDD)', t:'text', ph:'Ex.: (18) 99999-9999', h:'Fica só neste aparelho'},
+  {k:'whatsapp', l:'WhatsApp (com DDD)', t:'text', ph:'Ex.: (18) 99999-9999', h:'Vê quem abre a Gestão de RH'},
   {k:'email', l:'E-mail', t:'text', h:'Opcional'},
   {k:'fazendas', l:'Fazendas que atende', t:'refs', ref:'propriedades', wide:true},
   {k:'recebeRel', l:'Recebe relatórios no WhatsApp', t:'bool', def:true},

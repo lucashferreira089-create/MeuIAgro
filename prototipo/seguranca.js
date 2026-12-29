@@ -4,14 +4,13 @@
 //   81102 Perfis de acesso: o que cada perfil abre em cada gestão
 //   81201 Trocar usuário deste aparelho
 //
-// Sem nenhum usuário cadastrado o app fica aberto, como na demonstração.
-// O primeiro usuário é sempre gestor. O gestor pode "ver como" outro perfil.
-//
-// ATENÇÃO: isto organiza o acesso neste aparelho, não é tranca: não há senha.
-// Login de verdade é a Conta (sync.js + Supabase). Por isso `usuarios` e
-// `acessos` ficam em SO_LOCAL: só devem ir para o banco quando o servidor
-// também conferir o perfil (RLS); senão qualquer membro mudaria o próprio.
-// Quem está usando fica fora do S: meuiagro-usuario.
+// Dois modos:
+//   * no app (podeSync): os usuários são os membros da empresa no banco. Login com
+//     senha em Conta (sync.js); quem confere o acesso é o banco (supabase/schema.sql).
+//     Sem conta, o app fica aberto só com a demonstração.
+//   * na prévia do claude.ai: cadastro só no aparelho (`usuarios`, `acessos`, em
+//     SO_LOCAL), sem senha. Organiza as telas, não é tranca.
+// O gestor pode "ver como" outro perfil.
 // Carregado por último, depois do modo-app.js.
 // =====================================================================
 
@@ -27,15 +26,21 @@ if(!Array.isArray(S.usuarios) || !S.acessos){ S.usuarios = S.usuarios || []; S.a
 
 // ================= Quem está usando e o que pode =================
 const ativosSG = () => S.usuarios.filter(u => u.ativo!==false);
-const usuarioAtual = () => ativosSG().find(u => u.id===lerPref('meuiagro-usuario')) || null;
+const comConta = () => !!SY.membro;
+const abertoSG = () => !comConta() && (podeSync() || !S.usuarios.length);
+const acessosSG = () => comConta() ? SY.membro.acessos : S.acessos;
+const usuarioAtual = () => comConta() ? {id:SY.membro.user, nome:SY.membro.nome, apelido:String(SY.membro.nome||'').trim().split(/\s+/)[0], perfil:SY.membro.perfil} : podeSync() ? null : ativosSG().find(u => u.id===lerPref('meuiagro-usuario')) || null;
 const chamarDe = u => String(u.apelido || u.nome || '').trim();
-const ehGestorSG = () => !S.usuarios.length || (usuarioAtual() || {}).perfil==='gestor';
-const nivelSG = (perfil, g) => perfil==='gestor' ? 'tudo' : ((S.acessos[perfil] || {})[g] || 'tudo');
+const ehGestorSG = () => abertoSG() || (usuarioAtual() || {}).perfil==='gestor';
+const nivelSG = (perfil, g) => perfil==='gestor' ? 'tudo' : ((acessosSG()[perfil] || {})[g] || 'tudo');
+// Páginas que fazem conta com dados de outras gestões: sem elas o número sairia errado
+const PRECISA = {'71301':['1','2','3','4'], '32203':['4']};
 function pode(pg){
-  if(!S.usuarios.length) return true;
+  if(abertoSG()) return true;
   if(pg==='81201') return true;
   if(!usuarioAtual()) return false;
   if(pg[0]==='8') return ehGestorSG();
+  if((PRECISA[pg] || []).some(g => nivelSG(ui.perfil, g)==='nao')) return false;
   const n = nivelSG(ui.perfil, pg[0]);
   return n==='tudo' || (n==='lancar' && pg[2]==='2');
 }
@@ -74,6 +79,7 @@ CRUD.usuarios = {title:'Usuário', label:o=>o.nome, cols:['nome','apelido','perf
 REFS_EXTRA.usuarios = [];
 { const _novo = A.cNovo; A.cNovo = function(){ _novo.call(A); if(ui.crud && ui.crud.ent==='usuarios' && !S.usuarios.length){ ui.crud.draft.perfil = 'gestor'; render(); } }; }
 { const _salvar = A.cSave; A.cSave = function(){ _salvar.call(A); if(ui.sgPrimeiro){ ui.sgPrimeiro = false; A.go('inicio'); } }; }
+{ const _go = A.go; A.go = function(r, o){ ui.mb = null; return _go.call(A, r, o); }; }
 { const _del = A.cDel; A.cDel = function(){
   const c = ui.crud;
   if(c && c.ent==='usuarios' && S.usuarios.length>1){
@@ -84,25 +90,65 @@ REFS_EXTRA.usuarios = [];
 }; }
 
 Object.assign(A, {
-  sgCadastrar(){ A.toggleSide(false); A.pg('81101'); A.cNovo(); },
+  sgCadastrar(){ A.toggleSide(false); if(podeSync()){ ui.conta.modo = 'entrar'; return A.go('conta'); } A.pg('81101'); A.cNovo(); },
+  mbAbrir(id){ const m = SY.membros.find(x => x.user_id===id); ui.mb = {id, nome:m.nome||'', perfil:m.perfil, ativo:m.ativo, err:''}; render(); window.scrollTo(0,0); },
+  mbSet(k, v){ ui.mb[k] = v; },
+  mbFechar(){ ui.mb = null; render(); },
+  async mbSalvar(liberar){
+    const m = ui.mb; if(!m || m.ocupado) return;
+    if(!String(m.nome).trim()){ m.err = 'Digite o nome.'; return render(); }
+    m.ocupado = true; m.err = ''; render();
+    const {error} = await SY.cli.rpc('definir_membro', {p_empresa:SY.empresa.id, p_user:m.id, p_nome:m.nome.trim(), p_perfil:m.perfil, p_ativo:liberar || m.ativo});
+    if(error){ m.ocupado = false; m.err = msgErro(error); return render(); }
+    ui.sgMsg = 'Usuário salvo.'; ui.mb = null; await ciclo(); render();
+  },
+  async mbCodigo(){ const {data, error} = await SY.cli.rpc('novo_codigo_convite', {p_empresa:SY.empresa.id}); ui.sgMsg = error ? msgErro(error) : 'Código novo gerado. O antigo não vale mais.'; if(!error) SY.empresa.codigo_convite = data; render(); },
   sgUsar(id){ const u = ativosSG().find(x => x.id===id); if(!u) return; usarUsuario(u); A.go('inicio'); },
-  sgNivel(perfil, g, v){ if(!ehGestorSG()) return; S.acessos[perfil] = Object.assign({}, S.acessos[perfil], {[g]:v}); save(); ui.sgMsg = 'Acesso salvo.'; render(); }
+  async sgNivel(perfil, g, v){
+    if(!ehGestorSG()) return;
+    if(comConta()){
+      const {error} = await SY.cli.rpc('definir_acesso', {p_empresa:SY.empresa.id, p_perfil:perfil, p_gestao:g, p_nivel:v});
+      if(!error) SY.membro.acessos[perfil] = Object.assign({}, SY.membro.acessos[perfil], {[g]:v}), guardarMembro();
+      ui.sgMsg = error ? 'Não salvou: '+msgErro(error) : 'Acesso salvo.'; return render();
+    }
+    S.acessos[perfil] = Object.assign({}, S.acessos[perfil], {[g]:v}); save(); ui.sgMsg = 'Acesso salvo.'; render(); }
 });
 
 const avisoSenha = () => '<div class="note n-warn" style="margin-bottom:14px">Ainda não há senha: qualquer pessoa com este aparelho na mão pode trocar de usuário. O cadastro vale só neste aparelho até o login ser ligado.</div>';
 { const _form = vCrudForm; vCrudForm = function(P){ const h = _form(P); return ui.crud.ent==='usuarios' && !S.usuarios.length ? h.replace('<div class="card stack">', '<div class="note n-info" style="margin-bottom:14px">Este é o primeiro usuário, o seu. Ele entra como gestor e pode cadastrar os outros.</div><div class="card stack">') : h; }; }
-{ const _lista = vCrud; vCrud = function(P){ const h = _lista(P); return ui.crud.ent==='usuarios' && !ui.crud.edit ? h.replace('<div class="card">', avisoSenha()+'<div class="card">') : h; }; }
+{ const _lista = vCrud; vCrud = function(P){ if(ui.crud.ent==='usuarios' && podeSync()) return vMembros(P); const h = _lista(P); return ui.crud.ent==='usuarios' && !ui.crud.edit ? h.replace('<div class="card">', avisoSenha()+'<div class="card">') : h; }; }
 
+const avisoSG = () => { const m = ui.sgMsg; ui.sgMsg = ''; return m ? '<div class="note n-ok" role="status" style="margin-bottom:14px">'+esc(m)+'</div>' : ''; };
+function vMembros(P){
+  if(!comConta()) return pageHead(P, 'Cada pessoa entra com o próprio e-mail e senha.')+'<div class="card stack"><p style="margin:0">Entre com a sua conta ou crie uma. Quem cria a empresa vira o gestor.</p><button class="btn pri" style="align-self:flex-start" onclick="A.go(\'conta\')">Entrar ou criar conta</button></div>';
+  const m = ui.mb, e = SY.empresa;
+  if(m){
+    const dono = (SY.membros.find(x => x.user_id===m.id) || {}).papel==='dono', dis = m.ocupado ? 'disabled' : '';
+    return subCrumb(P, 'Editar')+'<div class="head"><div><h1>'+esc(m.nome || 'Usuário')+'</h1></div><button class="btn" onclick="A.mbFechar()">Voltar</button></div><div class="card stack">'+(m.err?'<div class="note n-red" role="alert">'+esc(m.err)+'</div>':'')+
+      '<label class="f" for="mbNome"><span>Nome</span><input id="mbNome" class="i" maxlength="120" value="'+esc(m.nome)+'" oninput="A.mbSet(\'nome\',this.value)"></label>'+
+      (dono ? '<p class="mut" style="margin:0">É o dono da empresa: sempre gestor e sempre ativo.</p>' :
+        '<label class="f" for="mbPerfil"><span>Perfil de acesso</span><select id="mbPerfil" class="i" onchange="A.mbSet(\'perfil\',this.value)">'+PERFIS_SG.map(x => '<option value="'+x[0]+'" '+(m.perfil===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+
+        '<label class="f" style="flex-direction:row;align-items:center;gap:10px;min-height:44px"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--g)" '+(m.ativo?'checked':'')+' onchange="A.mbSet(\'ativo\',this.checked)">Liberado para usar</label>')+
+      '<div class="row"><button class="btn pri" '+dis+' onclick="A.mbSalvar()">Salvar</button></div></div>';
+  }
+  const convite = 'Você foi convidado para o MeuIAgro da '+e.nome+'.\n1) Abra '+location.origin+location.pathname+'\n2) Menu → Conta → Criar conta\n3) Em "Fui convidado", digite o código: *'+(e.codigo_convite||'')+'*\nDepois me avise para eu liberar você.';
+  const espera = SY.membros.filter(x => !x.ativo).length;
+  return pageHead(P, 'Quem entra na '+esc(e.nome)+' e com qual perfil.')+avisoSG()+(espera?'<div class="note n-warn" style="margin-bottom:14px">'+espera+(espera===1?' pessoa sem acesso':' pessoas sem acesso')+'. Toque no nome para liberar e escolher o perfil.</div>':'')+
+    '<div class="stack" style="margin-bottom:14px">'+SY.membros.map(x => '<button type="button" class="opcao" onclick="A.mbAbrir(\''+esc(x.user_id)+'\')"><b>'+esc(x.nome || '(sem nome)')+(x.user_id===SY.membro.user?' (você)':'')+'</b><small>'+(x.ativo ? esc(PERFIL_NOME[x.perfil])+(x.papel==='dono'?' · dono':'') : 'Sem acesso')+'</small></button>').join('')+'</div>'+
+    '<div class="card stack"><h2 style="font-size:18px">Convidar</h2><p class="mut" style="margin:0">A pessoa cria a conta dela e digita este código. Ela só vê os dados depois que você liberar.</p><div class="codigo-convite">'+esc(e.codigo_convite||'—')+'</div><div class="row"><a class="btn whats" href="https://wa.me/?text='+encodeURIComponent(convite)+'" target="_blank" rel="noopener">'+ICO_WHATS+'Convidar pelo WhatsApp</a><button class="btn" onclick="A.mbCodigo()">Gerar código novo</button></div></div>';
+}
 window.vPerfisAcesso = function(P){
-  const ok = ui.sgMsg ? '<div class="note n-ok" role="status" style="margin-bottom:14px">'+esc(ui.sgMsg)+'</div>' : ''; ui.sgMsg = '';
+  if(podeSync() && !comConta()) return vMembros(P);
+  const ok = avisoSG();
   return pageHead(P, 'Escolha o que cada perfil abre em cada gestão. O gestor sempre abre tudo.') + ok +
-    '<p class="mut" style="margin:0 0 14px"><b>Só lançar</b> abre os lançamentos, sem os cadastros e os relatórios.</p><div class="grid2" style="align-items:start">'+
+    '<p class="mut" style="margin:0 0 14px"><b>Só lançar</b> abre os lançamentos, sem os cadastros e os relatórios. O lucro por talhão usa as contas a pagar, e a nota fiscal gera uma conta: os dois precisam de acesso à Gestão Financeira.</p><div class="grid2" style="align-items:start">'+
     PERFIS_SG.filter(p => p[0]!=='gestor').map(p => '<div class="card stack"><h2 style="font-size:18px">'+p[1]+'</h2>'+REGULADAS.map(([g,n]) => {
       const id = 'sg_'+p[0]+g, v = nivelSG(p[0], g);
       return '<label class="f" for="'+id+'"><span>'+esc(n)+'</span><select id="'+id+'" class="i" onchange="A.sgNivel(\''+p[0]+'\',\''+g+'\',this.value)">'+NIVEIS_SG.map(x => '<option value="'+x[0]+'" '+(v===x[0]?'selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>';
     }).join('')+'</div>').join('')+'</div>';
 };
 window.vTrocarUsuario = function(P){
+  if(podeSync()) return pageHead(P, 'Cada pessoa usa a própria conta.')+'<div class="card stack"><p style="margin:0">Para outra pessoa usar este aparelho, saia da sua conta e ela entra com a dela.</p><button class="btn pri" style="align-self:flex-start" onclick="A.go(\'conta\')">Abrir Conta</button></div>';
   const at = usuarioAtual(), l = ativosSG();
   if(!l.length) return pageHead(P, 'Ninguém foi cadastrado ainda.') + '<button class="btn pri" onclick="A.sgCadastrar()">Fazer meu cadastro</button>';
   return pageHead(P, 'Quem está usando este aparelho agora?') + avisoSenha() + '<div class="stack">'+l.map(u => {
@@ -122,7 +168,7 @@ const PG_REL = {financeiro:'41301', pagar:'41301', receber:'41301', vendas:'4130
 
 // ================= Esconder o que o perfil não abre =================
 function esconderSemAcesso(){
-  if(!S.usuarios.length) return;
+  if(abertoSG()) return;
   const alvo = '#side a,#side button,.modbar a,.idx a,.pa button,.in-g button,.lf-grade button';
   document.querySelectorAll(alvo).forEach(e => {
     const o = e.getAttribute('onclick') || '';
@@ -146,7 +192,8 @@ function esconderSemAcesso(){
 { const _barra = desenharBarra; desenharBarra = function(){ _barra(); esconderSemAcesso(); }; }
 { const _render = render; render = function(){
   acertarPerfil();
-  if(S.usuarios.length && !usuarioAtual() && ui.route!=='p81201' && ui.route!=='conta') ui.route = 'p81201';
+  if(trancado()) ui.route = 'conta';
+  if(!abertoSG() && !usuarioAtual() && ui.route!=='p81201' && ui.route!=='conta') ui.route = 'p81201';
   if(!pode('71301') && ui.mp.camada==='lucro') ui.mp.camada = 'pragas';
   const pg = curPg();
   if(pg && !pode(pg)){

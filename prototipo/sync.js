@@ -1,7 +1,7 @@
 // =====================================================================
 // MeuIAgro — CONTA E SINCRONIZAÇÃO (Supabase)
 // Tela "Conta" (rota #conta, atalho pág. 00002): entrar, criar a empresa,
-// convidar técnicos com o código de convite.
+// entrar com o código de convite. O gestor libera cada pessoa em 81101.
 // Sincronização: cada registro do app (talhão, OS, parcela…) vira uma linha
 // em `registros` no Supabase. Mudanças locais sobem sozinhas (com atraso de
 // 1 s, ou quando a internet volta); mudanças dos outros chegam ao vivo.
@@ -11,7 +11,7 @@
 // preenchido.
 // =====================================================================
 
-const SY = {cli:null, sessao:null, empresas:[], empresa:null, membros:[], status:'desligado', pend:0, ultimo:null, erro:'', aplicando:false, timer:null, canal:null, carregando:false};
+const SY = {cli:null, sessao:null, empresas:[], empresa:null, membros:[], status:'desligado', pend:0, ultimo:null, erro:'', aplicando:false, timer:null, canal:null, carregando:false, membro:null, regras:null, espera:null};
 const SYNC_KEY = 'meuiagro-sync';
 const SO_LOCAL = ['relSalvos','metDemo','fazV2','mapaV1','seq','agenda'];         // chaves que ficam só neste aparelho (seq é recalculado; agenda é pessoal)
 const CAMPOS_LOCAIS = {colaboradores:['eu']};                   // campos que ficam só neste aparelho
@@ -25,11 +25,15 @@ const podeSync = () => !!(window.PWA && PWA.ativo && configOk());
 // ================= Registros: do estado do app para linhas =================
 const chaveReg = (col, id) => col+'|'+id;
 function semLocais(col, rec){ const cs = CAMPOS_LOCAIS[col]; if(!cs) return rec; const o = Object.assign({}, rec); cs.forEach(c => delete o[c]); return o; }
+// movimento de estoque ganha código próprio, para dois aparelhos não apagarem o do outro
+function codigosMovs(){ (S.movs||[]).forEach(m => { if(m.id==null) m.id = 'mv'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }); }
 function registrosDoEstado(){
   const out = new Map();
+  codigosMovs();
   Object.keys(S).forEach(k => {
     if(SO_LOCAL.includes(k)) return;
     const v = S[k];
+    if(v===undefined || (Array.isArray(v) && !v.length)) return;
     if(Array.isArray(v) && v.length && v.every(x => x && typeof x==='object' && x.id!=null && x.id!=='')){
       v.forEach(x => { const d = semLocais(k, x); out.set(chaveReg(k, String(x.id)), {colecao:k, id:String(x.id), dados:d, h:JSON.stringify(d)}); });
     } else {
@@ -58,7 +62,7 @@ function aplicarLinhas(linhas){
       if(SO_LOCAL.includes(r.id)) return;
       const h = r.apagado ? null : JSON.stringify(r.dados);
       if(SM.base[k]===h) return;
-      if(r.apagado) delete S[r.id]; else S[r.id] = r.dados.v;
+      if(r.apagado){ if(!Array.isArray(S[r.id])) delete S[r.id]; } else S[r.id] = r.dados.v;
       if(h) SM.base[k] = h; else delete SM.base[k];
       mudou++; return;
     }
@@ -78,13 +82,27 @@ function aplicarLinhas(linhas){
   return mudou;
 }
 
+// ================= O que este usuário pode ler e gravar =================
+// A lista vem do banco (minhas_regras), que é quem manda: aqui só evita enviar o que ele recusaria.
+const gestorConta = () => !!SY.membro && (SY.membro.papel==='dono' || SY.membro.perfil==='gestor');
+function gravavel(k){
+  if(gestorConta()) return true;
+  const [c, ...id] = k.split('|'), nome = c==='_meta' ? id.join('|') : c;
+  return !!(SY.regras && SY.regras[nome] && SY.regras[nome].gravar);
+}
+async function carregarRegras(){
+  const {data, error} = await SY.cli.rpc('minhas_regras'); if(error) throw error;
+  SY.regras = {}; (data||[]).filter(r => r.empresa_id===SY.empresa.id).forEach(r => SY.regras[r.colecao] = {ler:r.ler, gravar:r.gravar});
+  SM.regras = SY.regras;
+}
+
 // ================= Enviar e buscar =================
 async function enviar(){
   if(!SY.empresa || !SY.cli || SY.enviando) return;
   if(!navigator.onLine){ SY.status = 'offline'; contarPend(); return atualizarSide(); }
   const atual = registrosDoEstado(), linhas = [];
-  atual.forEach((r, k) => { if(SM.base[k]!==r.h) linhas.push({empresa_id:SY.empresa.id, colecao:r.colecao, id:r.id, dados:r.dados, apagado:false, _k:k, _h:r.h}); });
-  Object.keys(SM.base).forEach(k => { if(!atual.has(k)){ const [c, ...rest] = k.split('|'); linhas.push({empresa_id:SY.empresa.id, colecao:c, id:rest.join('|'), dados:null, apagado:true, _k:k, _h:null}); } });
+  atual.forEach((r, k) => { if(SM.base[k]!==r.h && gravavel(k)) linhas.push({empresa_id:SY.empresa.id, colecao:r.colecao, id:r.id, dados:r.dados, apagado:false, _k:k, _h:r.h}); });
+  Object.keys(SM.base).forEach(k => { if(!atual.has(k) && gravavel(k)){ const [c, ...rest] = k.split('|'); linhas.push({empresa_id:SY.empresa.id, colecao:c, id:rest.join('|'), dados:null, apagado:true, _k:k, _h:null}); } });
   SY.pend = linhas.length;
   if(!linhas.length){ SY.status = 'ok'; return atualizarSide(); }
   SY.enviando = true; SY.status = 'enviando'; atualizarSide();
@@ -116,31 +134,42 @@ async function buscar(tudo){
   return linhas;
 }
 async function ciclo(){
+  if(!SY.cli || SY.carregando) return;
+  if(navigator.onLine && (SY.semRede || SY.espera)){ try{ await retomar(); }catch(e){} return; }
   if(!SY.empresa || !navigator.onLine){ if(SY.empresa){ SY.status = 'offline'; contarPend(); atualizarSide(); } return; }
   try{
+    if(await acessoMudou()) return;
     await enviar();
     const n = aplicarLinhas(await buscar(false));
-    const mb = await SY.cli.from('membros').select('user_id, papel, nome').eq('empresa_id', SY.empresa.id); if(mb && mb.data) SY.membros = mb.data;
     SY.ultimo = new Date(); if(SY.status!=='erro') SY.status = 'ok';
     if(n) render(); else atualizarSide();
   }catch(e){ SY.status = 'erro'; SY.erro = e.message || String(e); atualizarSide(); }
 }
-function contarPend(){ const atual = registrosDoEstado(); let n = 0; atual.forEach((r,k) => { if(SM.base[k]!==r.h) n++; }); Object.keys(SM.base).forEach(k => { if(!atual.has(k)) n++; }); SY.pend = n; }
+function contarPend(){ const atual = registrosDoEstado(); let n = 0; atual.forEach((r,k) => { if(SM.base[k]!==r.h && gravavel(k)) n++; }); Object.keys(SM.base).forEach(k => { if(!atual.has(k) && gravavel(k)) n++; }); SY.pend = n; }
 function agendarEnvio(){ clearTimeout(SY.timer); SY.timer = setTimeout(enviar, 1000); }
 
-// Primeira ligação com a empresa: o que já está no banco vale; o que só existe
-// neste aparelho é enviado.
+// Primeira ligação deste usuário com a empresa. Empresa nova (nada no banco): os
+// dados deste aparelho sobem. Empresa que já tem dados: valem só os dela, e os
+// deste aparelho saem, para demonstração e dado de outra pessoa não se misturarem.
 async function primeiraLigacao(){
   SY.carregando = true; render();
-  SM.base = {}; SM.ultimoPull = null;
-  const remotas = await buscar(true);
-  aplicarLinhas(remotas);
-  // o que este aparelho tem e o banco não tem fica pendente (base sem a chave) e sobe no envio
-  SM.empresaId = SY.empresa.id; salvarSM();
-  SY.carregando = false;
+  try{
+    SM.base = {}; SM.ultimoPull = null;
+    const remotas = await buscar(true);
+    if(remotas.length || !gestorConta()) Object.keys(S).forEach(k => { if(!SO_LOCAL.includes(k) && Array.isArray(S[k])) S[k] = []; });
+    aplicarLinhas(remotas);
+    codigosMovs(); SY.aplicando = true; _salvarLocal(); SY.aplicando = false;
+    SM.empresaId = SY.empresa.id; guardarMembro();
+    ui.perfil = SY.membro.perfil; try{ localStorage.setItem('meuiagro-perfil', ui.perfil); }catch(e){}
+    ui.chat = [];
+  } finally { SY.carregando = false; }
   await enviar();
   render();
 }
+// Copia de quem é a pessoa e o que ela abre, para o app funcionar sem internet
+function guardarMembro(){ SM.membro = SY.membro; SM.empresaNome = SY.empresa && SY.empresa.nome; salvarSM(); }
+// Tira do aparelho os dados da empresa e volta à demonstração
+function limparAparelho(){ SM = {base:{}}; salvarSM(); SY.membro = null; SY.regras = null; SY.empresa = null; SY.empresas = []; SY.membros = []; SY.aplicando = true; S = seedDemo(); _salvarLocal(); SY.aplicando = false; ui.perfil = 'tecnico'; ui.chat = []; }
 function ouvirAoVivo(){
   if(SY.canal){ SY.cli.removeChannel(SY.canal); SY.canal = null; }
   SY.canal = SY.cli.channel('registros-'+SY.empresa.id)
@@ -151,30 +180,59 @@ function ouvirAoVivo(){
 }
 
 // ================= Conta e empresa =================
-async function carregarEmpresas(){
-  const {data, error} = await SY.cli.from('membros').select('papel, empresa:empresas(id, nome, codigo_convite)').eq('user_id', SY.sessao.user.id);
+const lerMembro = x => ({user:SY.sessao.user.id, papel:x.papel, perfil:x.papel==='dono' ? 'gestor' : x.perfil, nome:x.nome || '', acessos:(x.empresa && x.empresa.acessos) || {}});
+async function lerEmpresas(){
+  const {data, error} = await SY.cli.from('membros').select('papel, perfil, ativo, nome, empresa:empresas(id, nome, acessos)').eq('user_id', SY.sessao.user.id);
   if(error) throw error;
-  SY.empresas = (data||[]).filter(x=>x.empresa).map(x => Object.assign({papel:x.papel}, x.empresa));
-  const escolhida = SY.empresas.find(e => e.id===SM.empresaId) || (SY.empresas.length===1 ? SY.empresas[0] : null);
-  if(escolhida) await usarEmpresa(escolhida); else render();
+  return (data||[]).filter(x => x.empresa).map(x => ({id:x.empresa.id, nome:x.empresa.nome, papel:x.papel, ativo:x.ativo, membro:lerMembro(x)}));
+}
+async function carregarEmpresas(){
+  const todas = await lerEmpresas(), minhas = todas.filter(e => e.ativo);
+  SY.semRede = false; SY.empresas = minhas; SY.espera = todas.find(e => !e.ativo) || null;
+  // o aparelho tinha dados de uma empresa que esta pessoa não abre mais
+  if(SM.empresaId && !minhas.some(e => e.id===SM.empresaId)) limparAparelho(), SY.empresas = minhas;
+  const escolhida = minhas.find(e => e.id===SM.empresaId) || (minhas.length===1 ? minhas[0] : null);
+  if(escolhida) await usarEmpresa(escolhida); else { SY.status = 'desligado'; render(); }
+}
+async function carregarMembros(){
+  const {data} = await SY.cli.from('membros').select('user_id, papel, perfil, ativo, nome').eq('empresa_id', SY.empresa.id).order('nome');
+  if(data) SY.membros = data;
 }
 async function usarEmpresa(e){
-  SY.empresa = e;
-  const {data} = await SY.cli.from('membros').select('user_id, papel, nome').eq('empresa_id', e.id);
-  SY.membros = data || [];
-  if(SM.empresaId!==e.id) await primeiraLigacao(); else await ciclo();
+  const antes = SM.membro, mesma = SM.empresaId===e.id && antes && antes.user===SY.sessao.user.id;
+  SY.empresa = {id:e.id, nome:e.nome, papel:e.papel}; SY.membro = e.membro;
+  await carregarRegras(); await carregarMembros();
+  if(gestorConta()){ const {data} = await SY.cli.rpc('codigo_convite', {p_empresa:e.id}); SY.empresa.codigo_convite = data || ''; }
+  if(!mesma || mudouAcesso(antes, e.membro)) await primeiraLigacao(); else { guardarMembro(); await enviar(); aplicarLinhas(await buscar(false)); SY.ultimo = new Date(); }
   ouvirAoVivo();
   render();
 }
+const mudouAcesso = (a, b) => a.perfil!==b.perfil || a.papel!==b.papel || (b.perfil!=='gestor' && JSON.stringify(a.acessos[b.perfil]||{})!==JSON.stringify(b.acessos[b.perfil]||{}));
+// O gestor mudou o perfil ou desativou esta pessoa: refaz a ligação com o que ela pode ver agora
+async function acessoMudou(){
+  const e = (await lerEmpresas()).find(x => x.id===SY.empresa.id);
+  if(!e || !e.ativo){ await carregarEmpresas(); return true; }
+  await carregarMembros();
+  if(mudouAcesso(SY.membro, e.membro)){ await enviar(); await usarEmpresa(e); return true; }
+  SY.membro = e.membro; guardarMembro();
+  return false;
+}
+// Sem internet a sessão guardada pode não se renovar: a pessoa continua com o que já estava no aparelho
+function sessaoGuardada(){ try{ const g = JSON.parse(localStorage.getItem('meuiagro-auth')); return g && g.user && SM.membro && g.user.id===SM.membro.user ? {user:g.user} : null; }catch(e){ return null; } }
+async function retomar(){ const {data} = await SY.cli.auth.getSession(); if(data.session) SY.sessao = data.session; if(SY.sessao) await carregarEmpresas(); }
+function usarGuardado(){ if(!SM.membro) return; SY.membro = SM.membro; SY.regras = SM.regras || null; SY.empresa = {id:SM.empresaId, nome:SM.empresaNome || '', papel:SM.membro.papel}; }
+// O aparelho tem dados da empresa mas ninguém está dentro da conta: pede para entrar
+const trancado = () => podeSync() && !!SM.membro && !!SY.cli && !SY.sessao;
+if(podeSync()) usarGuardado();
 async function iniciarSync(){
   if(!podeSync() || SY.cli) return;
   try{
     await new Promise((ok, falha) => { if(window.supabase) return ok(); const s = document.createElement('script'); s.src = 'vendor/supabase.js'; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
     SY.cli = supabase.createClient(SUPA_CONFIG.url, SUPA_CONFIG.chave, {auth:{persistSession:true, autoRefreshToken:true, storageKey:'meuiagro-auth'}});
     const {data} = await SY.cli.auth.getSession();
-    SY.sessao = data.session; SY.status = SY.sessao ? 'conectando' : 'desligado';
-    SY.cli.auth.onAuthStateChange((ev, sessao) => { SY.sessao = sessao; if(ev==='SIGNED_OUT'){ SY.empresa = null; SY.empresas = []; SY.status = 'desligado'; render(); } if(ev==='PASSWORD_RECOVERY'){ ui.conta = Object.assign(ui.conta||{}, {modo:'novaSenha'}); A.go('conta'); } });
-    if(SY.sessao) await carregarEmpresas(); else render();
+    SY.sessao = data.session || (navigator.onLine ? null : sessaoGuardada()); SY.status = SY.sessao ? 'conectando' : 'desligado';
+    SY.cli.auth.onAuthStateChange((ev, sessao) => { if(sessao || ev==='SIGNED_OUT') SY.sessao = sessao; if(ev==='SIGNED_OUT'){ SY.empresas = []; SY.status = 'desligado'; render(); } if(ev==='PASSWORD_RECOVERY'){ ui.conta = Object.assign(ui.conta||{}, {modo:'novaSenha'}); A.go('conta'); } });
+    if(SY.sessao){ try{ if(!navigator.onLine) throw 0; await carregarEmpresas(); }catch(e){ SY.semRede = true; SY.status = 'offline'; if(SY.empresa) contarPend(); render(); } } else render();
     setInterval(ciclo, 60000);
     window.addEventListener('online', ciclo);
     document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') ciclo(); });
@@ -185,17 +243,17 @@ async function iniciarSync(){
 { const _reset = A.reset; A.reset = function(){ if(SY.empresa){ alert('Com a empresa conectada, restaurar os dados de demonstração fica desligado: ele apagaria os dados reais de todos. Para testar do zero, saia da conta primeiro (Conta → Sair).'); return; } return _reset.call(A); }; }
 // Toda gravação local agenda o envio
 const _salvarLocal = save;
-save = function(){ const r = _salvarLocal(); if(!SY.aplicando && SY.empresa) agendarEnvio(); return r; };
+save = function(){ codigosMovs(); const r = _salvarLocal(); if(!SY.aplicando && SY.empresa) agendarEnvio(); return r; };
 
 // ================= Ações da tela =================
 Object.assign(ui, {conta:{modo:'entrar', email:'', senha:'', nome:'', empresaNome:'', codigo:'', msg:'', err:'', ocupado:false}});
 const msgErro = e => { const m = (e && e.message) || String(e||''); if(/Invalid login/i.test(m)) return 'E-mail ou senha incorretos.'; if(/Email not confirmed/i.test(m)) return 'Confirme o seu e-mail primeiro (veja a caixa de entrada).'; if(/already registered/i.test(m)) return 'Este e-mail já tem conta. Use Entrar.'; if(/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.'; if(/Código de convite/i.test(m)) return 'Código de convite não encontrado. Confira com quem te convidou.'; if(/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com o servidor. Confira a internet.'; return m; };
 async function acao(fn){ const c = ui.conta; c.err = ''; c.msg = ''; c.ocupado = true; render(); try{ await fn(c); }catch(e){ c.err = msgErro(e); } c.ocupado = false; render(); }
 Object.assign(A, {
-  ctSet(k, v){ ui.conta[k] = v; },
-  ctModo(m){ ui.conta.modo = m; ui.conta.err = ''; ui.conta.msg = ''; render(); },
-  ctEntrar(){ acao(async c => { const {data, error} = await SY.cli.auth.signInWithPassword({email:c.email.trim(), password:c.senha}); if(error) throw error; SY.sessao = data.session; c.senha = ''; await carregarEmpresas(); }); },
-  ctCriarConta(){ acao(async c => {
+  cnSet(k, v){ ui.conta[k] = v; },
+  cnModo(m){ ui.conta.modo = m; ui.conta.err = ''; ui.conta.msg = ''; render(); },
+  cnEntrar(){ acao(async c => { const {data, error} = await SY.cli.auth.signInWithPassword({email:c.email.trim(), password:c.senha}); if(error) throw error; SY.sessao = data.session; c.senha = ''; await carregarEmpresas(); }); },
+  cnCriarConta(){ acao(async c => {
     if(!c.nome.trim()) throw new Error('Digite o seu nome.');
     const {data, error} = await SY.cli.auth.signUp({email:c.email.trim(), password:c.senha, options:{data:{nome:c.nome.trim()}, emailRedirectTo:location.origin+location.pathname}});
     if(error) throw error;
@@ -203,16 +261,17 @@ Object.assign(A, {
     if(data.session){ SY.sessao = data.session; await carregarEmpresas(); }
     else { c.modo = 'entrar'; c.msg = 'Conta criada. Abra o e-mail que mandamos para '+c.email.trim()+', confirme e depois entre aqui.'; }
   }); },
-  ctEsqueci(){ acao(async c => { if(!c.email.trim()) throw new Error('Digite o seu e-mail acima.'); const {error} = await SY.cli.auth.resetPasswordForEmail(c.email.trim(), {redirectTo:location.origin+location.pathname+'#conta'}); if(error) throw error; c.msg = 'Mandamos um link para trocar a senha no seu e-mail.'; }); },
-  ctNovaSenha(){ acao(async c => { const {error} = await SY.cli.auth.updateUser({password:c.senha}); if(error) throw error; c.senha = ''; c.modo = 'entrar'; c.msg = 'Senha trocada.'; }); },
-  ctCriarEmpresa(){ acao(async c => { if(c.empresaNome.trim().length < 2) throw new Error('Digite o nome da empresa.'); const {data, error} = await SY.cli.rpc('criar_empresa', {p_nome:c.empresaNome.trim(), p_meu_nome:meuNome()}); if(error) throw error; await carregarEmpresas(); await usarEmpresa(Object.assign({papel:'dono'}, data)); c.msg = 'Empresa criada. Os dados deste aparelho foram enviados para ela.'; }); },
-  ctEntrarEmpresa(){ acao(async c => { if(!c.codigo.trim()) throw new Error('Digite o código de convite.'); const {data, error} = await SY.cli.rpc('entrar_empresa', {p_codigo:c.codigo.trim(), p_meu_nome:meuNome()}); if(error) throw error; c.codigo = ''; await carregarEmpresas(); await usarEmpresa(Object.assign({papel:'membro'}, data)); c.msg = 'Você entrou na '+data.nome+'. Os dados da empresa já estão neste aparelho.'; }); },
-  ctTrocarEmpresa(id){ acao(async () => { const e = SY.empresas.find(x=>x.id===id); if(e) await usarEmpresa(e); }); },
-  ctSincronizar(){ acao(async () => { await ciclo(); if(SY.status==='erro') throw new Error(SY.erro); ui.conta.msg = 'Tudo sincronizado.'; }); },
-  ctNovoCodigo(){ acao(async () => { const {data, error} = await SY.cli.rpc('novo_codigo_convite', {p_empresa:SY.empresa.id}); if(error) throw error; SY.empresa.codigo_convite = data; ui.conta.msg = 'Código novo gerado. O antigo não vale mais.'; }); },
-  ctSair(){ acao(async () => { await enviar(); if(SY.canal){ SY.cli.removeChannel(SY.canal); SY.canal = null; } await SY.cli.auth.signOut(); SY.sessao = null; SY.empresa = null; SY.empresas = []; SM = {}; salvarSM(); SY.status = 'desligado'; }); }
+  cnEsqueci(){ acao(async c => { if(!c.email.trim()) throw new Error('Digite o seu e-mail acima.'); const {error} = await SY.cli.auth.resetPasswordForEmail(c.email.trim(), {redirectTo:location.origin+location.pathname+'#conta'}); if(error) throw error; c.msg = 'Mandamos um link para trocar a senha no seu e-mail.'; }); },
+  cnNovaSenha(){ acao(async c => { const {error} = await SY.cli.auth.updateUser({password:c.senha}); if(error) throw error; c.senha = ''; c.modo = 'entrar'; c.msg = 'Senha trocada.'; }); },
+  cnCriarEmpresa(){ acao(async c => { if(c.empresaNome.trim().length < 2) throw new Error('Digite o nome da empresa.'); const {data, error} = await SY.cli.rpc('criar_empresa', {p_nome:c.empresaNome.trim(), p_meu_nome:meuNome()}); if(error) throw error; SM.empresaId = null; const e = (await lerEmpresas()).find(x => x.id===data); SY.empresas.push(e); await usarEmpresa(e); ui.conta.msg = 'Empresa criada. Os dados deste aparelho foram enviados para ela.'; }); },
+  cnEntrarEmpresa(){ acao(async c => { if(!c.codigo.trim()) throw new Error('Digite o código de convite.'); const {data, error} = await SY.cli.rpc('entrar_empresa', {p_codigo:c.codigo.trim(), p_meu_nome:meuNome()}); if(error) throw error; c.codigo = ''; await carregarEmpresas(); if(SY.espera) c.msg = 'Pedido enviado. Avise o gestor para liberar você.'; }); },
+  cnTrocarEmpresa(id){ acao(async () => { const e = SY.empresas.find(x=>x.id===id); if(e) await usarEmpresa(e); }); },
+  cnVerificar(){ acao(async c => { await carregarEmpresas(); if(SY.espera && !SY.empresa) c.msg = 'Ainda não foi liberado.'; }); },
+  cnSincronizar(){ acao(async () => { await ciclo(); if(SY.status==='erro') throw new Error(SY.erro); ui.conta.msg = 'Tudo sincronizado.'; }); },
+  cnNovoCodigo(){ acao(async () => { const {data, error} = await SY.cli.rpc('novo_codigo_convite', {p_empresa:SY.empresa.id}); if(error) throw error; SY.empresa.codigo_convite = data; ui.conta.msg = 'Código novo gerado. O antigo não vale mais.'; }); },
+  cnSair(){ acao(async () => { if(SY.empresa){ await enviar(); contarPend(); if(SY.pend) throw new Error('Há '+SY.pend+' lançamento(s) deste aparelho que ainda não foram enviados. Conecte à internet, toque em Sincronizar agora e depois saia.'); } if(SY.canal){ SY.cli.removeChannel(SY.canal); SY.canal = null; } await SY.cli.auth.signOut(); SY.sessao = null; SY.espera = null; limparAparelho(); SY.status = 'desligado'; }); }
 });
-function meuNome(){ const m = SY.sessao && SY.sessao.user && SY.sessao.user.user_metadata; return (m && m.nome) || ui.conta.nome.trim() || (SY.sessao && SY.sessao.user.email) || ''; }
+function meuNome(){ if(SY.membro && SY.membro.nome) return SY.membro.nome; const m = SY.sessao && SY.sessao.user && SY.sessao.user.user_metadata; return (m && m.nome) || ui.conta.nome.trim() || (SY.sessao && SY.sessao.user.email) || ''; }
 
 // ================= Tela =================
 const STATUS_TXT = {desligado:'Sem conta', conectando:'Conectando…', ok:'Sincronizado', enviando:'Enviando…', offline:'Sem internet', erro:'Erro na sincronização'};
@@ -229,37 +288,37 @@ function vConta(){
   if(!SY.cli) return h + '<div class="note n-info"><span class="spin d"></span>Carregando…</div></div>';
   h += (c.err?'<div class="note n-red" role="alert" style="margin-bottom:12px">'+esc(c.err)+'</div>':'')+(c.msg?'<div class="note n-ok" role="status" style="margin-bottom:12px">'+esc(c.msg)+'</div>':'');
   const dis = c.ocupado ? 'disabled' : '';
-  if(c.modo==='novaSenha') return h + '<div class="card stack"><h2 style="font-size:18px">Nova senha</h2><label class="f"><span>Nova senha</span><input class="i" type="password" autocomplete="new-password" oninput="A.ctSet(\'senha\',this.value)"></label><button class="btn pri" '+dis+' onclick="A.ctNovaSenha()">Salvar nova senha</button></div></div>';
+  if(c.modo==='novaSenha') return h + '<div class="card stack"><h2 style="font-size:18px">Nova senha</h2><label class="f"><span>Nova senha</span><input class="i" type="password" autocomplete="new-password" oninput="A.cnSet(\'senha\',this.value)"></label><button class="btn pri" '+dis+' onclick="A.cnNovaSenha()">Salvar nova senha</button></div></div>';
+  if(!SY.sessao && SM.membro) h += '<div class="note n-info" style="margin-bottom:12px">Entre de novo para continuar na '+esc(SM.empresaNome || 'empresa')+'.</div>';
   if(!SY.sessao){
     const criar = c.modo==='criar';
-    return h + '<div class="card stack"><div class="seg2"><button class="opcao'+(!criar?' on':'')+'" aria-pressed="'+!criar+'" onclick="A.ctModo(\'entrar\')"><b>Entrar</b><small>Já tenho conta</small></button><button class="opcao'+(criar?' on':'')+'" aria-pressed="'+criar+'" onclick="A.ctModo(\'criar\')"><b>Criar conta</b><small>Primeiro acesso</small></button></div>'+
-      '<form class="stack" onsubmit="event.preventDefault();A.'+(criar?'ctCriarConta':'ctEntrar')+'()">'+
-      (criar?'<label class="f"><span>Seu nome</span><input class="i" autocomplete="name" value="'+esc(c.nome)+'" oninput="A.ctSet(\'nome\',this.value)" placeholder="Ex.: João da Silva"></label>':'')+
-      '<label class="f"><span>E-mail</span><input class="i" type="email" autocomplete="email" inputmode="email" value="'+esc(c.email)+'" oninput="A.ctSet(\'email\',this.value)"></label>'+
-      '<label class="f"><span>Senha'+(criar?' <span class="h">pelo menos 6 caracteres</span>':'')+'</span><input class="i" type="password" autocomplete="'+(criar?'new-password':'current-password')+'" oninput="A.ctSet(\'senha\',this.value)"></label>'+
+    return h + '<div class="card stack"><div class="seg2"><button class="opcao'+(!criar?' on':'')+'" aria-pressed="'+!criar+'" onclick="A.cnModo(\'entrar\')"><b>Entrar</b><small>Já tenho conta</small></button><button class="opcao'+(criar?' on':'')+'" aria-pressed="'+criar+'" onclick="A.cnModo(\'criar\')"><b>Criar conta</b><small>Primeiro acesso</small></button></div>'+
+      '<form class="stack" onsubmit="event.preventDefault();A.'+(criar?'cnCriarConta':'cnEntrar')+'()">'+
+      (criar?'<label class="f"><span>Seu nome</span><input class="i" autocomplete="name" value="'+esc(c.nome)+'" oninput="A.cnSet(\'nome\',this.value)" placeholder="Ex.: João da Silva"></label>':'')+
+      '<label class="f"><span>E-mail</span><input class="i" type="email" autocomplete="email" inputmode="email" value="'+esc(c.email)+'" oninput="A.cnSet(\'email\',this.value)"></label>'+
+      '<label class="f"><span>Senha'+(criar?' <span class="h">pelo menos 6 caracteres</span>':'')+'</span><input class="i" type="password" autocomplete="'+(criar?'new-password':'current-password')+'" oninput="A.cnSet(\'senha\',this.value)"></label>'+
       '<button type="submit" class="btn pri" '+dis+'>'+(c.ocupado?'<span class="spin"></span>':'')+(criar?'Criar conta':'Entrar')+'</button></form>'+
-      (!criar?'<button class="linkbtn" style="align-self:flex-start" onclick="A.ctEsqueci()">Esqueci a senha</button>':'')+'</div></div>';
+      (!criar?'<button class="linkbtn" style="align-self:flex-start" onclick="A.cnEsqueci()">Esqueci a senha</button>':'')+'</div></div>';
   }
   const email = SY.sessao.user.email;
+  if(!SY.empresa && SY.espera){
+    return h + '<div class="card stack"><h2 style="font-size:20px">Esperando o gestor liberar</h2><p style="margin:0">Seu pedido para entrar na <b>'+esc(SY.espera.nome)+'</b> foi enviado. O gestor libera você em <b>Usuários</b> (pág. 81101) e escolhe o seu perfil.</p><div class="row"><button class="btn pri" '+dis+' onclick="A.cnVerificar()">Verificar de novo</button><button class="btn" '+dis+' onclick="A.cnSair()">Sair da conta</button></div></div></div>';
+  }
   if(!SY.empresa){
     return h + '<div class="card stack" style="margin-bottom:14px"><p style="margin:0">Você entrou como <b>'+esc(email)+'</b>. Agora ligue este aparelho a uma empresa:</p></div>'+
-      (SY.empresas.length>1?'<div class="card stack" style="margin-bottom:14px"><h2 style="font-size:18px">Suas empresas</h2>'+SY.empresas.map(e=>'<button class="btn" '+dis+' onclick="A.ctTrocarEmpresa(\''+e.id+'\')">'+esc(e.nome)+'</button>').join('')+'</div>':'')+
-      '<div class="grid2" style="align-items:start"><div class="card stack"><h2 style="font-size:18px">Sou o dono</h2><p class="mut" style="margin:0;font-size:14px">Crie a empresa. Os dados deste aparelho vão para ela e você recebe um código para convidar os técnicos.</p><label class="f"><span>Nome da empresa</span><input class="i" value="'+esc(c.empresaNome)+'" oninput="A.ctSet(\'empresaNome\',this.value)" placeholder="Ex.: Agropecuária Andrade"></label><button class="btn pri" '+dis+' onclick="A.ctCriarEmpresa()">Criar empresa</button></div>'+
-      '<div class="card stack"><h2 style="font-size:18px">Fui convidado</h2><p class="mut" style="margin:0;font-size:14px">Digite o código que o dono te mandou. Os dados da empresa vêm para este aparelho.</p><label class="f"><span>Código de convite</span><input class="i big-in" style="text-transform:uppercase;letter-spacing:.1em" value="'+esc(c.codigo)+'" oninput="A.ctSet(\'codigo\',this.value)" placeholder="Ex.: 3F9A1C2B"></label><button class="btn pri" '+dis+' onclick="A.ctEntrarEmpresa()">Entrar na empresa</button></div></div>'+
-      '<div class="row" style="margin-top:14px"><button class="btn" '+dis+' onclick="A.ctSair()">Sair da conta</button></div></div>';
+      (SY.empresas.length>1?'<div class="card stack" style="margin-bottom:14px"><h2 style="font-size:18px">Suas empresas</h2>'+SY.empresas.map(e=>'<button class="btn" '+dis+' onclick="A.cnTrocarEmpresa(\''+e.id+'\')">'+esc(e.nome)+'</button>').join('')+'</div>':'')+
+      '<div class="grid2" style="align-items:start"><div class="card stack"><h2 style="font-size:18px">Sou o dono</h2><p class="mut" style="margin:0;font-size:14px">Crie a empresa. Os dados deste aparelho vão para ela e você recebe um código para convidar os técnicos.</p><label class="f"><span>Nome da empresa</span><input class="i" value="'+esc(c.empresaNome)+'" oninput="A.cnSet(\'empresaNome\',this.value)" placeholder="Ex.: Agropecuária Andrade"></label><button class="btn pri" '+dis+' onclick="A.cnCriarEmpresa()">Criar empresa</button></div>'+
+      '<div class="card stack"><h2 style="font-size:18px">Fui convidado</h2><p class="mut" style="margin:0;font-size:14px">Digite o código que o gestor te mandou. Depois que ele liberar, os dados da empresa vêm para este aparelho e entram no lugar dos que estão aqui.</p><label class="f"><span>Código de convite</span><input class="i big-in" style="text-transform:uppercase;letter-spacing:.1em" value="'+esc(c.codigo)+'" oninput="A.cnSet(\'codigo\',this.value)" placeholder="Ex.: 3F9A1C2B"></label><button class="btn pri" '+dis+' onclick="A.cnEntrarEmpresa()">Entrar na empresa</button></div></div>'+
+      '<div class="row" style="margin-top:14px"><button class="btn" '+dis+' onclick="A.cnSair()">Sair da conta</button></div></div>';
   }
-  const e = SY.empresa, dono = e.papel==='dono';
-  const convite = 'Você foi convidado para o MeuIAgro da empresa '+e.nome+'.\n1) Abra '+location.origin+location.pathname+' e instale o app\n2) Menu ☰ → Conta → Criar conta\n3) Em "Fui convidado", digite o código: *'+e.codigo_convite+'*';
+  const e = SY.empresa;
   if(SY.carregando) h += '<div class="note n-info" style="margin-bottom:12px"><span class="spin d"></span>Trazendo os dados da empresa…</div>';
-  h += '<div class="card stack" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><span class="mut" style="font-size:13px">Empresa</span><br><b style="font-size:20px">'+esc(e.nome)+'</b></div><span class="badge '+(dono?'b-ok':'b-blue')+'">'+(dono?'Dono':'Membro')+'</span></div>'+
+  h += '<div class="card stack" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><span class="mut" style="font-size:13px">Empresa</span><br><b style="font-size:20px">'+esc(e.nome)+'</b></div><span class="badge b-ok">'+esc(PERFIL_NOME[SY.membro.perfil])+'</span></div>'+
     '<div class="kv"><div><span>Você</span><b>'+esc(email)+'</b></div><div><span>Situação</span><b>'+statusLinha()+'</b></div><div><span>Última sincronização</span><b>'+(SY.ultimo?SY.ultimo.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'—')+'</b></div><div><span>Pendentes neste aparelho</span><b>'+SY.pend+'</b></div></div>'+
     (SY.status==='erro'?'<div class="note n-red">'+esc(msgErro(SY.erro))+'</div>':'')+
-    '<div class="row"><button class="btn pri" '+dis+' onclick="A.ctSincronizar()">Sincronizar agora</button>'+(SY.empresas.length>1?SY.empresas.filter(x=>x.id!==e.id).map(x=>'<button class="btn" '+dis+' onclick="A.ctTrocarEmpresa(\''+x.id+'\')">Trocar para '+esc(x.nome)+'</button>').join(''):'')+'</div></div>';
-  h += '<div class="card stack" style="margin-bottom:14px"><h2 style="font-size:18px">Convidar técnicos</h2><p class="mut" style="margin:0;font-size:14px">Mande o código para cada técnico. Ele cria a conta dele e entra na empresa com o código.</p>'+
-    '<div class="codigo-convite">'+esc(e.codigo_convite)+'</div>'+
-    '<div class="row"><a class="btn whats" href="https://wa.me/?text='+encodeURIComponent(convite)+'" target="_blank" rel="noopener">'+(typeof ICO_WHATS!=='undefined'?ICO_WHATS:'')+'Convidar pelo WhatsApp</a>'+(dono?'<button class="btn" '+dis+' onclick="A.ctNovoCodigo()">Gerar código novo</button>':'')+'</div></div>';
-  h += '<div class="card stack" style="margin-bottom:14px"><h2 style="font-size:18px">Quem está na empresa ('+SY.membros.length+')</h2>'+SY.membros.map(m=>'<div class="venc-l"><span><b>'+esc(m.nome||'(sem nome)')+'</b>'+(m.user_id===SY.sessao.user.id?' <span class="mut">(você)</span>':'')+'</span><span class="badge '+(m.papel==='dono'?'b-ok':'b-grey')+'">'+(m.papel==='dono'?'Dono':'Membro')+'</span></div>').join('')+'</div>';
-  h += '<p class="mut" style="font-size:13px">Seus relatórios salvos e a marcação "Este sou eu" ficam só neste aparelho. Se duas pessoas mudarem o mesmo registro ao mesmo tempo, vale a última gravação.</p><button class="btn" '+dis+' onclick="A.ctSair()">Sair da conta</button></div>';
+    '<div class="row"><button class="btn pri" '+dis+' onclick="A.cnSincronizar()">Sincronizar agora</button>'+(SY.empresas.length>1?SY.empresas.filter(x=>x.id!==e.id).map(x=>'<button class="btn" '+dis+' onclick="A.cnTrocarEmpresa(\''+x.id+'\')">Trocar para '+esc(x.nome)+'</button>').join(''):'')+'</div></div>';
+  if(gestorConta()) h += '<div class="card stack" style="margin-bottom:14px"><h2 style="font-size:18px">Usuários</h2><p class="mut" style="margin:0">Convide pessoas, libere e escolha o perfil de cada uma.</p><button class="btn" onclick="A.pg(\'81101\')">Abrir Usuários</button></div>';
+  h += '<p class="mut" style="font-size:13px">Seus relatórios salvos e a marcação "Este sou eu" ficam só neste aparelho. Se duas pessoas mudarem o mesmo registro ao mesmo tempo, vale a última gravação. Ao sair, os dados da empresa são apagados deste aparelho; eles continuam guardados no banco.</p><button class="btn" '+dis+' onclick="A.cnSair()">Sair da conta</button></div>';
   return h;
 }
 

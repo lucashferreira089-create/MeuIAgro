@@ -68,11 +68,11 @@ Object.assign(A, {
   paAvisos(){ ui.paAv = !ui.paAv; render(); }
 });
 // Convite para o primeiro cadastro (81101). Some assim que houver usuário ou conta.
-const semCadastro = () => !SY.sessao && !(S.usuarios||[]).length;
-const nomeApp = () => semCadastro() ? '<button type="button" class="pa-nbt" onclick="A.sgCadastrar()">Fazer meu cadastro</button>' : '';
+const semCadastro = () => !SY.sessao && !SY.membro && (podeSync() || !(S.usuarios||[]).length);
+const nomeApp = () => semCadastro() ? '<button type="button" class="pa-nbt" onclick="A.sgCadastrar()">'+(podeSync() ? 'Entrar ou criar conta' : 'Fazer meu cadastro')+'</button>' : '';
 // Primeiro nome de quem usa: a conta logada, o usuário deste aparelho (81101) ou o colaborador marcado "Este sou eu". Nunca escrever nome de pessoa aqui.
 function nomeUsuario(){
-  const us = !SY.sessao && window.vTrocarUsuario && usuarioAtual(); if(us) return chamarDe(us);
+  const us = window.vTrocarUsuario && usuarioAtual(); if(us) return chamarDe(us);
   const u = SY.sessao && SY.sessao.user, m = u && SY.membros.find(x=>x.user_id===u.id), c = !u && eu();
   return String(u ? (u.user_metadata && u.user_metadata.nome) || (m && m.nome) || '' : (c && c.nome) || '').trim().split(/\s+/)[0];
 }

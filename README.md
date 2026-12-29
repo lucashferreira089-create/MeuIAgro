@@ -76,14 +76,16 @@ O protótipo é um PWA: instalável no celular e funciona sem internet. Hospedag
 
 No celular: Android/Chrome → botão **Instalar o app** no menu; iPhone/Safari → Compartilhar → **Adicionar à Tela de Início**.
 
-## Dados compartilhados (Supabase, grátis)
+## Dados compartilhados e login (Supabase)
 
-1. Criar projeto em supabase.com (região São Paulo).
-2. SQL Editor → colar `supabase/schema.sql` → Run (pode rodar de novo sem perder dados).
-3. Project Settings → API: copiar a **Project URL** e a chave **anon public** para `prototipo/supabase-config.js`. Nunca usar a chave `service_role`.
-4. No app instalado: menu → **Conta** → criar conta → **Criar empresa** (dono) ou **Fui convidado** + código (técnicos).
+Projeto **MeuIAgro** (São Paulo, plano grátis). O banco é criado por `supabase/schema.sql`, que pode rodar de novo sem perder dados. `prototipo/supabase-config.js` tem só o endereço e a chave publicável; nunca usar a chave secreta.
 
-Cada registro do app vira uma linha em `registros`; mudanças sobem sozinhas e chegam ao vivo nos outros aparelhos; sem internet ficam pendentes e sobem depois. Mesmo registro mudado por duas pessoas: vale a última gravação.
+- Conta (00002): criar conta → **Criar empresa** (vira gestor) ou **Fui convidado** + código. Quem usa o código espera o gestor liberar em Usuários (81101).
+- O banco confere o perfil em cada leitura e gravação, conforme 81102 e a tabela `regras`.
+- Em Authentication → URL Configuration, o Site URL é o endereço do app.
+- Plano grátis: pausa com uma semana de pouco uso, sem download de backup, e e-mail de confirmação só para quem é da organização no Supabase (para outras pessoas é preciso ligar um SMTP).
+
+Limites conhecidos: a aprovação de compra e de serviço é regra das telas, não do banco. OS, ordem, nota, conta e apontamentos têm número em sequência feito no aparelho: dois aparelhos lançando ao mesmo tempo ou sem internet podem repetir o número, e um registro substitui o outro. O saldo do material vale pela última gravação. Resolver antes de usar com clientes.
 
 ## Organização do sistema (numeração de páginas)
 

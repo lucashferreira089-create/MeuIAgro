@@ -12,7 +12,7 @@ flowchart LR
   C -- publica cópia --> AI[claude.ai<br/>cópia do protótipo]
   SIRI[Siri / Atalhos] -- "Meu IAgro" + pedido --> CEL
   CEL -- relatório pronto --> W[WhatsApp<br/>seu ou de um técnico]
-  CEL <-. dados ao vivo (falta ligar) .-> SB[(Supabase)]
+  CEL <-. dados ao vivo .-> SB[(Supabase)]
 ```
 
 ## Endereços
@@ -23,7 +23,7 @@ flowchart LR
 | Código | https://github.com/lucashferreira089-create/MeuIAgro (privado) | Atualizado |
 | Protótipo no claude.ai | https://claude.ai/artifact/SHmEyZGvTUJAb3fzc1ktL8 | Atualizado |
 | Telas desenhadas | ver `docs/origem.md` | Referência |
-| Banco compartilhado | Supabase, projeto MeuIAgro (São Paulo) | Em criação |
+| Banco compartilhado | Supabase, projeto MeuIAgro (São Paulo) | Criado, com regras por perfil |
 | Ambiente no Claude | "MeuIAgro" (escolher ao abrir sessão nova) | Criado |
 
 ## Fluxos que já funcionam

@@ -35,6 +35,7 @@ meuiagro/
 │   ├── mapa.js                    Desenho real dos talhões no mapa (11109): cantos no toque, onde estou, KML/KMZ/GeoJSON; usado no mapa de calor
 │   ├── motivos.js                 O motivo do lucro, do prejuízo e do gasto da máquina; quebras e consertos (21203)
 │   ├── modo-app.js                Celular simples: painel do Início, lançamentos e menu curto
+│   ├── seguranca.js               Gestão de Segurança (8): usuários (81101), perfis de acesso (81102), trocar usuário (81201)
 │   ├── whatsapp.js                WhatsApp automático (pág. 61102): relatório do assistente chega sozinho no WhatsApp
 │   ├── assistente.js              Assistente "Ok, MeuIAgro" (pág. 00001): pedidos por voz ou texto viram painéis
 │   ├── analises.js                Módulo 14: análises de solo e foliar, painel do Controle de Análises
@@ -90,7 +91,7 @@ Cada tela tem um código de 5 dígitos **G M T SS** — dá pra pular direto pel
 
 | Dígito | Significado |
 |---|---|
-| **G** | Gestão: 0 Geral · 1 Agrícola · 2 Automotiva · 3 Suprimentos · 4 Financeira · 5 Comercial · 6 RH · 7 Custeio |
+| **G** | Gestão: 0 Geral · 1 Agrícola · 2 Automotiva · 3 Suprimentos · 4 Financeira · 5 Comercial · 6 RH · 7 Custeio · 8 Segurança |
 | **M** | Módulo dentro da gestão (ex.: 11 Lavoura, 12 Tratos e Serviços, 13 Colheita, 14 Análises, 31 Estoque) |
 | **T** | Tipo: 1 Manutenção/cadastro · 2 Processo · 3 Relatório |
 | **SS** | Sequência |

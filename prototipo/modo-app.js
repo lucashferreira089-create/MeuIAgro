@@ -7,7 +7,7 @@
 //
 // Só muda a tela estreita (até 900 px); no computador nada muda.
 // Preferências do aparelho, fora do S: meuiagro-modo e meuiagro-perfil.
-// Carregado por último.
+// Carregado antes do seguranca.js, que é o último.
 // =====================================================================
 
 const telaCel = window.matchMedia('(max-width:900px)');
@@ -64,15 +64,21 @@ function cartoesApp(){
   if(ui.perfil==='agronomo') return [['Análise de pragas',lancIco('14201'),irPg('14201'),rec],['Aprovar serviços',lancIco('12201'),irPg('12202'),pend()],['Mapa de calor',IC.mapa,irPg('14305',{camada:'pragas'})],['Análise de solo',lancIco('14202'),irPg('14202')],['Chuva e clima',lancIco('11203'),irPg('11203')],['Estoque',IC.estoque,irPg('31202')],['Lucro por talhão',IC.lucro,irPg('71301',{st:''})],['Agenda',IC.agenda,irPg('01201')],['Indicadores',IC.mais,irPg('01302')]];
   return [['Abastecer',lancIco('21201'),irLanc('21201')],['Usar insumo',lancIco('12203'),irLanc('12203')],['Colheita',lancIco('13201'),irLanc('13201')],['Máquina quebrou',lancIco('21203'),irLanc('21203')],['Gasto do talhão',lancIco('71201'),irLanc('71201')],['Análise de pragas',lancIco('14201'),irLanc('14201')],['Chuva e clima',lancIco('11203'),irLanc('11203')],['Serviços',lancIco('12201'),irPg('12201'),osF],['Ver todos',IC.mais,'A.barraLancar()']];
 }
-Object.assign(A, {paAvisos(){ ui.paAv = !ui.paAv; render(); }});
-// Primeiro nome de quem usa: a conta logada ou o colaborador marcado "Este sou eu". Nunca escrever nome de pessoa aqui.
+Object.assign(A, {
+  paAvisos(){ ui.paAv = !ui.paAv; render(); }
+});
+// Convite para o primeiro cadastro (81101). Some assim que houver usuário ou conta.
+const semCadastro = () => !SY.sessao && !(S.usuarios||[]).length;
+const nomeApp = () => semCadastro() ? '<button type="button" class="pa-nbt" onclick="A.sgCadastrar()">Fazer meu cadastro</button>' : '';
+// Primeiro nome de quem usa: a conta logada, o usuário deste aparelho (81101) ou o colaborador marcado "Este sou eu". Nunca escrever nome de pessoa aqui.
 function nomeUsuario(){
+  const us = !SY.sessao && window.vTrocarUsuario && usuarioAtual(); if(us) return chamarDe(us);
   const u = SY.sessao && SY.sessao.user, m = u && SY.membros.find(x=>x.user_id===u.id), c = !u && eu();
   return String(u ? (u.user_metadata && u.user_metadata.nome) || (m && m.nome) || '' : (c && c.nome) || '').trim().split(/\s+/)[0];
 }
 function painelApp(){
   const h0 = new Date().getHours(), sauda = h0<12?'Bom dia':h0<18?'Boa tarde':'Boa noite', av = avisosApp(), ab = ui.paAv && av.length>1;
-  let h = '<div class="pa"><img class="pa-logo" src="marca-topo.webp" width="476" height="120" alt="MeuIAgro"><div class="pa-topo"><div class="pa-oi"><h1>'+sauda+(nomeUsuario()?', '+esc(nomeUsuario()):'')+'!</h1></div><button type="button" class="pa-quem" onclick="A.barraMenu()" aria-label="Você está como '+esc(PERFIL_NOME[ui.perfil])+'. Tocar para trocar">'+({tecnico:'Campo',agronomo:'Agrônomo',gestor:'Gestor'})[ui.perfil]+'</button></div>';
+  let h = '<div class="pa"><img class="pa-logo" src="marca-topo.webp" width="476" height="120" alt="MeuIAgro"><div class="pa-topo"><div class="pa-oi"><h1>'+sauda+(nomeUsuario()?', '+esc(nomeUsuario()):'')+'!</h1></div><button type="button" class="pa-quem" onclick="A.barraMenu()" aria-label="Você está como '+esc(PERFIL_NOME[ui.perfil])+'. Tocar para trocar">'+({tecnico:'Campo',agronomo:'Agrônomo',gestor:'Gestor'})[ui.perfil]+'</button></div>'+nomeApp();
   if(ui.perfil==='gestor') h += '<button type="button" class="pa-saldo" onclick="A.pg(\'41301\')"><span>Saldo hoje</span><b>'+brl(saldoHoje())+'</b></button>';
   const linha = a => '<button type="button" class="pa-av" onclick="'+esc('A.pg(\''+a[2]+'\','+JSON.stringify(a[3]||{})+')')+'"><i class="'+a[0]+'" aria-hidden="true"></i><span>'+esc(a[1])+'</span><span aria-hidden="true">›</span></button>';
   if(av.length) h += '<section class="pa-avs" aria-label="Avisos">'+(ab?av:av.slice(0,1)).map(linha).join('')+(av.length>1?'<button type="button" class="pa-mais" aria-expanded="'+!!ab+'" onclick="A.paAvisos()">'+(ab?'Mostrar menos':'Ver mais '+(av.length-1)+(av.length===2?' aviso':' avisos'))+'</button>':'')+'</section>';

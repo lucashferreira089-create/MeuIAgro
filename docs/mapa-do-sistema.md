@@ -63,6 +63,7 @@ Código G M T SS: gestão, módulo, tipo (1 manutenção, 2 processo, 3 relatór
 - **13 Colheita** — 13201 Colheita · 13301 Produtividade
 - **21 Frota e máquinas** — 21101 Máquinas · 21201 Abastecimento · 21202 Revisões · 21301 Consumo e revisões
 - **71 Custo por talhão** — 71101 Preço de venda · 71102 Preço de custo · 71201 Gasto direto · 71301 Lucro por talhão
+- **32302 Termômetro dos insumos** — mercado de adubo (Comex Stat, Banco Central, Banco Mundial)
 - **Indicadores** — 01302 Painel de indicadores (`/#indicadores`) · 14305 Mapa de calor dos talhões
 - **Também novos** — 12203 Uso de insumo · 32204 Cotação com fornecedores
 - **Ainda não começados** — 51 Vendas e contratos (só a 51101 Cotações acompanhadas, que alimenta o "Hoje no agro" da tela inicial com os indicadores do CEPEA via `/api/cotacoes`, o serviço `worker/index.js` no Cloudflare)

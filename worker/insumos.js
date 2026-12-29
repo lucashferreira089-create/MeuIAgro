@@ -73,3 +73,39 @@ export async function insumos(json){
     return json({erro:String(e && e.message || e)}, {'cache-control':'no-store'});
   }
 }
+
+// =====================================================================
+// /api/futuro: o que o mercado espera para a época da colheita
+//   Bolsa de Chicago (via Yahoo): soja e milho por vencimento, centavos de US$/bushel
+//   Boletim Focus (Banco Central): dólar e Selic no fim de cada ano
+// Cada parte pode faltar sozinha; o app completa com a última cópia que tem.
+// =====================================================================
+const LETRA = {1:'F', 3:'H', 5:'K', 7:'N', 9:'U', 11:'X', 12:'Z'};
+const VENC = {soja:['ZS', [1, 3, 5, 7, 11]], milho:['ZC', [3, 5, 7, 9, 12]]};
+export function contratos(hoje){
+  const out = [];
+  Object.entries(VENC).forEach(([g, [raiz, meses]]) => { for(let i = 0; i <= 19; i++){ const d = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + i, 1)), m = d.getUTCMonth() + 1; if(meses.includes(m)) out.push([g, mesISO(d), raiz + LETRA[m] + String(d.getUTCFullYear()).slice(2) + '.CBT']); } });
+  return out;
+}
+async function futuros(){
+  const l = contratos(new Date()), res = await Promise.allSettled(l.map(([, , s]) => pedir('https://query1.finance.yahoo.com/v8/finance/chart/' + s + '?range=5d&interval=1d', {headers:{'user-agent':'Mozilla/5.0 (compatible; MeuIAgro/1.0; cotacoes)'}}, 1)));
+  const o = {soja:{}, milho:{}}; let data = '';
+  res.forEach((r, i) => { const m = r.status === 'fulfilled' && r.value.chart && r.value.chart.result && r.value.chart.result[0].meta; if(m && m.regularMarketPrice > 0 && Date.now()/1000 - m.regularMarketTime < 10*86400){ o[l[i][0]][l[i][1]] = m.regularMarketPrice; const d = new Date(m.regularMarketTime*1000).toISOString().slice(0,10); if(d > data) data = d; } });
+  return Object.assign(o, {data});
+}
+export function lerFocus(l){
+  const r = (l || []).filter(x => x.baseCalculo === 0 || x.baseCalculo == null), data = r.map(x => x.Data).sort().pop(), o = {};
+  r.filter(x => x.Data === data && x.Mediana > 0).forEach(x => { o[x.DataReferencia + '-12'] = x.Mediana; }); return {data, valor:o};
+}
+async function focus(ind){
+  const q = '$top=30&$orderby=' + encodeURIComponent('Data desc') + '&$filter=' + encodeURIComponent("Indicador eq '" + ind + "'") + '&$format=json&$select=Data,DataReferencia,Mediana,baseCalculo';
+  return lerFocus((await pedir('https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?' + q, {}, 1)).value);
+}
+let memFut = null;
+export async function futuro(json){
+  if(memFut && Date.now() - Date.parse(memFut.atualizadoEm) < 6*60*60*1000) return json(memFut);
+  const [f, d, s] = await Promise.allSettled([futuros(), focus('Câmbio'), focus('Selic')]), v = x => x.status === 'fulfilled' ? x.value : null;
+  const out = {atualizadoEm:new Date().toISOString(), futuros:v(f), dolar:v(d), selic:v(s), falhas:[f, d, s].filter(x => x.status === 'rejected').map(x => String(x.reason && x.reason.message))};
+  if(out.futuros && Object.keys(out.futuros.soja).length && out.dolar) memFut = out;
+  return json(out, {'cache-control':memFut === out ? 'public, max-age=10800' : 'no-store'});
+}

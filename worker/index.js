@@ -11,7 +11,7 @@
 // =====================================================================
 
 import { whatsapp } from './whatsapp.js';
-import { insumos } from './insumos.js';
+import { insumos, futuro } from './insumos.js';
 
 const UA = 'Mozilla/5.0 (compatible; MeuIAgro/1.0; cotacoes)';
 const UMA_HORA = 60 * 60 * 1000;
@@ -123,6 +123,7 @@ export default {
       return cotacoes(ctx);
     }
     if(url.pathname === '/api/insumos') return insumos(json);
+    if(url.pathname === '/api/futuro') return futuro(json);
     if(url.pathname.startsWith('/api/whatsapp/')) return whatsapp(request, env, ctx, url.pathname);
     if(url.pathname === '/api/local'){
       // cidade aproximada da conexão (pelo IP), informada pela própria Cloudflare. Não guarda nada.

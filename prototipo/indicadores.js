@@ -131,6 +131,7 @@ function vIndicadores(P){
     cx('14305',{camada:'pragas'},q.length?'red':'','Mapa de calor das pragas',q.length?q.length+(q.length===1?' talhão no limite':' talhões no limite'):'Nenhum no limite','pela última análise')+
     (ui.perfil==='gestor' ? cx('14305',{camada:'lucro'},pz.length?'red':'','Mapa do lucro',pz.length?pz.length+(pz.length===1?' talhão no prejuízo':' talhões no prejuízo'):ok.length?'Nenhum prejuízo':'Nada colhido ainda','de '+ok.length+' já colhidos')+
       cx('71301',{},'','Resultado da safra',brl0(ok.reduce((s,r)=>s+r.lucro,0)),'talhões já colhidos')+cx('41301',{},'','Saldo hoje',brl0(saldoHoje()),'ver fluxo de caixa')+cx('41302',{},'','Para onde foi o dinheiro','Por categoria','despesas e receitas') : '')+
+    (() => { const M = mercadoIns(), rs = ADUBOS.map(a=>leitura(M,a,moedas()[0])), c = rs.filter(r=>r.nv==='caro'), b = rs.filter(r=>r.nv==='bom'); return cx('32302',{},c.length?'alto':'','Termômetro dos insumos',c.length?c.map(r=>r.a.nome).join(' e ')+(c.length>1?' caros':/ureia/i.test(c[0].a.nome)?' cara':' caro'):b.length?b[0].a.nome+' em conta':'Adubo no normal','em sacas de soja, '+mesTxt(rs[0].m)); })()+
     cx('13301',{},'','Produtividade',S.colheitas.length?'Por talhão':'Sem colheita','quanto deu por hectare')+cx('11301',{},'','Chuva','Relatório','por ponto e período')+'</div></div>';
   if(ui.perfil!=='gestor') h += '<p class="mut" style="font-size:14px">Os indicadores de dinheiro aparecem no perfil Gestor.</p>';
   const u = linkIndicadores();
